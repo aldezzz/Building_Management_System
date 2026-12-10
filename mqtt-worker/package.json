@@ -1,0 +1,12 @@
+{
+  "name": "oneject-bms-mqtt-pg-worker",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "start": "node worker.js"
+  },
+  "dependencies": {
+    "mqtt": "^5.10.1",
+    "pg": "^8.13.1"
+  }
+}
