@@ -65,12 +65,21 @@ function toast(msg, type = 'info') {
 }
 
 async function api(url, opts = {}) {
+  const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+  const headers = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
+    ...(csrf ? { 'X-CSRF-TOKEN': csrf } : {}),
+    ...(opts.headers || {}),
+  };
   const res = await fetch(url, {
-    headers: { 'Content-Type': 'application/json' },
+    credentials: 'same-origin',
     ...opts,
+    headers,
   });
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+  if (!res.ok) throw new Error(data.error || data.message || `HTTP ${res.status}`);
   return data;
 }
 

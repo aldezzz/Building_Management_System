@@ -1,7 +1,7 @@
 // =====================================================================
-// PT ONEJECT BMS — MQTT TO POSTGRESQL (bms_oji) BRIDGE WORKER
-// Subscribes to Zigbee2MQTT (SONOFF SNZB-02P via ZBDongle-P) on mqtt://localhost:1883
-// and inserts live sensor readings directly into PostgreSQL `bms_oji.bms_readings`.
+// BMS — MQTT TO POSTGRESQL BRIDGE WORKER
+// Subscribes to Zigbee2MQTT sensors and inserts live readings into PostgreSQL.
+// All database & broker credentials MUST be provided via environment / ../.env.
 // =====================================================================
 const fs = require('fs');
 const path = require('path');
@@ -19,19 +19,26 @@ if (fs.existsSync(envPath)) {
   }
 }
 
-const MQTT_URL = process.env.MQTT_URL || 'mqtt://localhost:1883';
+for (const reqKey of ['DB_DATABASE', 'DB_USERNAME', 'DB_PASSWORD']) {
+  if (!process.env[reqKey]) {
+    console.error(`[mqtt-pg-worker] FATAL: Missing required env var ${reqKey} in .env`);
+    process.exit(1);
+  }
+}
+
+const MQTT_URL = process.env.MQTT_URL || 'mqtt://127.0.0.1:1883';
 const pool = new Pool({
   host: process.env.DB_HOST || '127.0.0.1',
   port: Number(process.env.DB_PORT || 5432),
-  database: process.env.DB_DATABASE || 'bms_oji',
-  user: process.env.DB_USERNAME || 'postgres',
-  password: process.env.DB_PASSWORD || '',
+  database: process.env.DB_DATABASE,
+  user: process.env.DB_USERNAME,
+  password: process.env.DB_PASSWORD,
 });
 
-const client = mqtt.connect(MQTT_URL, { clientId: 'oneject-pg-worker' });
+const client = mqtt.connect(MQTT_URL, { clientId: 'bms-pg-worker' });
 
 client.on('connect', () => {
-  console.log(`[mqtt-pg-worker] Connected to ${MQTT_URL} -> PostgreSQL (${pool.options.database})`);
+  console.log('[mqtt-pg-worker] Connected to MQTT broker and PostgreSQL.');
   client.subscribe('zigbee2mqtt/+');
 });
 

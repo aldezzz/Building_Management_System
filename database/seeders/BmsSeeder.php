@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Str;
 
 class BmsSeeder extends Seeder
 {
@@ -37,16 +38,26 @@ class BmsSeeder extends Seeder
         }
 
         $accounts = [
-            ['director', 'Executive / Director', 'director', 'dir123'],
-            ['admin', 'IT & OT Administrator', 'admin', 'admin123'],
-            ['engineer', 'Facility Engineer', 'engineer', 'eng123'],
-            ['qa', 'QA Compliance Officer', 'qa', 'qa123'],
+            ['director', 'Executive / Director', 'director'],
+            ['admin', 'IT & OT Administrator', 'admin'],
+            ['engineer', 'Facility Engineer', 'engineer'],
+            ['qa', 'QA Compliance Officer', 'qa'],
         ];
-        foreach ($accounts as [$u, $n, $role, $pw]) {
-            DB::table('bms_accounts')->updateOrInsert(
-                ['username' => $u],
-                ['name' => $n, 'role' => $role, 'password_hash' => Hash::make($pw)]
-            );
+        $envSeedPw = env('BMS_SEED_PASSWORD');
+        foreach ($accounts as [$u, $n, $role]) {
+            if (DB::table('bms_accounts')->where('username', $u)->exists()) {
+                continue;
+            }
+            $pw = $envSeedPw ?: Str::password(16);
+            DB::table('bms_accounts')->insert([
+                'username' => $u,
+                'name' => $n,
+                'role' => $role,
+                'password_hash' => Hash::make($pw),
+            ]);
+            if ($this->command) {
+                $this->command->warn("[BMS SEED] Created account '{$u}' ({$role}) — initial password: {$pw}");
+            }
         }
 
         $settings = [

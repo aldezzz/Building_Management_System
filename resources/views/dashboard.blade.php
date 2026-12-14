@@ -365,6 +365,9 @@
                       <button class="twin-cam-btn" id="twin-cam-front" title="Front Elevation">Front</button>
                       <button class="twin-cam-btn active" id="twin-btn-orbit"
                         title="Toggle Smooth 360° Auto-Orbit">360°</button>
+                      <button class="twin-cam-btn" id="twin-btn-load-glb"
+                        title="Load & Preview a .GLB 3D Model on Current Floor (or place floor-1/2/3.glb in /public/models/)">Load .GLB</button>
+                      <input type="file" id="twin-glb-input" accept=".glb,.gltf" style="display:none;" />
                     </div>
                   </div>
                   <div class="twin-cycle-track">
@@ -375,10 +378,12 @@
 
               <!-- FLOATING LEFT RAIL: Clean 3-Floor Selector (3F / 2F / 1F) -->
               <div class="twin-floor-rail" id="twin-floor-rail">
-                <button class="twin-fl-btn active" data-floor="3" title="Floor 3 — Assembly Syringe Phase 1 & 2, Assembly Needle">
+                <button class="twin-fl-btn active" data-floor="3"
+                  title="Floor 3 — Assembly Syringe Phase 1 & 2, Assembly Needle">
                   <strong>3F</strong>
                 </button>
-                <button class="twin-fl-btn" data-floor="2" title="Floor 2 — Dialyzer, IV Catheter, Office L2-A, Director, Office L2-B">
+                <button class="twin-fl-btn" data-floor="2"
+                  title="Floor 2 — Dialyzer, IV Catheter, Office L2-A, Director, Office L2-B">
                   <strong>2F</strong>
                 </button>
                 <button class="twin-fl-btn" data-floor="1" title="Floor 1 — Ground Lobby, Office Level 1, Blood Bag">
@@ -433,7 +438,8 @@
               <div class="twin-hud-bottom">
                 <div class="twin-hw-bar" id="twin-hw-bar">
                   <div class="twin-hw-card" onclick="switchView('cleanroom')" title="Cleanroom HVAC Zones Status">
-                    <div class="twin-hw-icon" style="color:#38BDF8;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.28);">
+                    <div class="twin-hw-icon"
+                      style="color:#38BDF8;background:rgba(56,189,248,0.2);border:1px solid rgba(56,189,248,0.28);">
                       <svg viewBox="0 0 24 24" width="20" height="20">
                         <g transform="translate(12,12)">
                           <g class="twin-mini-fan">
@@ -495,7 +501,9 @@
                     </div>
                     <div>
                       <div class="twin-hw-name">MQTT Broker</div>
-                      <div class="twin-hw-val" style="color:#10B981;display:inline-flex;align-items:center;gap:5px;"><span class="live-pulse-dot" style="background:#10B981;"></span>Live · 2.5s</div>
+                      <div class="twin-hw-val" style="color:#10B981;display:inline-flex;align-items:center;gap:5px;">
+                        <span class="live-pulse-dot" style="background:#10B981;"></span>Live · 2.5s
+                      </div>
                     </div>
                   </div>
 
@@ -651,17 +659,20 @@
                       <div class="metric-cell" style="padding:6px 10px;">
                         <div class="lbl">Today (00:00 – Now)</div>
                         <div class="val mono" style="font-size:17px;"><span id="ov-water-today">0.00</span>
-                          <span>m³</span></div>
+                          <span>m³</span>
+                        </div>
                       </div>
                       <div class="metric-cell" style="padding:6px 10px;">
                         <div class="lbl">Month-to-Date (MTD)</div>
                         <div class="val mono" style="font-size:17px;"><span id="ov-water-month">0.00</span>
-                          <span>m³</span></div>
+                          <span>m³</span>
+                        </div>
                       </div>
                       <div class="metric-cell" style="padding:6px 10px;">
                         <div class="lbl">Meter Totalizer</div>
                         <div class="val mono" style="font-size:17px;"><span id="ov-water-total">2,500.0</span>
-                          <span>m³</span></div>
+                          <span>m³</span>
+                        </div>
                       </div>
                     </div>
                     <div class="gf-water-flow-bar" title="Live flow utilization vs Q3 nominal capacity (6.3 m³/h)">
@@ -1433,7 +1444,7 @@
   </div>
 
   <div class="toast-stack" id="toast-container"></div>
-  <script type="module" src="/twin3d.js"></script>
+  <script type="module" src="/twin3d.js?v=20261214e"></script>
   <script src="/app.js"></script>
   <script src="/platforms.js"></script>
 </body>
