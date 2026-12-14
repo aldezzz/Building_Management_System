@@ -5,14 +5,27 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\RateLimiter;
 
 class BmsController extends Controller
 {
     private function currentUser(Request $req): array
     {
         $u = $req->session()->get('bms_user');
-        if (is_array($u)) return $u;
-        return ['username' => 'director', 'name' => 'Executive / Director', 'role' => 'director'];
+        if (is_array($u) && !empty($u['username']) && !empty($u['role'])) {
+            return $u;
+        }
+        return ['username' => 'guest', 'name' => 'Executive View (Read-Only)', 'role' => 'director', 'authenticated' => false];
+    }
+
+    private function authorizeRoles(Request $req, array $allowedRoles)
+    {
+        $u = $this->currentUser($req);
+        if (empty($u['authenticated']) || !in_array($u['role'], $allowedRoles, true)) {
+            $this->audit($u['username'], 'ACCESS_DENIED', "Blocked {$req->method()} {$req->path()} from {$req->ip()}");
+            return response()->json(['error' => 'Unauthorized: please sign in with an authorized account.'], 403);
+        }
+        return null;
     }
 
     private function calcDewPoint(?float $temp, ?float $rh): ?float
@@ -100,33 +113,61 @@ class BmsController extends Controller
 
     public function switchRole(Request $req)
     {
-        $role = $req->input('role', 'director');
+        if (!filter_var(env('BMS_ALLOW_ROLE_SWITCH', false), FILTER_VALIDATE_BOOLEAN)) {
+            $this->audit($this->currentUser($req)['username'], 'ROLE_SWITCH_BLOCKED', "Blocked from {$req->ip()}");
+            return response()->json(['error' => 'Role switching is disabled. Please sign in with your account.'], 403);
+        }
+        $role = (string) $req->input('role', 'director');
         $map = [
-            'director' => ['username' => 'director', 'name' => 'Executive / Director', 'role' => 'director'],
-            'admin'    => ['username' => 'admin',    'name' => 'IT & OT Administrator', 'role' => 'admin'],
-            'engineer' => ['username' => 'engineer', 'name' => 'Facility Engineer', 'role' => 'engineer'],
-            'qa'       => ['username' => 'qa',       'name' => 'QA Compliance Officer', 'role' => 'qa'],
+            'director' => ['username' => 'director', 'name' => 'Executive / Director', 'role' => 'director', 'authenticated' => true],
+            'admin'    => ['username' => 'admin',    'name' => 'IT & OT Administrator', 'role' => 'admin', 'authenticated' => true],
+            'engineer' => ['username' => 'engineer', 'name' => 'Facility Engineer', 'role' => 'engineer', 'authenticated' => true],
+            'qa'       => ['username' => 'qa',       'name' => 'QA Compliance Officer', 'role' => 'qa', 'authenticated' => true],
         ];
         $user = $map[$role] ?? $map['director'];
+        $req->session()->regenerate();
         $req->session()->put('bms_user', $user);
         return response()->json($user);
     }
 
     public function login(Request $req)
     {
-        $acc = DB::table('bms_accounts')->where('username', $req->input('username'))->first();
-        if (!$acc || !Hash::check((string) $req->input('password'), $acc->password_hash)) {
+        $username = strtolower(trim((string) $req->input('username', '')));
+        $password = (string) $req->input('password', '');
+        $throttleKey = 'bms-login:' . sha1($req->ip() . '|' . $username);
+
+        if (RateLimiter::tooManyAttempts($throttleKey, 5)) {
+            $sec = RateLimiter::availableIn($throttleKey);
+            $this->audit($username ?: 'unknown', 'LOGIN_LOCKED', "Rate limit triggered from {$req->ip()}");
+            return response()->json(['error' => "Too many login attempts. Try again in {$sec}s."], 429);
+        }
+
+        if ($username === '' || $password === '') {
+            return response()->json(['error' => 'Username and password are required'], 422);
+        }
+
+        $acc = DB::table('bms_accounts')->where('username', $username)->first();
+        if (!$acc || !Hash::check($password, $acc->password_hash)) {
+            RateLimiter::hit($throttleKey, 60);
+            $this->audit($username, 'LOGIN_FAILED', "Failed sign-in from {$req->ip()}");
             return response()->json(['error' => 'Invalid username or password'], 401);
         }
-        $user = ['username' => $acc->username, 'name' => $acc->name, 'role' => $acc->role];
+
+        RateLimiter::clear($throttleKey);
+        $user = ['username' => $acc->username, 'name' => $acc->name, 'role' => $acc->role, 'authenticated' => true];
+        $req->session()->regenerate();
         $req->session()->put('bms_user', $user);
-        $this->audit($acc->username, 'LOGIN', 'Web portal sign-in');
+        $this->audit($acc->username, 'LOGIN', "Web portal sign-in from {$req->ip()}");
         return response()->json($user);
     }
 
     public function logout(Request $req)
     {
+        $u = $this->currentUser($req);
+        $this->audit($u['username'], 'LOGOUT', "Signed out from {$req->ip()}");
         $req->session()->forget('bms_user');
+        $req->session()->invalidate();
+        $req->session()->regenerateToken();
         return response()->json(['ok' => true]);
     }
 
@@ -285,7 +326,7 @@ class BmsController extends Controller
             'compliance24h' => $comp24 && $comp24->pct !== null ? (float) $comp24->pct : 100.0,
             'cleanroomSummary' => ['total' => count($cleanrooms), 'normal' => count(array_filter($cleanrooms, fn($r) => $r['status'] === 'NORMAL'))],
             'officeSummary' => ['total' => count($offices), 'normal' => count(array_filter($offices, fn($r) => $r['status'] === 'NORMAL'))],
-            'mqtt' => ['connected' => true, 'engine' => 'Laravel 11 + PostgreSQL (bms_oji)'],
+            'mqtt' => ['connected' => true, 'engine' => 'Laravel 11 + PostgreSQL'],
         ]);
     }
 
@@ -296,26 +337,40 @@ class BmsController extends Controller
 
     public function updateRoom(Request $req, string $id)
     {
-        DB::table('bms_rooms')->where('id', $id)->update([
-            'temp_sp' => (float) $req->input('temp_sp'),
-            'temp_tol' => (float) $req->input('temp_tol'),
-            'rh_min' => (float) $req->input('rh_min'),
-            'rh_max' => (float) $req->input('rh_max'),
-            'calibrated_until' => $req->input('calibrated_until') ?: null,
+        if ($deny = $this->authorizeRoles($req, ['admin', 'engineer'])) return $deny;
+
+        $validated = $req->validate([
+            'temp_sp' => 'required|numeric|between:-50,100',
+            'temp_tol' => 'required|numeric|between:0.1,20',
+            'rh_min' => 'required|numeric|between:0,100',
+            'rh_max' => 'required|numeric|between:0,100|gte:rh_min',
+            'calibrated_until' => 'nullable|date',
         ]);
-        $this->audit($this->currentUser($req)['username'], 'ROOM_CONFIG', "Updated limits for {$id}");
+
+        DB::table('bms_rooms')->where('id', $id)->update([
+            'temp_sp' => (float) $validated['temp_sp'],
+            'temp_tol' => (float) $validated['temp_tol'],
+            'rh_min' => (float) $validated['rh_min'],
+            'rh_max' => (float) $validated['rh_max'],
+            'calibrated_until' => $validated['calibrated_until'] ?? null,
+        ]);
+        $this->audit($this->currentUser($req)['username'], 'ROOM_CONFIG', "Updated limits for {$id} from {$req->ip()}");
         return response()->json(['ok' => true]);
     }
 
     public function readings(Request $req)
     {
-        $hours = (int) $req->query('hours', 24);
+        $hours = max(1, min(720, (int) $req->query('hours', 24)));
         $to = (int) $req->query('to', microtime(true) * 1000);
         $from = (int) $req->query('from', $to - $hours * 3600 * 1000);
-        $roomsParam = $req->query('rooms', $req->query('room', 'all'));
+        $roomsParam = (string) $req->query('rooms', $req->query('room', 'all'));
         $roomIds = $roomsParam === 'all'
             ? DB::table('bms_rooms')->orderBy('sort_order')->pluck('id')->all()
-            : explode(',', $roomsParam);
+            : array_values(array_filter(array_map('trim', explode(',', $roomsParam))));
+
+        if (empty($roomIds)) {
+            return response()->json(['from' => $from, 'to' => $to, 'series' => []]);
+        }
 
         $bucketMs = $hours <= 6 ? 60000 : ($hours <= 26 ? 300000 : 1800000);
         $placeholders = implode(',', array_fill(0, count($roomIds), '?'));
@@ -350,72 +405,103 @@ class BmsController extends Controller
 
     public function ackAlarm(Request $req, int $id)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin', 'engineer', 'qa'])) return $deny;
+
         $u = $this->currentUser($req);
+        $note = mb_substr(trim((string) $req->input('note', 'Acknowledged')), 0, 255);
         DB::table('bms_alarms')->where('id', $id)->update([
             'ack_ts' => (int) (microtime(true) * 1000),
             'ack_by' => $u['name'],
-            'ack_note' => (string) $req->input('note', 'Acknowledged'),
+            'ack_note' => $note,
         ]);
-        $this->audit($u['username'], 'ALARM_ACK', "ACK alarm #{$id}");
+        $this->audit($u['username'], 'ALARM_ACK', "ACK alarm #{$id} from {$req->ip()}");
         return response()->json(['ok' => true]);
     }
 
     public function clearAlarm(Request $req, int $id)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin', 'engineer'])) return $deny;
+
         $u = $this->currentUser($req);
         DB::table('bms_alarms')->where('id', $id)->update([
             'status' => 'CLEARED',
             'end_ts' => (int) (microtime(true) * 1000),
         ]);
-        $this->audit($u['username'], 'ALARM_CLEAR', "Manual clear alarm #{$id}");
+        $this->audit($u['username'], 'ALARM_CLEAR', "Manual clear alarm #{$id} from {$req->ip()}");
         return response()->json(['ok' => true]);
     }
 
-    public function getSettings()
+    public function getSettings(Request $req)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+
         $rows = DB::table('bms_settings')->pluck('value', 'key')->all();
+        if (!empty($rows['telegram_token'])) {
+            $rows['telegram_token'] = '********';
+        }
         return response()->json($rows);
     }
 
     public function saveSettings(Request $req)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+
         foreach (['alarm_delay_s', 'offline_s', 'lowbatt_pct', 'escalation_min', 'telegram_token', 'telegram_chat_id', 'email_to'] as $k) {
             if ($req->has($k)) {
-                DB::table('bms_settings')->updateOrInsert(['key' => $k], ['value' => (string) $req->input($k)]);
+                $val = (string) $req->input($k);
+                if ($k === 'telegram_token' && $val === '********') {
+                    continue;
+                }
+                DB::table('bms_settings')->updateOrInsert(['key' => $k], ['value' => $val]);
             }
         }
-        $this->audit($this->currentUser($req)['username'], 'SETTINGS_CHANGE', 'Updated system settings');
+        $this->audit($this->currentUser($req)['username'], 'SETTINGS_CHANGE', "Updated system settings from {$req->ip()}");
         return response()->json(['ok' => true]);
     }
 
     public function testNotification(Request $req)
     {
-        $ch = $req->input('channel', 'telegram');
+        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+
+        $ch = in_array($req->input('channel'), ['telegram', 'email'], true) ? $req->input('channel') : 'telegram';
         DB::table('bms_notifications')->insert([
             'ts' => (int) (microtime(true) * 1000),
             'channel' => $ch,
             'target' => $ch === 'email' ? 'engineering@oneject.co.id' : 'Telegram Bot',
-            'message' => '[TEST] Laravel 11 + PostgreSQL BMS Notification Test',
+            'message' => '[TEST] BMS Notification Test',
             'status' => 'DEMO_LOG',
         ]);
         return response()->json(['ok' => true]);
     }
 
-    public function users()
+    public function users(Request $req)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+
         return response()->json(DB::table('bms_accounts')->select('username', 'name', 'role')->get());
     }
 
     public function saveUser(Request $req)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+
+        $validated = $req->validate([
+            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9._-]+$/'],
+            'name' => 'required|string|min:2|max:100',
+            'role' => 'required|in:director,admin,engineer,qa',
+            'password' => 'required|string|min:8|max:128',
+        ]);
+
+        $uname = strtolower(trim($validated['username']));
         DB::table('bms_accounts')->updateOrInsert(
-            ['username' => strtolower(trim((string) $req->input('username')))],
+            ['username' => $uname],
             [
-                'name' => trim((string) $req->input('name')),
-                'role' => (string) $req->input('role', 'engineer'),
-                'password_hash' => Hash::make((string) $req->input('password')),
+                'name' => trim($validated['name']),
+                'role' => $validated['role'],
+                'password_hash' => Hash::make($validated['password']),
             ]
         );
+        $this->audit($this->currentUser($req)['username'], 'USER_SAVE', "Updated account {$uname} ({$validated['role']}) from {$req->ip()}");
         return response()->json(['ok' => true]);
     }
 
@@ -424,7 +510,7 @@ class BmsController extends Controller
         $hours = (int) $req->query('hours', 24);
         $to = (int) $req->query('to', microtime(true) * 1000);
         $from = (int) $req->query('from', $to - $hours * 3600 * 1000);
-        $type = $req->query('type', 'env');
+        $type = $req->query('type') === 'alarm' ? 'alarm' : 'env';
 
         if ($type === 'alarm') {
             $rows = DB::select("
@@ -451,10 +537,17 @@ class BmsController extends Controller
         }
 
         if ($req->query('format') === 'csv') {
+            $sanitizeCsv = static function ($v): string {
+                $s = str_replace(["\r", "\n", ';'], ' ', (string) ($v ?? ''));
+                if ($s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t"], true)) {
+                    $s = "'" . $s;
+                }
+                return $s;
+            };
             $lines = [implode(';', $cols)];
             foreach ($rows as $row) {
                 $arr = (array) $row;
-                $lines[] = implode(';', array_map(fn($c) => $arr[$c] ?? '', $cols));
+                $lines[] = implode(';', array_map(fn($c) => $sanitizeCsv($arr[$c] ?? ''), $cols));
             }
             return response("\xEF\xBB\xBF" . implode("\r\n", $lines), 200, [
                 'Content-Type' => 'text/csv; charset=utf-8',
@@ -466,6 +559,8 @@ class BmsController extends Controller
 
     public function simulate(Request $req)
     {
+        if ($deny = $this->authorizeRoles($req, ['admin', 'engineer'])) return $deny;
+
         $scenario = (string) $req->input('scenario', 'normal');
         $roomParam = (string) $req->input('room', 'all');
         $settings = DB::table('bms_settings')->pluck('value', 'key')->all();

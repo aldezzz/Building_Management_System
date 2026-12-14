@@ -30,3 +30,29 @@ Route::prefix('api')->group(function () {
     Route::get('/report', [BmsController::class, 'report']);
     Route::post('/sim', [BmsController::class, 'simulate']);
 });
+
+Route::get('/api/model/{name}', function (string $name) {
+    $safe = basename($name);
+    if (!preg_match('/^[a-zA-Z0-9._-]+\.(glb|gltf)$/', $safe)) {
+        abort(404);
+    }
+    $path = public_path('models/' . $safe);
+    $gzPath = $path . '.gz';
+    $acceptsGzip = str_contains((string) request()->header('Accept-Encoding', ''), 'gzip');
+    if ($acceptsGzip && is_file($gzPath)) {
+        return response()->file($gzPath, [
+            'Content-Type' => 'model/gltf-binary',
+            'Content-Encoding' => 'gzip',
+            'Cache-Control' => 'public, max-age=31536000, immutable',
+            'Access-Control-Allow-Origin' => '*',
+        ]);
+    }
+    if (!is_file($path)) {
+        abort(404);
+    }
+    return response()->file($path, [
+        'Content-Type' => 'model/gltf-binary',
+        'Cache-Control' => 'public, max-age=31536000, immutable',
+        'Access-Control-Allow-Origin' => '*',
+    ]);
+});
