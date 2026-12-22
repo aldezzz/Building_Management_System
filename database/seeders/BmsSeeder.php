@@ -12,16 +12,26 @@ class BmsSeeder extends Seeder
     public function run(): void
     {
         $rooms = [
-            ['Assembly_Syringe_Phase_1', 'Assembly Syringe Phase 1', 'cleanroom', 3, 1, 'AHU-01', 21.5, 1.5, 42, 58, '2027-05-31', 'fast_rise', 'Fast Thermal Rise (High Machine Load)', 'Inspect AHU-01 chilled water valve & molding machine heat load', 'Inspect AHU-01 supply damper (overcooling)'],
-            ['Assembly_Syringe_Phase_2', 'Assembly Syringe Phase 2', 'cleanroom', 3, 2, 'AHU-02', 22.0, 2.0, 40, 60, '2027-05-31', 'moderate', 'Stable Moderate', 'Inspect AHU-02 pre/HEPA filters & cooling setpoint', 'Throttle AHU-02 chilled water valve opening'],
-            ['Assembly_Needle',          'Assembly Needle',          'cleanroom', 3, 3, 'AHU-03', 21.0, 1.5, 40, 55, '2027-05-31', 'fast_rise', 'Fast Thermal Rise (High Occupancy)', 'Inspect AHU-03 & verify airlock doors are tightly closed', 'Verify AHU-03 supply duct sensor calibration'],
-            ['IV_Catheter',              'IV Catheter',              'cleanroom', 2, 4, 'AHU-04', 20.5, 1.0, 42, 55, '2027-05-31', 'tight_spec', 'Tight Spec (±1.0°C Tolerance)', 'High priority: inspect AHU-04 & dehumidifier immediately', 'Inspect AHU-04 reheat coil status'],
-            ['Dialyzer',                 'Dialyzer',                 'cleanroom', 2, 5, 'AHU-05', 22.5, 1.5, 45, 60, '2027-05-31', 'slow_cool', 'Slow Cooldown (High Thermal Mass)', 'Inspect AHU-05 blower belt & filters (slow recovery room)', 'Step up AHU-05 supply setpoint gradually'],
-            ['Blood_Bag',                'Blood Bag',                'cleanroom', 1, 6, 'AHU-06', 21.5, 1.5, 45, 55, '2026-12-20', 'rh_sensitive', 'RH-Sensitive (Tight Humidity Spec)', 'Inspect AHU-06 dehumidifier & cooling coil', 'Inspect AHU-06 humidifier & bypass damper'],
-            ['Office_Lt2_A',             'Office L2 A - Mezzanine',  'office',    2, 7, 'VRV-2A', 24.0, 2.0, 40, 65, null,         'moderate', 'Stable (Mezzanine Daytime Load)', 'Check VRV-2A indoor unit operation', 'Adjust VRV-2A wall thermostat to 24.0°C'],
-            ['Ruang_Director',           'Director Office',          'office',    2, 8, 'VRV-DR', 23.0, 1.5, 42, 60, null,         'slow_drift', 'Highly Stable (Insulated)', 'Check Director Office VRV thermostat & supply louver', 'Adjust Director Office thermostat to 23.0°C'],
-            ['Office_Lt1',               'Office Level 1',           'office',    1, 9, 'VRV-1A', 24.5, 2.5, 40, 68, null,         'fast_rise', 'Fast Rise (Main Lobby Entry Traffic)', 'Check main lobby air curtain & Level 1 AC filter', 'Adjust Level 1 AC setpoint'],
-            ['Office_Lt2_B',             'Office L2 B - Skybridge',  'office',    2, 10,'VRV-2B', 24.0, 2.0, 40, 65, null,         'slow_drift', 'Slow Thermal Drift (Skybridge)', 'Check VRV-2B outdoor condenser unit', 'Adjust VRV-2B setpoint'],
+            // Floor 3 — 6 Production Cleanrooms (Phase 1 Left · Phase 2 Right) — Spec: 20–26°C (Alarm ±2°C: 18–28°C)
+            ['Injection_Phase_1',        'Injection Phase 1',          'cleanroom', 3, 1,  'AHU-INJ1',      23.0, 3.0, 40, 65, '2027-05-31', 'fast_rise',   'Molding P1 (live_injection_p1)',    'Inspect AHU Injection P1 cooling coil & heat load', 'Inspect AHU Injection P1 supply damper'],
+            ['Injection_Phase_2',        'Injection Phase 2',          'cleanroom', 3, 2,  'AHU-INJ2',      23.0, 3.0, 40, 65, '2027-05-31', 'fast_rise',   'Molding P2 (live_injection_p2)',    'Inspect AHU Injection P2 cooling coil & heat load', 'Inspect AHU Injection P2 supply damper'],
+            ['Assembly_Needle',          'Assembly Needle Phase 1',    'cleanroom', 3, 3,  'AHU-NDL1',      23.0, 3.0, 40, 65, '2027-05-31', 'fast_rise',   'Needle P1 (live_needle_p1)',        'Inspect AHU Needle P1 & verify airlock doors', 'Verify AHU Needle P1 duct sensor'],
+            ['BCT_Phase_2',              'ASSY WEGO (BCT P2)',         'cleanroom', 3, 4,  'AHU ASSY WEGO', 23.0, 3.0, 40, 65, '2027-05-31', 'moderate',    'ASSY WEGO (live_bct_p2)',           'Inspect AHU ASSY WEGO filters & cooling valve', 'Adjust AHU ASSY WEGO chilled water valve'],
+            ['Assembly_Syringe_Phase_1', 'Assembly Syringe Phase 1',   'cleanroom', 3, 5,  'AHU-SYR1',      23.0, 3.0, 40, 65, '2027-05-31', 'fast_rise',   'Syringe P1 (live_syringe_p1)',      'Inspect AHU Syringe P1 chilled water valve', 'Inspect AHU Syringe P1 supply damper'],
+            ['Assembly_Syringe_Phase_2', 'Assembly Syringe Phase 2',   'cleanroom', 3, 6,  'AHU-SYR2',      23.0, 3.0, 40, 65, '2027-05-31', 'moderate',    'Syringe P2 (live_syringe_p2)',      'Inspect AHU Syringe P2 pre/HEPA filters', 'Throttle AHU Syringe P2 cooling valve'],
+
+            // Floor 2 — Dialyzer, UB/HD (L1–2) & Administrative Offices
+            ['Dialyzer',                 'Dialyzer',                   'cleanroom', 2, 7,  'AHU-DLZ',       23.0, 3.0, 35, 65, '2027-05-31', 'slow_cool',   'Dialyzer (live_dialyzer)',          'Inspect AHU Dialyzer OU1-3 & SCR heater', 'Step up AHU Dialyzer supply setpoint'],
+            ['IV_Catheter',              'UB / HD (FCU & IVD)',        'cleanroom', 2, 8,  'AHU UB/HD',     23.0, 3.0, 40, 65, '2027-05-31', 'tight_spec',  'Ruangan UB/HD (live_ivd)',          'Inspect AHU UB/HD & dehumidifier immediately', 'Inspect AHU UB/HD reheat coil status'],
+            ['Office_Lt2_A',             'Office L2 A - Mezzanine',    'office',    2, 9,  'VRV-2A',        23.0, 3.0, 40, 65, null,         'moderate',    'SONOFF Zigbee (Mezzanine)',         'Check VRV-2A indoor unit operation', 'Adjust VRV-2A wall thermostat to 23.0°C'],
+            ['Ruang_Director',           'Director Office',            'office',    2, 10, 'VRV-DR',        23.0, 3.0, 40, 65, null,         'slow_drift',  'SONOFF Zigbee (Director Office)',   'Check Director Office VRV thermostat', 'Adjust Director Office thermostat to 23.0°C'],
+            ['Office_Lt2_B',             'Office L2 B - Skybridge',    'office',    2, 11, 'VRV-2B',        23.0, 3.0, 40, 65, null,         'slow_drift',  'SONOFF Zigbee (Skybridge)',         'Check VRV-2B outdoor condenser unit', 'Adjust VRV-2B setpoint'],
+
+            // Floor 1 — Blood Bag 1, 2, 3 & Office Level 1
+            ['Blood_Bag',                'BB1 (ASSY & QC BB)',         'cleanroom', 1, 12, 'AHU-BB1',       23.0, 3.0, 40, 65, '2026-12-20', 'rh_sensitive','ASSY BB & QC BB (live_bb1)',        'Inspect AHU BB1 dehumidifier & cooling coil', 'Inspect AHU BB1 humidifier & damper'],
+            ['Blood_Bag_2',              'BB2 (Steril & Packing Alu)', 'cleanroom', 1, 13, 'AHU-BB2',       23.0, 3.0, 40, 65, '2027-05-31', 'rh_sensitive','Steril BB & Packing Alu (live_bb2)','Inspect AHU BB2 dehumidifier & cooling coil', 'Inspect AHU BB2 humidifier & damper'],
+            ['Blood_Bag_3',              'BB3 (Mixing & Filling)',     'cleanroom', 1, 14, 'AHU-BB3',       23.0, 3.0, 40, 65, '2027-05-31', 'rh_sensitive','Mixing & Filling (live_bb3)',       'Inspect AHU BB3 dehumidifier & cooling coil', 'Inspect AHU BB3 humidifier & damper'],
+            ['Office_Lt1',               'Office Level 1',             'office',    1, 15, 'VRV-1A',        23.0, 3.0, 40, 68, null,         'fast_rise',   'SONOFF Zigbee (Lobby Level 1)',     'Check main lobby air curtain & AC filter', 'Adjust Level 1 AC setpoint'],
         ];
 
         foreach ($rooms as $r) {
@@ -38,14 +48,26 @@ class BmsSeeder extends Seeder
         }
 
         $accounts = [
-            ['director', 'Executive / Director', 'director'],
-            ['admin', 'IT & OT Administrator', 'admin'],
-            ['engineer', 'Facility Engineer', 'engineer'],
-            ['qa', 'QA Compliance Officer', 'qa'],
+            ['iteng',    'IT-Eng Administrator', 'it_eng'],
+            ['manager',  'Engineering Manager',  'manager'],
+            ['assmgr',   'Assistant Manager',    'assistant_manager'],
+            ['sechead',  'Section Head',         'section_head'],
+            ['teknisi',  'Teknisi Lapangan',     'teknisi'],
+            ['qa',       'QA Compliance',        'qa'],
+            ['tv',       'TV Control Display',   'tv_mode'],
         ];
-        $envSeedPw = env('BMS_SEED_PASSWORD');
+        $envSeedPw = env('BMS_SEED_PASSWORD') ?: (env('APP_ENV') === 'local' ? 'oneject123' : null);
         foreach ($accounts as [$u, $n, $role]) {
-            if (DB::table('bms_accounts')->where('username', $u)->exists()) {
+            $defaultPerms = json_encode(\App\Support\BmsPermissions::ROLE_PRESETS[$role]['perms'] ?? ['overview']);
+            $existing = DB::table('bms_accounts')->where('username', $u)->first();
+            if ($existing) {
+                if (empty($existing->permissions)) {
+                    DB::table('bms_accounts')->where('username', $u)->update([
+                        'role' => $role,
+                        'permissions' => $defaultPerms,
+                        'is_active' => true,
+                    ]);
+                }
                 continue;
             }
             $pw = $envSeedPw ?: Str::password(16);
@@ -53,16 +75,22 @@ class BmsSeeder extends Seeder
                 'username' => $u,
                 'name' => $n,
                 'role' => $role,
+                'permissions' => $defaultPerms,
+                'is_active' => true,
                 'password_hash' => Hash::make($pw),
             ]);
             if ($this->command) {
                 $this->command->warn("[BMS SEED] Created account '{$u}' ({$role}) — initial password: {$pw}");
             }
         }
+        // Normalize legacy seeded accounts if present
+        DB::table('bms_accounts')->where('username', 'admin')->update(['role' => 'it_eng', 'permissions' => json_encode(\App\Support\BmsPermissions::ROLE_PRESETS['it_eng']['perms'])]);
+        DB::table('bms_accounts')->where('username', 'director')->update(['role' => 'manager', 'permissions' => json_encode(\App\Support\BmsPermissions::ROLE_PRESETS['manager']['perms'])]);
+        DB::table('bms_accounts')->where('username', 'engineer')->update(['role' => 'section_head', 'permissions' => json_encode(\App\Support\BmsPermissions::ROLE_PRESETS['section_head']['perms'])]);
 
         $settings = [
             'alarm_delay_s' => '30',
-            'offline_s' => '60',
+            'offline_s' => '600',
             'lowbatt_pct' => '20',
             'escalation_min' => '2',
             'telegram_token' => '',

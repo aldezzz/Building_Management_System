@@ -67,20 +67,27 @@ class OnejectTwin3D {
 
     this.roomAnchors = {
       3: [
-        { id: 'Assembly_Syringe_Phase_1', label: 'Syringe Phase 1', pos: new THREE.Vector3(-5.2, 2.2, 4.4) },
-        { id: 'Assembly_Syringe_Phase_2', label: 'Syringe Phase 2', pos: new THREE.Vector3(7.6, 2.2, 4.0) },
-        { id: 'Assembly_Needle', label: 'Assembly Needle', pos: new THREE.Vector3(4.2, 2.5, -2.5) },
+        // Phase 1 (Left Side)
+        { id: 'Injection_Phase_1',        label: 'Injection P1',  pos: new THREE.Vector3(-6.2, 2.2, -7.6) },
+        { id: 'Assembly_Needle',          label: 'Needle P1',     pos: new THREE.Vector3(-4.5, 2.2, -1.0) },
+        { id: 'Assembly_Syringe_Phase_1', label: 'Syringe P1',    pos: new THREE.Vector3(-5.4, 2.2, 5.0) },
+        // Phase 2 (Right Side)
+        { id: 'Injection_Phase_2',        label: 'Injection P2',  pos: new THREE.Vector3(5.6, 2.2, -7.6) },
+        { id: 'BCT_Phase_2',              label: 'ASSY WEGO',     pos: new THREE.Vector3(5.2, 2.2, -1.0) },
+        { id: 'Assembly_Syringe_Phase_2', label: 'Syringe P2',    pos: new THREE.Vector3(5.4, 2.2, 5.0) },
       ],
       2: [
-        { id: 'Dialyzer', label: 'Dialyzer', pos: new THREE.Vector3(-6.4, 2.4, -4.4) },
-        { id: 'IV_Catheter', label: 'IV Catheter', pos: new THREE.Vector3(6.8, 2.4, -4.4) },
-        { id: 'Office_Lt2_A', label: 'L2-A Mezzanine', pos: new THREE.Vector3(-9.2, 2.1, 5.4) },
+        { id: 'Dialyzer',       label: 'Dialyzer',        pos: new THREE.Vector3(-6.2, 2.4, -4.4) },
+        { id: 'IV_Catheter',    label: 'UB / HD',         pos: new THREE.Vector3(6.4, 2.4, -4.4) },
+        { id: 'Office_Lt2_A',   label: 'L2-A Mezzanine',  pos: new THREE.Vector3(-9.2, 2.1, 5.4) },
         { id: 'Ruang_Director', label: 'Director Office', pos: new THREE.Vector3(0.2, 3.0, 5.4) },
-        { id: 'Office_Lt2_B', label: 'L2-B Skybridge', pos: new THREE.Vector3(9.4, 2.1, 5.4) },
+        { id: 'Office_Lt2_B',   label: 'L2-B Skybridge',  pos: new THREE.Vector3(9.4, 2.1, 5.4) },
       ],
       1: [
-        { id: 'Blood_Bag', label: 'Blood Bag', pos: new THREE.Vector3(1.2, 2.4, -3.8) },
-        { id: 'Office_Lt1', label: 'Office Level 1', pos: new THREE.Vector3(7.2, 2.2, 4.8) },
+        { id: 'Blood_Bag',   label: 'BB1 (ASSY/QC)',    pos: new THREE.Vector3(-7.4, 2.4, -3.8) },
+        { id: 'Blood_Bag_2', label: 'BB2 (Steril/Alu)', pos: new THREE.Vector3(0.4, 2.4, -3.8) },
+        { id: 'Blood_Bag_3', label: 'BB3 (Mix/Fill)',   pos: new THREE.Vector3(8.0, 2.4, -3.8) },
+        { id: 'Office_Lt1',  label: 'Office Level 1',   pos: new THREE.Vector3(7.2, 2.2, 4.8) },
       ],
     };
 
@@ -1241,16 +1248,27 @@ class OnejectTwin3D {
       const span = Math.max(1, r.temp_high - r.temp_low);
       const posPct = r.temp == null ? 50 : Math.min(96, Math.max(4, ((r.temp - r.temp_low) / span) * 100));
 
+      const fanHz = r.ahuLive && r.ahuLive.fanHz != null ? Number(r.ahuLive.fanHz) : null;
+      const ahuRunning = isCR ? (r.ahuLive ? (r.ahuLive.power && (fanHz === null || fanHz > 0)) : true) : false;
+      const ahuMiniHtml = isCR ? `<div class="twin-pin-ahu ${ahuRunning ? 'ahu-on' : 'ahu-off'}">
+          <svg class="twin-fan-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="12" cy="12" r="2.2"/>
+            <path d="M12 10c0-3 2-5 3.5-4s.5 4-3.5 4zm2 2c3 0 5 2 4 3.5s-4 .5-4-3.5zm-2 2c0 3-2 5-3.5 4s-.5-4 3.5-4zm-2-2c-3 0-5-2-4-3.5s4-.5 4 3.5z"/>
+          </svg>
+          <span>${ahuRunning ? `AHU ON · ${fanHz != null ? fanHz : 50}Hz` : 'AHU OFF · 0Hz'}</span>
+        </div>` : '';
+
       return `<div class="twin-pin ${pinCls}" data-room-id="${r.id}" onclick="openRoomInspector('${r.id}')" title="${r.name} · Spec ${r.temp_low}–${r.temp_high}°C · DP ${r.dewPoint ?? '--'}°C · ${r.ahu}">
         <div class="twin-pin-card">
           <div class="twin-pin-top">
             <span class="twin-pin-head">${a.label}</span>
-            <span class="twin-pin-tag">${isCR ? 'ISO' : 'OFC'}</span>
+            <span class="twin-pin-tag">${isCR ? 'CR' : 'OFC'}</span>
           </div>
           <div class="twin-pin-vals">
             <span class="twin-pin-temp">${r.temp != null ? r.temp.toFixed(1) : '--'}°C</span>
             <span class="twin-pin-rh">${r.rh != null ? r.rh.toFixed(0) : '--'}% RH</span>
           </div>
+          ${ahuMiniHtml}
           <div class="twin-pin-bar-track">
             <span class="twin-pin-bar-dot" style="left:${posPct.toFixed(0)}%;background:${dotCol};color:${dotCol};"></span>
           </div>
@@ -1316,15 +1334,23 @@ class OnejectTwin3D {
     this.controls.update();
 
     if (!isGlbFloor) {
-      // Spin 3D AHU fan impellers & airflow particles on procedural floors
-      const anyAhuOn = !this.latestData || this.latestData.rooms.some((r) => r.area === 'cleanroom' && (!r.ahuLive || r.ahuLive.power));
+      // State-driven 3D AHU fan impellers & airflow particles (stops immediately when floor AHUs are OFF / 0 Hz!)
+      const floorCR = this.latestData
+        ? this.latestData.rooms.filter((r) => r.area === 'cleanroom' && Number(r.floor) === Number(this.currentFloor))
+        : [];
+      const runningCR = floorCR.filter((r) => !r.ahuLive || (r.ahuLive.power && (r.ahuLive.fanHz == null || r.ahuLive.fanHz > 0)));
+      const anyAhuOn = !this.latestData || floorCR.length === 0 || runningCR.length > 0;
+      const avgHz = runningCR.length > 0
+        ? runningCR.reduce((s, r) => s + (r.ahuLive?.fanHz ?? 50), 0) / runningCR.length
+        : 0;
+      const speedMul = anyAhuOn ? Math.max(0.35, Math.min(1.4, (avgHz || 50) / 50)) : 0;
       if (anyAhuOn) {
-        this.fanMeshes.forEach((f) => { f.rotation.x += dt * 7.5; });
+        this.fanMeshes.forEach((f) => { f.rotation.x += dt * 7.5 * speedMul; });
       }
       this.airflowParticles.forEach((p) => {
         p.group.visible = this.showAirflow && anyAhuOn;
         if (!p.group.visible) return;
-        p.t = (p.t + dt * p.speed) % 1;
+        p.t = (p.t + dt * p.speed * speedMul) % 1;
         p.mesh.position.lerpVectors(p.start, p.end, p.t);
         p.mesh.position.y += Math.sin(tNow * 3 + p.t * 8) * 0.08;
       });

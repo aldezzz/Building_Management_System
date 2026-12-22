@@ -4,15 +4,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="theme-color" content="#ffffff" />
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" type="image/png" href="/img/favicon.png?v=2" />
+  <link rel="apple-touch-icon" href="/img/pwa-192.png" />
   <title>Oneject BMS — Building Management System</title>
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
-  <link rel="stylesheet" href="/platforms.css" />
+  <link rel="stylesheet" href="/styles.css?v=20261218e" />
+  <link rel="stylesheet" href="/platforms.css?v=20261218g" />
 </head>
 
-<body class="pov-director">
+<body class="pov-director theme-light">
   <div class="app-shell">
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
@@ -28,7 +33,7 @@
 
       <div class="nav-group-label">Monitoring</div>
       <ul class="nav-list" id="sidebar-nav">
-        <li class="nav-item active" data-view="overview">
+        <li class="nav-item active" data-view="overview" data-perm="overview">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <rect x="3" y="3" width="7" height="9" rx="1" />
             <rect x="14" y="3" width="7" height="5" rx="1" />
@@ -37,66 +42,72 @@
           </svg>
           <span>Overview</span>
         </li>
-        <li class="nav-item" data-view="ahu" style="display:none;">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="9" />
-            <path
-              d="M12 12c0-3 2.5-5 4-4s1 4-4 4zm0 0c3 0 5 2.5 4 4s-4 1-4-4zm0 0c0 3-2.5 5-4 4s-1-4 4-4zm0 0c-3 0-5-2.5-4-4s4-1 4 4z" />
-          </svg>
-          <span>HVAC &amp; AHU Control</span>
-        </li>
-        <li class="nav-item" data-view="cleanroom">
+        <li class="nav-item" data-view="cleanroom" data-perm="cleanroom">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M3 21h18M5 21V7l7-4 7 4v14M9 21v-6h6v6" />
           </svg>
           <span>Cleanroom (Temp &amp; RH)</span>
         </li>
-        <li class="nav-item" data-view="water" style="display:none;">
+        <li class="nav-item" data-view="water" data-perm="water_view,water_input">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z" />
           </svg>
-          <span>City Water Utility</span>
+          <span>Water Usage</span>
         </li>
-        <li class="nav-item" data-view="trend">
+        <li class="nav-item" data-view="energy" data-perm="overview,water_view">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2" />
+          </svg>
+          <span>Energy &amp; PLTS (kWh)</span>
+        </li>
+        <li class="nav-item" data-view="trend" data-perm="trends">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
           </svg>
           <span>Trends &amp; Historian</span>
         </li>
-        <li class="nav-item" data-view="reports">
+
+        <div class="nav-group-label" data-group="operations" style="padding-left:6px;margin-top:8px;">Operations</div>
+        <li class="nav-item" data-view="alarms" data-perm="datalog">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+          </svg>
+          <span id="nav-alarms-label">Data &amp; Alarm Log</span>
+          <span class="nav-count hidden" id="nav-alarm-badge">0</span>
+        </li>
+        <li class="nav-item" data-view="ai" data-perm="ai_summary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z" />
+          </svg>
+          <span>AI Briefing (Gemini)</span>
+        </li>
+
+        <div class="nav-group-label" data-group="reports_admin" style="padding-left:6px;margin-top:8px;">Reports &amp; Admin</div>
+        <li class="nav-item" data-view="reports" data-perm="reports">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
             <polyline points="14 2 14 8 20 8" />
             <line x1="8" y1="13" x2="16" y2="13" />
             <line x1="8" y1="17" x2="16" y2="17" />
           </svg>
-          <span>Compliance Reports</span>
+          <span>Reports &amp; Export</span>
         </li>
-
-        <div class="nav-group-label it-only" style="padding-left:6px;margin-top:8px;">Operations &amp; IT/OT</div>
-
-        <li class="nav-item" data-view="alarms" data-roles="director,admin,engineer,qa">
+        <li class="nav-item" data-view="users" data-perm="manage_users">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
-            <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+            <circle cx="9" cy="7" r="4" />
+            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
           </svg>
-          <span id="nav-alarms-label">Deviation Log</span>
-          <span class="nav-count hidden" id="nav-alarm-badge">0</span>
+          <span>User &amp; Access</span>
         </li>
-        <li class="nav-item it-only" data-view="diagnostics">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <polyline points="4 17 10 11 4 5" />
-            <line x1="12" y1="19" x2="20" y2="19" />
-          </svg>
-          <span>OT Diagnostics &amp; MQTT</span>
-        </li>
-        <li class="nav-item it-only" data-view="settings">
+        <li class="nav-item" data-view="settings" data-perm="manage_users">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
             <circle cx="12" cy="12" r="3" />
-            <path
-              d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
           </svg>
-          <span>Settings &amp; BOM</span>
+          <span>Settings &amp; Alerts</span>
         </li>
       </ul>
 
@@ -154,50 +165,28 @@
           </div>
         </div>
 
-        <!-- RIGHT: ROLE SELECTOR | CLOCK | GHOST UTILITY CONTROLS -->
+        <!-- RIGHT: USER BADGE | CLOCK | UTILITIES -->
         <div class="topbar-controls">
-          <div class="pov-switch" title="Role-Based Perspective">
-            <button class="pov-btn active" data-pov="director">Director</button>
-            <button class="pov-btn" data-pov="admin">IT / Eng</button>
-            <button class="pov-btn" data-pov="qa">QA</button>
+          <div class="gf-toolbar-chip" style="display:inline-flex;align-items:center;gap:6px;">
+            <span class="status-dot" style="background:#10b981;"></span>
+            <strong id="tb-user-name">User</strong>
+            <span class="state-tag state-neutral" id="tb-user-role" style="font-size:10px;padding:1px 6px;">Role</span>
           </div>
 
           <span class="tb-divider hide-md"></span>
-
           <div class="gf-toolbar-chip mono hide-md" id="live-clock">--:--:-- WIB</div>
-
           <span class="tb-divider hide-md"></span>
 
           <div class="topbar-util-group">
-            <button class="btn btn-xs btn-ghost-sim" id="btn-toggle-sim" title="Open/Close Live Fault Simulation Panel">
-              Simulate
-            </button>
-
-            <button class="btn btn-xs btn-ghost" id="btn-tv-mode" title="Wall TV Fullscreen Kiosk Mode">
-              TV Mode
-            </button>
-
+            <button class="btn btn-xs btn-ghost-sim" id="btn-toggle-sim" data-perm="manage_users" title="Fault Simulator">Simulate</button>
+            <button class="btn btn-xs btn-ghost" id="btn-fullscreen" data-perm="tv_mode" title="Fullscreen">Fullscreen</button>
+            <button class="btn btn-xs btn-ghost" id="btn-tv-mode" data-perm="tv_mode" title="Wall TV Mode">TV Mode</button>
             <button class="btn btn-xs btn-ghost" id="btn-toggle-theme" title="Toggle Dark / Light Theme">
-              <svg id="theme-icon-sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-                stroke-width="2">
-                <circle cx="12" cy="12" r="5" />
-                <line x1="12" y1="1" x2="12" y2="3" />
-                <line x1="12" y1="21" x2="12" y2="23" />
-                <line x1="4.22" y1="4.22" x2="5.64" y2="5.64" />
-                <line x1="18.36" y1="18.36" x2="19.78" y2="19.78" />
-                <line x1="1" y1="12" x2="3" y2="12" />
-                <line x1="21" y1="12" x2="23" y2="12" />
-                <line x1="4.22" y1="19.78" x2="5.64" y2="18.36" />
-                <line x1="18.36" y1="5.64" x2="19.78" y2="4.22" />
-              </svg>
-              <svg id="theme-icon-moon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor"
-                stroke-width="2" style="display:none;">
-                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-              </svg>
+              <svg id="theme-icon-sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg id="theme-icon-moon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
               <span id="theme-btn-label">Light</span>
             </button>
-
-            <button class="btn btn-xs btn-ghost" id="btn-open-login">Account</button>
+            <a class="btn btn-xs btn-danger" href="/logout" id="btn-logout-direct" style="text-decoration:none;">Sign Out</a>
           </div>
         </div>
       </header>
@@ -261,7 +250,7 @@
             <div class="action-kpi kpi-warn" id="ak-card-watch">
               <div class="ak-head">
                 <span>Pre-Alarms &amp; Cal.</span>
-                <span class="mono" style="font-size:9.5px;" id="ak-cal-badge">ISO/GMP</span>
+                <span class="mono" style="font-size:9.5px;" id="ak-cal-badge">CAL DUE</span>
               </div>
               <div class="ak-val mono" id="ak-watch-count">0 Warnings</div>
               <div class="ak-foot" id="ak-watch-sub">Calibration due: Blood Bag (16d)</div>
@@ -507,6 +496,13 @@
                     </div>
                   </div>
 
+                  <div class="twin-hw-card" id="twin-hw-energy" onclick="switchView('energy')" title="Energy & PLTS (62 kWh Meters)">
+                    <div class="twin-hw-icon" style="color:#0284c7;background:rgba(2,132,199,0.16);font-size:15px;">⚡</div>
+                    <div class="twin-hw-info">
+                      <div class="twin-hw-name">Energy &amp; PLTS</div>
+                      <div class="twin-hw-val" id="twin-hw-energy-val" style="color:#0284c7;">1,514 kW · 5% Solar</div>
+                    </div>
+                  </div>
                   <div class="twin-hw-card" onclick="switchView('reports')" title="GMP Spec Compliance (All 3 Floors)">
                     <div class="twin-hw-icon" style="color:#14b8a6;background:rgba(20,184,166,0.16);">
                       <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
@@ -761,7 +757,7 @@
             </div>
             <div class="gf-panel-body">
               <div class="floorplan-frame">
-                <div class="fp-zone-label">Primary Production Cleanrooms — Individual ISO/GMP Thermal &amp; Humidity
+                <div class="fp-zone-label">Primary Production Cleanrooms — Individual CAL DUE Thermal &amp; Humidity
                   Limits</div>
                 <div class="fp-grid-4" id="fp-top-row"></div>
                 <div class="fp-corridor">Cleanroom Airlock &amp; HVAC Distribution Corridor</div>
@@ -805,78 +801,630 @@
         </section>
 
         <!-- ===========================================================
-             VIEW 3: CITY WATER UTILITY
+             VIEW 3: WATER USAGE (AppSheet Light Mode — Mobile PWA & Exec Dashboard)
              =========================================================== -->
         <section class="view-section" id="view-water">
-          <div class="stat-row">
-            <div class="stat-panel">
-              <div class="stat-label"><span>Live Flow Rate</span><span class="mono">m³/h</span></div>
-              <div class="stat-value-row"><span class="stat-value mono" id="w-page-flow">2.50</span><span
-                  class="stat-unit">m³/h</span></div>
-              <div class="stat-meta"><span>Nominal Q3: 6.3 m³/h</span><span>ZENNER DN25</span></div>
-              <div class="stat-bar teal"></div>
+          <style>
+            /* Force clean AppSheet Light Mode palette inside Water Usage */
+            #view-water {
+              --wu-bg: #f1f5f9;
+              --wu-card: #ffffff;
+              --wu-border: #e2e8f0;
+              --wu-border-strong: #cbd5e1;
+              --wu-text: #1e293b;
+              --wu-strong: #0f172a;
+              --wu-muted: #64748b;
+              --wu-blue: #1976d2;
+              --wu-blue-soft: #eff6ff;
+              --wu-green: #15803d;
+              --wu-green-bg: #dcfce7;
+              --wu-amber: #b45309;
+              --wu-amber-bg: #fef3c7;
+              --wu-red: #b91c1c;
+              --wu-red-bg: #fee2e2;
+              background: var(--wu-bg);
+              color: var(--wu-text);
+              border-radius: 8px;
+              padding: 12px;
+              min-height: calc(100vh - 76px);
+            }
+            #view-water .wu-topbar {
+              display: flex; align-items: center; justify-content: space-between; gap: 10px;
+              background: var(--wu-card); border: 1px solid var(--wu-border); border-radius: 8px;
+              padding: 10px 14px; margin-bottom: 12px; flex-wrap: wrap;
+              box-shadow: 0 1px 2px rgba(15, 23, 42, .04);
+            }
+            #view-water .wu-brand { display: flex; align-items: center; gap: 10px; }
+            #view-water .wu-brand img { width: 32px; height: 32px; border-radius: 7px; }
+            #view-water .wu-brand h2 { margin: 0; font-size: 16px; font-weight: 700; color: var(--wu-strong); }
+            #view-water .wu-tabs { display: flex; gap: 6px; background: #f1f5f9; padding: 3px; border-radius: 7px; }
+            #view-water .wu-tab {
+              border: 0; background: transparent; color: var(--wu-muted); font-size: 13px; font-weight: 600;
+              padding: 7px 14px; border-radius: 5px; cursor: pointer;
+            }
+            #view-water .wu-tab.active { background: #ffffff; color: var(--wu-blue); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+            #view-water .wu-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+            #view-water .wu-ctrl {
+              background: #fff; color: var(--wu-strong); border: 1px solid var(--wu-border-strong);
+              border-radius: 6px; padding: 6px 10px; font-size: 12.5px; font-family: inherit;
+            }
+            #view-water .wu-btn {
+              background: #fff; color: var(--wu-strong); border: 1px solid var(--wu-border-strong);
+              border-radius: 6px; padding: 6px 12px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+            }
+            #view-water .wu-btn.primary { background: var(--wu-blue); color: #fff; border-color: var(--wu-blue); }
+
+            /* Panels */
+            #view-water .wu-pane { display: none; }
+            #view-water .wu-pane.active { display: block; }
+            #view-water .wu-card {
+              background: var(--wu-card); border: 1px solid var(--wu-border); border-radius: 8px;
+              box-shadow: 0 1px 3px rgba(15, 23, 42, .05); overflow: hidden;
+            }
+            #view-water .wu-card-head {
+              display: flex; align-items: center; justify-content: space-between; gap: 8px;
+              padding: 11px 14px; border-bottom: 1px solid var(--wu-border); background: #fff;
+            }
+            #view-water .wu-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: var(--wu-strong); }
+            #view-water .wu-card-body { padding: 14px; }
+
+            /* AppSheet Dashboard 5-panel grid (Gambar 6) */
+            #view-water .wu-kpi-strip {
+              display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
+            }
+            #view-water .wu-kpi {
+              background: #fff; border: 1px solid var(--wu-border); border-radius: 8px; padding: 11px 14px;
+            }
+            #view-water .wu-kpi .lbl { font-size: 11px; color: var(--wu-muted); font-weight: 600; text-transform: uppercase; letter-spacing: .4px; }
+            #view-water .wu-kpi .val { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--wu-strong); margin-top: 4px; }
+            #view-water .wu-kpi .val small { font-size: 12px; color: var(--wu-muted); font-weight: 500; margin-left: 3px; }
+            #view-water .wu-kpi .sub { font-size: 11px; color: var(--wu-muted); margin-top: 2px; }
+                        /* Industrial SCADA Water Flow & 7-Meter Telemetry Strip */
+            @keyframes wuWaterFlow { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
+            @keyframes wuPulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(1.25); } }
+            #view-water .wu-meter-strip {
+              display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
+            }
+            #view-water .wu-mcard {
+              background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px;
+              box-shadow: 0 1px 3px rgba(15,23,42,.05); position: relative; overflow: hidden;
+            }
+            #view-water .wu-mcard::before {
+              content: ''; position: absolute; left: 0; top: 0; right: 0; height: 3px;
+              background: linear-gradient(90deg, #0284c7, #38bdf8);
+            }
+            #view-water .wu-mcard.idle::before { background: #cbd5e1; }
+            #view-water .wu-mcard.inlet::before { background: linear-gradient(90deg, #0369a1, #0ea5e9); }
+            #view-water .wu-mcard-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+            #view-water .wu-mcard-name { font-size: 11px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            #view-water .wu-flow-pill {
+              display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700;
+              padding: 1.5px 5px; border-radius: 99px; letter-spacing: .3px;
+            }
+            #view-water .wu-flow-pill.on { background: #e0f2fe; color: #0369a1; }
+            #view-water .wu-flow-pill.on i { width: 6px; height: 6px; border-radius: 50%; background: #0284c7; animation: wuPulseDot 1.3s ease-in-out infinite; display: inline-block; }
+            #view-water .wu-flow-pill.off { background: #f1f5f9; color: #64748b; }
+            #view-water .wu-flow-pill.off i { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+            #view-water .wu-mcard-stand { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 5px; }
+            #view-water .wu-mcard-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: #64748b; margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
+            #view-water .wu-schem-stage { position: relative; width: 100%; height: 245px; background: #fff; border-radius: 5px; overflow: hidden; }
+            #view-water .wu-schem-stage img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: .94; }
+            #view-water .wu-schem-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+            #view-water .wu-pipe-flow { fill: none; stroke: #0284c7; stroke-width: 5; stroke-dasharray: 12 6; stroke-linecap: round; opacity: .88; animation: wuWaterFlow .95s linear infinite; }
+            #view-water .wu-pipe-flow.red { stroke: #ef4444; }
+            #view-water .wu-pipe-flow.paused { stroke: #94a3b8; opacity: .35; animation: none !important; stroke-dasharray: 4 6; }
+            @media (max-width: 1280px) { #view-water .wu-meter-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+            @media (max-width: 720px)  { #view-water .wu-meter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+                        /* Full-3D WebGL Digital Twin Stage & Floating Live Pins (Water 3D & Energy 3D) */
+            .scada3d-card { background: #ffffff; border: 1px solid #bdccdc; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 3px 14px rgba(15, 23, 42, .07); overflow: hidden; }
+            .scada3d-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #fff; flex-wrap: wrap; }
+            .scada3d-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+            .scada3d-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #e0f2fe; color: #0369a1; }
+            .scada3d-ctrls { display: flex; gap: 5px; align-items: center; }
+            .scada3d-ctrls button { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
+            .scada3d-ctrls button:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
+            .scada3d-stage { position: relative; width: 100%; height: 375px; background: radial-gradient(circle at 50% 45%, #e2ebf5 0%, #cbd8e8 100%); overflow: hidden; }
+            .scada3d-stage canvas { width: 100%; height: 100%; display: block; cursor: grab; }
+            .scada3d-stage canvas:active { cursor: grabbing; }
+            .scada3d-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+            .scada3d-pin {
+              position: absolute; transform: translate(-50%, -100%); pointer-events: auto;
+              background: rgba(255, 255, 255, .95); border: 1.5px solid #0284c7; border-radius: 7px;
+              padding: 5px 8px; min-width: 112px; box-shadow: 0 5px 16px rgba(15, 23, 42, .18);
+              transition: opacity .15s, transform .15s; backdrop-filter: blur(4px);
+            }
+            .scada3d-pin:hover { transform: translate(-50%, -108%) scale(1.04); z-index: 25; }
+            .scada3d-pin.pin-solar { border-color: #10b981; background: rgba(240, 253, 244, .96); }
+            .scada3d-pin.pin-warn  { border-color: #f59e0b; background: rgba(255, 251, 235, .96); }
+            .scada3d-pin.pin-idle  { border-color: #94a3b8; opacity: .86; }
+            .scada3d-pin .p-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .2px; white-space: nowrap; }
+            .scada3d-pin .p-dot { font-size: 8.5px; padding: 1px 5px; border-radius: 99px; font-weight: 700; }
+            .scada3d-pin .p-dot.on    { background: #e0f2fe; color: #0369a1; }
+            .scada3d-pin .p-dot.solar { background: #dcfce7; color: #15803d; }
+            .scada3d-pin .p-dot.warn  { background: #fef3c7; color: #b45309; }
+            .scada3d-pin .p-dot.off   { background: #f1f5f9; color: #64748b; }
+            .scada3d-pin .p-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 2px; white-space: nowrap; }
+            .scada3d-pin .p-val small { font-size: 9.5px; color: #64748b; font-weight: 600; }
+            .scada3d-pin .p-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #64748b; margin-top: 1px; white-space: nowrap; }
+            #view-water .wu-dash-top { display: grid; grid-template-columns: 1.25fr 1.15fr 0.85fr; gap: 12px; margin-bottom: 12px; }
+            #view-water .wu-dash-bot { display: grid; grid-template-columns: 1.25fr 1fr 0.95fr; gap: 12px; }
+            #view-water .wu-chart-box { height: 235px; position: relative; }
+            #view-water .wu-chart-box canvas { width: 100%; height: 100%; }
+            #view-water .wu-tbl-scroll { max-height: 255px; overflow-y: auto; overflow-x: auto; }
+            #view-water table.wu-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+            #view-water table.wu-tbl th {
+              position: sticky; top: 0; background: #f8fafc; text-align: left; font-size: 11px;
+              color: var(--wu-muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--wu-border); white-space: nowrap;
+            }
+            #view-water table.wu-tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: var(--wu-text); white-space: nowrap; }
+            #view-water table.wu-tbl th.num, #view-water table.wu-tbl td.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+            #view-water table.wu-tbl tr.tot td { font-weight: 700; background: #f8fafc; color: var(--wu-strong); }
+
+            /* Tagihan Air AppSheet Card */
+            #view-water .wu-bill-hero { text-align: center; padding: 10px 0 12px; border-bottom: 1px solid var(--wu-border); }
+            #view-water .wu-bill-month { font-size: 26px; font-weight: 800; color: var(--wu-strong); letter-spacing: -.4px; }
+            #view-water .wu-bill-total { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 700; color: var(--wu-blue); margin-top: 4px; }
+            #view-water .wu-bill-period { font-size: 11.5px; color: var(--wu-muted); margin-top: 3px; }
+            #view-water .wu-nav-btn {
+              width: 28px; height: 28px; border-radius: 5px; border: 1px solid var(--wu-border-strong);
+              background: #fff; color: var(--wu-strong); cursor: pointer; font-weight: 700;
+            }
+
+            /* AppSheet Input Form (Gambar 1, 2, 3) */
+            #view-water .wu-form-wrap { max-width: 520px; margin: 0 auto; }
+            #view-water .wu-form-card {
+              background: #fff; border: 1px solid var(--wu-border); border-radius: 10px;
+              box-shadow: 0 2px 10px rgba(15, 23, 42, .06); overflow: hidden;
+            }
+            #view-water .wu-form-head {
+              display: flex; align-items: center; gap: 10px; padding: 12px 16px;
+              border-bottom: 1px solid var(--wu-border); background: #fff;
+            }
+            #view-water .wu-form-head img { width: 32px; height: 32px; border-radius: 7px; }
+            #view-water .wu-form-head h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--wu-strong); }
+            #view-water .wu-form-body { padding: 16px; }
+            #view-water .wu-fgroup { margin-bottom: 16px; }
+            #view-water .wu-fgroup label.wu-flbl { display: block; font-size: 13px; font-weight: 600; color: #334155; margin-bottom: 6px; }
+            #view-water .wu-fgroup label.wu-flbl .req { color: var(--wu-blue); margin-left: 2px; }
+            #view-water .wu-finput {
+              width: 100%; box-sizing: border-box; background: #fff; color: var(--wu-strong);
+              border: 1px solid var(--wu-border-strong); border-radius: 6px; padding: 11px 12px;
+              font-size: 15px; font-family: inherit; min-height: 46px;
+            }
+            #view-water .wu-finput:focus { outline: none; border-color: var(--wu-blue); box-shadow: 0 0 0 3px rgba(25, 118, 210, .14); }
+            /* 3-button Shift selector */
+            #view-water .wu-shift-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+            #view-water .wu-shift-btn {
+              background: #f8fafc; color: #334155; border: 1px solid var(--wu-border-strong);
+              border-radius: 6px; padding: 12px 6px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center;
+            }
+            #view-water .wu-shift-btn.active { background: var(--wu-blue-soft); color: var(--wu-blue); border-color: var(--wu-blue); border-width: 1.5px; }
+            /* Location picker trigger */
+            #view-water .wu-picker-btn {
+              display: flex; align-items: center; justify-content: space-between; width: 100%;
+              background: #fff; color: var(--wu-strong); border: 1px solid var(--wu-border-strong);
+              border-radius: 6px; padding: 12px 13px; font-size: 15px; cursor: pointer; text-align: left; min-height: 46px;
+            }
+            #view-water .wu-meter-meta {
+              display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+              background: #f8fafc; border: 1px solid var(--wu-border); border-radius: 6px;
+              padding: 8px 11px; margin-top: 7px; font-size: 12px; color: var(--wu-muted);
+            }
+            #view-water .wu-meter-meta strong { color: var(--wu-strong); font-family: 'JetBrains Mono', monospace; }
+            /* Camera box like AppSheet */
+            #view-water .wu-cam-box {
+              display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+              width: 100%; min-height: 82px; border: 1.5px solid var(--wu-border-strong); border-radius: 6px;
+              background: #fff; color: #475569; cursor: pointer; font-size: 13px; font-weight: 500;
+            }
+            #view-water .wu-cam-box:hover { border-color: var(--wu-blue); background: #f8fafc; }
+            #view-water .wu-photo-prev { display: none; position: relative; margin-top: 8px; }
+            #view-water .wu-photo-prev img { width: 100%; max-height: 240px; object-fit: cover; border-radius: 6px; border: 1px solid var(--wu-border); }
+            #view-water .wu-photo-prev button {
+              position: absolute; top: 8px; right: 8px; background: rgba(15, 23, 42, .8); color: #fff;
+              border: 0; border-radius: 5px; padding: 5px 10px; font-size: 12px; cursor: pointer;
+            }
+            /* Number input with - / + like AppSheet */
+            #view-water .wu-num-box {
+              display: flex; align-items: center; border: 1px solid var(--wu-border-strong);
+              border-radius: 6px; background: #fff; overflow: hidden;
+            }
+            #view-water .wu-num-box:focus-within { border-color: var(--wu-blue); box-shadow: 0 0 0 3px rgba(25, 118, 210, .14); }
+            #view-water .wu-num-box input {
+              flex: 1; border: 0; outline: none; padding: 11px 12px; font-size: 18px;
+              font-family: 'JetBrains Mono', monospace; color: var(--wu-strong); min-width: 0; background: transparent;
+            }
+            #view-water .wu-step-btn {
+              width: 44px; height: 46px; border: 0; border-left: 1px solid var(--wu-border);
+              background: #f8fafc; color: #334155; font-size: 20px; font-weight: 700; cursor: pointer;
+            }
+            #view-water .wu-step-btn:active { background: #e2e8f0; }
+            #view-water .wu-auto-box {
+              margin-top: 7px; padding: 8px 11px; border-radius: 6px; font-size: 12px;
+              display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+              background: #f8fafc; border: 1px solid var(--wu-border); color: var(--wu-muted);
+            }
+            #view-water .wu-auto-box.corrected { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+            #view-water .wu-badge {
+              display: inline-flex; align-items: center; font-size: 11px; font-weight: 700;
+              padding: 3px 8px; border-radius: 99px; white-space: nowrap;
+            }
+            #view-water .wu-badge.ok { background: var(--wu-green-bg); color: var(--wu-green); }
+            #view-water .wu-badge.warn { background: var(--wu-amber-bg); color: var(--wu-amber); }
+            #view-water .wu-badge.bad { background: var(--wu-red-bg); color: var(--wu-red); }
+            #view-water .wu-badge.idle { background: #e2e8f0; color: #475569; }
+            #view-water .wu-form-foot {
+              display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--wu-border); background: #fff;
+            }
+            #view-water .wu-form-foot button {
+              border: 0; background: #fff; padding: 15px 10px; font-size: 15px; font-weight: 700; cursor: pointer;
+            }
+            #view-water .wu-form-foot button.cancel { color: #334155; border-right: 1px solid var(--wu-border); }
+            #view-water .wu-form-foot button.save { color: var(--wu-blue); }
+            #view-water .wu-form-foot button.save:disabled { opacity: .5; cursor: wait; }
+
+            /* AppSheet Daily Logs List (Gambar 7) */
+            #view-water .wu-log-list { background: #fff; border: 1px solid var(--wu-border); border-radius: 8px; overflow: hidden; }
+            #view-water .wu-log-row {
+              display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px;
+              border-bottom: 1px solid #f1f5f9;
+            }
+            #view-water .wu-log-row:last-child { border-bottom: 0; }
+            #view-water .wu-log-thumb {
+              width: 58px; height: 58px; border-radius: 7px; object-fit: cover; flex-shrink: 0;
+              border: 1px solid var(--wu-border); background: #f1f5f9; cursor: zoom-in;
+              display: flex; align-items: center; justify-content: center; color: #94a3b8; font-size: 11px;
+            }
+            #view-water .wu-log-main { flex: 1; min-width: 0; }
+            #view-water .wu-log-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+            #view-water .wu-log-title { font-size: 14.5px; font-weight: 700; color: var(--wu-strong); }
+            #view-water .wu-log-date { font-size: 12px; color: var(--wu-muted); font-family: 'JetBrains Mono', monospace; white-space: nowrap; }
+            #view-water .wu-log-sub { font-size: 12.5px; color: var(--wu-muted); margin-top: 2px; }
+            #view-water .wu-log-bot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 7px; flex-wrap: wrap; }
+            #view-water .wu-log-stand { font-size: 11.5px; color: #475569; font-family: 'JetBrains Mono', monospace; }
+            #view-water .wu-log-actions { display: flex; gap: 8px; }
+            #view-water .wu-icon-btn {
+              border: 1px solid var(--wu-border); background: #f8fafc; color: #334155;
+              border-radius: 5px; padding: 5px 8px; font-size: 12px; cursor: pointer; display: inline-flex; align-items: center; gap: 4px;
+            }
+            #view-water .wu-icon-btn:hover { background: #e2e8f0; }
+            #view-water .wu-icon-btn.del { color: var(--wu-red); }
+            #view-water .wu-fab {
+              position: fixed; right: 20px; bottom: 22px; width: 54px; height: 54px; border-radius: 50%;
+              border: 0; background: var(--wu-blue); color: #fff; font-size: 28px; line-height: 1;
+              box-shadow: 0 4px 14px rgba(25, 118, 210, .4); cursor: pointer; z-index: 40;
+              display: none; align-items: center; justify-content: center;
+            }
+            #view-water .wu-empty { text-align: center; padding: 28px 14px; color: var(--wu-muted); font-size: 13.5px; }
+
+            /* AppSheet Location Picker Modal (Gambar 3) */
+            #wu-loc-modal, #wu-photo-modal {
+              position: fixed; inset: 0; background: rgba(15, 23, 42, .55);
+              display: none; align-items: center; justify-content: center; z-index: 9999; padding: 16px;
+            }
+            #wu-loc-modal .wu-modal-box {
+              background: #fff; color: #0f172a; border-radius: 10px; width: 100%; max-width: 390px;
+              max-height: 82vh; display: flex; flex-direction: column; overflow: hidden;
+              box-shadow: 0 12px 32px rgba(0, 0, 0, .25);
+            }
+            #wu-loc-modal .wu-modal-head { padding: 14px 16px 10px; font-size: 17px; font-weight: 700; }
+            #wu-loc-modal .wu-modal-search { padding: 0 16px 10px; }
+            #wu-loc-modal .wu-modal-search input {
+              width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1.5px solid #1976d2;
+              border-radius: 6px; font-size: 14px; outline: none; color: #0f172a; background: #fff;
+            }
+            #wu-loc-modal .wu-loc-list { overflow-y: auto; flex: 1; }
+            #wu-loc-modal .wu-loc-item {
+              display: flex; align-items: center; gap: 12px; padding: 12px 16px; cursor: pointer;
+              border-bottom: 1px solid #f1f5f9;
+            }
+            #wu-loc-modal .wu-loc-item:hover { background: #f8fafc; }
+            #wu-loc-modal .wu-loc-item input { width: 18px; height: 18px; accent-color: #1976d2; }
+            #wu-loc-modal .wu-modal-foot {
+              display: flex; justify-content: flex-end; padding: 10px 16px; border-top: 1px solid #e2e8f0;
+            }
+            #wu-loc-modal .wu-modal-foot button {
+              border: 0; background: transparent; color: #1976d2; font-size: 14.5px; font-weight: 700; padding: 6px 12px; cursor: pointer;
+            }
+            #wu-photo-modal img { max-width: 100%; max-height: 90vh; border-radius: 8px; }
+
+            @media (max-width: 1180px) {
+              #view-water .wu-dash-top, #view-water .wu-dash-bot { grid-template-columns: 1fr; }
+              #view-water .wu-kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+            }
+            @media (max-width: 640px) {
+              #view-water { padding: 8px; }
+              #view-water .wu-topbar { padding: 8px 10px; }
+              #view-water .wu-brand h2 { font-size: 14.5px; }
+            }
+          </style>
+
+          <!-- Top Navigation Bar (AppSheet style) -->
+          <div class="wu-topbar">
+            <div class="wu-brand">
+              <img src="/img/pwa-192.png" alt="Water Usage">
+              <h2 id="wu-title">Water Usage Monitoring</h2>
             </div>
-            <div class="stat-panel">
-              <div class="stat-label"><span>Today's Consumption</span><span>00:00 – Now</span></div>
-              <div class="stat-value-row"><span class="stat-value mono" id="w-page-today">0.00</span><span
-                  class="stat-unit">m³</span></div>
-              <div class="stat-meta"><span id="w-page-today-liters" class="mono">0
-                  Liters</span><span>Auto-Metered</span></div>
-              <div class="stat-bar blue"></div>
+            <div class="wu-tabs" id="wu-tabs">
+              <button type="button" class="wu-tab" data-wutab="dash" data-perm="water_view">Dashboard</button>
+              <button type="button" class="wu-tab" data-wutab="logs">Daily Logs</button>
+              <button type="button" class="wu-tab" data-wutab="input" data-perm="water_input">Input Data</button>
             </div>
-            <div class="stat-panel">
-              <div class="stat-label"><span>Month-to-Date (MTD)</span><span>Monthly Rollup</span></div>
-              <div class="stat-value-row"><span class="stat-value mono" id="w-page-month">0.00</span><span
-                  class="stat-unit">m³</span></div>
-              <div class="stat-meta"><span>Eliminates manual shift logging</span></div>
-              <div class="stat-bar indigo"></div>
-            </div>
-            <div class="stat-panel">
-              <div class="stat-label"><span>Cumulative Totalizer</span><span>Physical Dial Sync</span></div>
-              <div class="stat-value-row"><span class="stat-value mono" id="w-page-total">2,500.00</span><span
-                  class="stat-unit">m³</span></div>
-              <div class="stat-meta"><span>Pulse Factor: 10 L/pulse</span><span class="mono it-only-cell"
-                  id="w-page-pulse">250,000 pulses</span></div>
-              <div class="stat-bar blue"></div>
+            <div class="wu-controls" data-perm="water_view">
+              <input class="wu-ctrl" type="month" id="wu-month">
+              <button type="button" class="wu-btn" id="wu-export" data-perm="water_view,reports">Export CSV</button>
             </div>
           </div>
 
-          <div class="grid-2-eq">
-            <div class="gf-panel">
-              <div class="gf-panel-head">
-                <h2 class="gf-panel-title">Time-Series — City Water Flow Rate (m³/h)</h2>
-                <div style="display:flex;gap:5px;">
-                  <button class="btn btn-xs btn-primary w-range-btn" data-hours="24">24h</button>
-                  <button class="btn btn-xs w-range-btn" data-hours="168">7d</button>
-                  <button class="btn btn-xs btn-danger it-only" data-watersim="water_leak">Test Leak</button>
-                  <button class="btn btn-xs btn-ok it-only" data-watersim="water_normal">Normal</button>
+          <!-- ==================== PANE 1: DASHBOARD (Section Head ke atas) ==================== -->
+          <div class="wu-pane" id="wu-pane-dash" data-perm="water_view">
+            <div class="wu-kpi-strip">
+              <div class="wu-kpi">
+                <div class="lbl">Total Inlet Utama</div>
+                <div class="val"><span id="wu-k-inlet">--</span><small>m³</small></div>
+                <div class="sub">Kawasan + OJI</div>
+              </div>
+              <div class="wu-kpi">
+                <div class="lbl">Reject WTRO</div>
+                <div class="val"><span id="wu-k-reject">--</span><small>m³</small></div>
+                <div class="sub">WTRO × 0.70</div>
+              </div>
+              <div class="wu-kpi">
+                <div class="lbl">Unmonitored / Domestik</div>
+                <div class="val"><span id="wu-k-unmon">--</span><small>m³</small></div>
+                <div class="sub" id="wu-k-unmon-pct">--</div>
+              </div>
+              <div class="wu-kpi">
+                <div class="lbl">Status Validasi</div>
+                <div class="val" style="font-size:15px;margin-top:8px;"><span class="wu-badge idle" id="wu-flagged">--</span></div>
+                <div class="sub" id="wu-k-days">--</div>
+              </div>
+            </div>
+
+            <!-- 7-Meter Live SCADA Telemetry Strip -->
+            <div class="wu-meter-strip" id="wu-meter-strip"></div>
+
+            <!-- HERO 3D WATER PLANT DIGITAL TWIN (360° Interactive Three.js) -->
+            <div class="scada3d-card">
+              <div class="scada3d-head">
+                <h3>3D Water Treatment &amp; Distribution Plant <span class="scada3d-badge">3D Live · 360° Orbit</span></h3>
+                <div class="scada3d-ctrls">
+                  <span style="font-size:11px;color:#64748b;margin-right:4px;">Drag untuk putar · Scroll untuk zoom</span>
+                  <button type="button" onclick="window.setWater3DView && window.setWater3DView('iso')">Iso</button>
+                  <button type="button" onclick="window.setWater3DView && window.setWater3DView('top')">Top</button>
+                  <button type="button" onclick="window.setWater3DView && window.setWater3DView('spin')">360°</button>
                 </div>
               </div>
-              <div class="gf-panel-body">
-                <div class="chart-wrap tall"><canvas id="canvas-water-flow"></canvas></div>
-                <div class="legend-bar">
-                  <span class="legend-item"><span class="legend-swatch" style="background:#0d9488;"></span>Flow Rate
-                    (m³/h)</span>
-                  <span class="legend-item"><span class="legend-swatch" style="background:#dc2626;"></span>Leak Anomaly
-                    Threshold (4.5 m³/h)</span>
+              <div class="scada3d-stage" style="height:355px;">
+                <canvas id="canvas-water-3d"></canvas>
+                <div class="scada3d-pins" id="pins-water-3d"></div>
+              </div>
+            </div>
+
+            <!-- Row 1: Chart | Schematic | Daily Total Summary -->
+            <div class="wu-dash-top">
+              <div class="wu-card">
+                <div class="wu-card-head">
+                  <h3 id="wu-chart-title">Water Usage in December 2026</h3>
+                </div>
+                <div class="wu-card-body">
+                  <div class="wu-chart-box"><canvas id="wu-chart-daily"></canvas><div id="wu-chart-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,.95);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:20;min-width:155px;border:1px solid rgba(56,189,248,.35);"></div></div>
+                </div>
+              </div>
+
+              <div class="wu-card">
+                <div class="wu-card-head"><h3>Water Distribution Schematic</h3></div>
+                <div class="wu-card-body" style="padding:10px;">
+                  <div class="wu-schem-stage" title="Klik gambar untuk zoom fullscreen">
+                    <img src="/img/water-distribution-schematic.jpg" data-wu-photo="/img/water-distribution-schematic.jpg" alt="Water Distribution Schematic" style="cursor:zoom-in;">
+                    <svg class="wu-schem-svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
+                      <!-- Animated Water Flow Pipes (pause automatically when branch flow = 0!) -->
+                      <path id="wpipe-kaw" class="wu-pipe-flow" d="M 10 222 L 175 222 L 175 112 L 285 112 L 285 222 L 325 222" />
+                      <path id="wpipe-oji" class="wu-pipe-flow red" d="M 105 74 L 105 222" />
+                      <path id="wpipe-prj" class="wu-pipe-flow" d="M 88 222 L 88 320 L 145 320" />
+                      <path id="wpipe-p1"  class="wu-pipe-flow" d="M 380 250 L 380 140 L 460 140 L 460 18 L 610 18 L 610 102 L 758 102" />
+                      <path id="wpipe-p2"  class="wu-pipe-flow" d="M 392 250 L 392 208 L 485 208 L 758 208" />
+
+                      <!-- Live SCADA Meter Value Badges -->
+                      <g transform="translate(115, 6)">
+                        <rect width="128" height="32" rx="5" fill="rgba(15,23,42,0.9)" stroke="#0ea5e9" stroke-width="1.5"/>
+                        <text x="8" y="13" font-size="9.5" font-weight="700" fill="#7dd3fc">KAWASAN · MTR-04</text>
+                        <text id="wbadge-m4" x="8" y="26" font-size="11" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                      <g transform="translate(132, 62)">
+                        <rect width="112" height="32" rx="5" fill="rgba(15,23,42,0.9)" stroke="#f87171" stroke-width="1.5"/>
+                        <text x="8" y="13" font-size="9.5" font-weight="700" fill="#fca5a5">OJI · MTR-07</text>
+                        <text id="wbadge-m7" x="8" y="26" font-size="11" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                      <g transform="translate(115, 255)">
+                        <rect width="112" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.2"/>
+                        <text x="7" y="12" font-size="9" font-weight="700" fill="#bae6fd">PROJECT · MTR-05</text>
+                        <text id="wbadge-m5" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                      <g transform="translate(656, 46)">
+                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.2"/>
+                        <text x="7" y="12" font-size="9" font-weight="700" fill="#7dd3fc">WTP · MTR-03</text>
+                        <text id="wbadge-m3" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                      <g transform="translate(656, 122)">
+                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#2dd4bf" stroke-width="1.2"/>
+                        <text x="7" y="12" font-size="9" font-weight="700" fill="#5eead4">WTRO · MTR-01</text>
+                        <text id="wbadge-m1" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                      <g transform="translate(656, 268)">
+                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#fb923c" stroke-width="1.2"/>
+                        <text x="7" y="12" font-size="9" font-weight="700" fill="#fdba74">BOILER · MTR-02</text>
+                        <text id="wbadge-m2" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                      <g transform="translate(656, 306)">
+                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#a78bfa" stroke-width="1.2"/>
+                        <text x="7" y="12" font-size="9" font-weight="700" fill="#c4b5fd">MESS · MTR-06</text>
+                        <text id="wbadge-m6" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
+                      </g>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wu-card">
+                <div class="wu-card-head"><h3>Daily Total Summary</h3></div>
+                <div class="wu-tbl-scroll">
+                  <table class="wu-tbl">
+                    <thead><tr><th>Tanggal ↓</th><th class="num">Total Harian</th></tr></thead>
+                    <tbody id="wu-daily-sum-tb"></tbody>
+                  </table>
                 </div>
               </div>
             </div>
 
-            <div class="gf-panel">
-              <div class="gf-panel-head">
-                <h2 class="gf-panel-title">Daily Water Consumption — Last 30 Days (m³/day)</h2>
-                <button class="btn btn-xs" id="btn-export-water-csv">Export CSV</button>
+            <!-- Row 2: Rekap Tahunan | Tagihan Air | Neraca Air -->
+            <div class="wu-dash-bot">
+              <div class="wu-card">
+                <div class="wu-card-head"><h3 id="wu-yr-title">Rekap Tahunan 2026</h3></div>
+                <div class="wu-tbl-scroll">
+                  <table class="wu-tbl">
+                    <thead><tr><th>Bulan</th><th class="num">Air Kawasan</th><th class="num">Air OJI</th></tr></thead>
+                    <tbody id="wu-yearly-tb"></tbody>
+                  </table>
+                </div>
               </div>
-              <div class="gf-panel-body">
-                <div class="chart-wrap tall"><canvas id="canvas-water-daily"></canvas></div>
-                <div class="legend-bar">
-                  <span class="legend-item"><span class="legend-swatch" style="background:#0284c7;"></span>Daily Total
-                    Consumption (m³)</span>
+
+              <div class="wu-card">
+                <div class="wu-card-head">
+                  <h3>Tagihan Air</h3>
+                  <div style="display:flex;gap:5px;align-items:center;">
+                    <button type="button" class="wu-nav-btn" id="wu-bill-prev" title="Bulan sebelumnya">‹</button>
+                    <button type="button" class="wu-nav-btn" id="wu-bill-next" title="Bulan berikutnya">›</button>
+                  </div>
+                </div>
+                <div class="wu-card-body" style="padding-top:6px;">
+                  <div class="wu-bill-hero">
+                    <div class="wu-bill-month" id="wu-bill-lbl">--</div>
+                    <div class="wu-bill-total" id="wu-bill-tot">--</div>
+                    <div class="wu-bill-period" id="wu-bill-per">--</div>
+                  </div>
+                  <table class="wu-tbl" id="wu-bill-tbl" style="margin-top:6px;"></table>
+                </div>
+              </div>
+
+              <div class="wu-card">
+                <div class="wu-card-head"><h3>Neraca Air Bulan Ini</h3></div>
+                <div class="wu-tbl-scroll">
+                  <table class="wu-tbl" id="wu-balance-tbl"></table>
                 </div>
               </div>
             </div>
           </div>
+
+          <!-- ==================== PANE 2: DAILY LOGS (Gambar 7) ==================== -->
+          <div class="wu-pane" id="wu-pane-logs">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+              <div style="font-size:13px;font-weight:700;color:var(--wu-strong);" id="wu-logs-heading">Daily Logs (Hari Ini)</div>
+              <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                <input class="wu-ctrl" type="search" id="wu-log-search" placeholder="Cari meteran / PIC..." style="min-width:160px;">
+                <select class="wu-ctrl" id="wu-filter-meter" data-perm="water_view"><option value="">Semua Meteran</option></select>
+                <button type="button" class="wu-btn primary" id="wu-btn-new" data-perm="water_input">+ Input Baru</button>
+              </div>
+            </div>
+            <div class="wu-log-list" id="wu-log-list"></div>
+          </div>
+
+          <!-- ==================== PANE 3: INPUT DATA (Gambar 1, 2, 3) ==================== -->
+          <div class="wu-pane" id="wu-pane-input" data-perm="water_input">
+            <div class="wu-form-wrap">
+              <form class="wu-form-card" id="wu-form" autocomplete="off" novalidate>
+                <input type="hidden" id="wu-edit-id" value="">
+                <div class="wu-form-head">
+                  <img src="/img/pwa-192.png" alt="Water Usage">
+                  <h3 id="wu-form-title">Input Data</h3>
+                </div>
+                <div class="wu-form-body">
+                  <div class="wu-fgroup">
+                    <label class="wu-flbl" for="wu-date">Tanggal</label>
+                    <input class="wu-finput" type="date" id="wu-date" name="log_date" required>
+                  </div>
+
+                  <div class="wu-fgroup">
+                    <label class="wu-flbl">Shift<span class="req">*</span></label>
+                    <input type="hidden" id="wu-shift" name="shift" value="Shift 3">
+                    <div class="wu-shift-grid" id="wu-shift-grid">
+                      <button type="button" class="wu-shift-btn" data-shift="Shift 1">Shift 1</button>
+                      <button type="button" class="wu-shift-btn" data-shift="Shift 2">Shift 2</button>
+                      <button type="button" class="wu-shift-btn active" data-shift="Shift 3">Shift 3</button>
+                    </div>
+                  </div>
+
+                  <div class="wu-fgroup">
+                    <label class="wu-flbl">Lokasi Meteran<span class="req">*</span></label>
+                    <input type="hidden" id="wu-meter" name="meter_id" value="">
+                    <button type="button" class="wu-picker-btn" id="wu-open-loc">
+                      <span id="wu-loc-label" style="color:#64748b;">Pilih Lokasi Meteran...</span>
+                      <span style="color:#64748b;">▾</span>
+                    </button>
+                    <div class="wu-meter-meta" id="wu-meter-meta" style="display:none;">
+                      <span>Stand lalu: <strong id="wu-mi-prev">--</strong></span>
+                      <span>Format: <strong id="wu-mi-fmt">--</strong></span>
+                      <span>Batas/hari: <strong id="wu-mi-limit">--</strong></span>
+                    </div>
+                  </div>
+
+                  <div class="wu-fgroup" id="wu-photo-group">
+                    <label class="wu-flbl">Foto Meteran</label>
+                    <label class="wu-cam-box" for="wu-photo">
+                      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+                      <span id="wu-photo-lbl">Tap untuk ambil foto meteran</span>
+                    </label>
+                    <input type="file" id="wu-photo" name="photo" accept="image/*" capture="environment" hidden>
+                    <div class="wu-photo-prev" id="wu-photo-prev">
+                      <img id="wu-photo-img" alt="Preview foto meteran">
+                      <button type="button" id="wu-photo-clear">Hapus</button>
+                    </div>
+                  </div>
+
+                  <div class="wu-fgroup">
+                    <label class="wu-flbl" for="wu-reading">Angka Meteran<span class="req">*</span></label>
+                    <div class="wu-num-box">
+                      <input type="text" inputmode="decimal" id="wu-reading" name="reading_m3" placeholder="0.000" required>
+                      <button type="button" class="wu-step-btn" id="wu-dec-btn" aria-label="Kurangi">−</button>
+                      <button type="button" class="wu-step-btn" id="wu-inc-btn" aria-label="Tambah">+</button>
+                    </div>
+                    <div class="wu-auto-box" id="wu-auto-box">
+                      <span id="wu-auto-text">Pemakaian: <strong id="wu-usage">--</strong> m³</span>
+                      <span class="wu-badge idle" id="wu-status">Pilih meteran & isi angka</span>
+                    </div>
+                  </div>
+
+                  <div class="wu-fgroup">
+                    <label class="wu-flbl" for="wu-pic">PIC<span class="req">*</span></label>
+                    <input class="wu-finput" type="text" id="wu-pic" name="pic_name" placeholder="Nama petugas (mis. Deni / Reza)" required>
+                  </div>
+
+                  <div class="wu-fgroup" style="margin-bottom:4px;">
+                    <label class="wu-flbl" for="wu-notes">Catatan</label>
+                    <input class="wu-finput" type="text" id="wu-notes" name="notes" maxlength="500" placeholder="Opsional (mis. meteran berembun)">
+                  </div>
+                </div>
+                <div class="wu-form-foot">
+                  <button type="button" class="cancel" id="wu-cancel">Cancel</button>
+                  <button type="submit" class="save" id="wu-submit">Save</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <button type="button" class="wu-fab" id="wu-fab" title="Input Data Baru">+</button>
+
+          <!-- Location Picker Modal (AppSheet Gambar 3) -->
+          <div id="wu-loc-modal">
+            <div class="wu-modal-box">
+              <div class="wu-modal-head">Lokasi Meteran</div>
+              <div class="wu-modal-search"><input type="search" id="wu-loc-search" placeholder="Search"></div>
+              <div class="wu-loc-list" id="wu-loc-list"></div>
+              <div class="wu-modal-foot"><button type="button" id="wu-loc-done">Done</button></div>
+            </div>
+          </div>
+
+          <div id="wu-photo-modal"><img id="wu-photo-modal-img" alt="Foto meteran"></div>
         </section>
 
         <!-- ===========================================================
@@ -1332,6 +1880,253 @@
           </div>
         </section>
 
+
+
+        <!-- ===========================================================
+             VIEW: ENERGY & PLTS (kWh) — Real Factory DATALOG SCADA
+             =========================================================== -->
+        <section class="view-section" id="view-energy">
+          <style>
+            #view-energy { background: #dfe7f0; color: #1e293b; border-radius: 8px; padding: 12px; min-height: calc(100vh - 76px); }
+            #view-energy .en-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #bdccdc; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
+            #view-energy .en-bar h2 { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+            #view-energy .en-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
+            #view-energy .en-kpi { background: #fff; border: 1px solid #bdccdc; border-radius: 8px; padding: 12px 14px; box-shadow: 0 2px 6px rgba(15,23,42,.05); position: relative; overflow: hidden; }
+            #view-energy .en-kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #0284c7; }
+            #view-energy .en-kpi.solar::before { background: #10b981; }
+            #view-energy .en-kpi.peak::before { background: #f59e0b; }
+            #view-energy .en-kpi.cost::before { background: #6366f1; }
+            #view-energy .en-kpi .lbl { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .4px; }
+            #view-energy .en-kpi .val { font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 700; color: #0b1324; margin-top: 5px; }
+            #view-energy .en-kpi .val small { font-size: 12px; color: #64748b; font-weight: 500; margin-left: 3px; }
+            #view-energy .en-kpi .sub { font-size: 11px; color: #64748b; margin-top: 3px; }
+            #view-energy .en-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; margin-bottom: 12px; }
+            #view-energy .en-card { background: #fff; border: 1px solid #bdccdc; border-radius: 8px; box-shadow: 0 2px 6px rgba(15,23,42,.05); overflow: hidden; }
+            #view-energy .en-card-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #e2e8f0; }
+            #view-energy .en-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
+            #view-energy .en-card-body { padding: 14px; }
+            #view-energy .en-chart-box { height: 260px; position: relative; }
+            #view-energy .en-chart-box canvas { width: 100%; height: 100%; }
+            #view-energy .en-rank-row { display: grid; grid-template-columns: 145px 1fr 82px; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; }
+            #view-energy .en-rank-track { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+            #view-energy .en-rank-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width .4s ease; }
+            #view-energy table.en-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+            #view-energy table.en-tbl th { text-align: left; font-size: 11px; color: #475569; font-weight: 700; padding: 9px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-transform: uppercase; letter-spacing: .3px; }
+            #view-energy table.en-tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; white-space: nowrap; }
+            #view-energy table.en-tbl th.num, #view-energy table.en-tbl td.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
+            #view-energy .en-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
+            #view-energy .en-pill.on { background: #dcfce7; color: #15803d; }
+            #view-energy .en-pill.off { background: #f1f5f9; color: #64748b; }
+            #view-energy .en-pill.maint { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
+            #view-energy .en-gpills { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
+            #view-energy .en-gpill { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+            #view-energy .en-gpill:hover { border-color: #0284c7; color: #0284c7; }
+            #view-energy .en-gpill.active { background: #0284c7; border-color: #0284c7; color: #fff; }
+            #view-energy .en-gpill .m-tag { font-size: 9.5px; background: #fef3c7; color: #b45309; padding: 0 5px; border-radius: 99px; font-weight: 700; }
+            #view-energy .en-gpill.active .m-tag { background: rgba(255,255,255,.22); color: #fff; }
+            #view-energy .en-cat { font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; background: #e0f2fe; color: #0369a1; }
+            #view-energy .en-cat.solar { background: #dcfce7; color: #15803d; }
+            #view-energy .en-cat.hvac { background: #e0e7ff; color: #4338ca; }
+            #view-energy .en-cat.production { background: #fef3c7; color: #b45309; }
+            #view-energy .en-cat.utility { background: #f3e8ff; color: #7e22ce; }
+            #view-energy .en-cat.office { background: #f1f5f9; color: #475569; }
+                        /* Animated Single-Line Power Flow Diagram (SLD — Hero SCADA Visual) */
+            @keyframes enFlow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
+            @keyframes enSolarFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
+            #view-energy .en-sld-card {
+              background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
+              border: 1px solid #bdccdc; border-radius: 10px; margin-bottom: 12px;
+              box-shadow: 0 3px 12px rgba(15, 23, 42, .06); overflow: hidden;
+            }
+            #view-energy .en-sld-stage {
+              position: relative; width: 100%; overflow-x: auto;
+              background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+              background-size: 18px 18px; padding: 10px 12px;
+            }
+            #view-energy .en-sld-svg { width: 100%; min-width: 860px; height: 295px; display: block; }
+            #view-energy .en-wire { fill: none; stroke: #cbd5e1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+            #view-energy .en-wire-flow { fill: none; stroke: #0284c7; stroke-width: 3.5; stroke-dasharray: 10 10; stroke-linecap: round; stroke-linejoin: round; animation: enFlow 1.1s linear infinite; }
+            #view-energy .en-wire-flow.solar { stroke: #10b981; stroke-dasharray: 8 8; animation: enSolarFlow .85s linear infinite; }
+            #view-energy .en-wire-flow.paused { stroke: #94a3b8; animation: none !important; opacity: .35; stroke-dasharray: 4 6; }
+            #view-energy .en-node { cursor: pointer; transition: transform .15s ease, filter .15s ease; }
+            #view-energy .en-node:hover { filter: drop-shadow(0 4px 10px rgba(2, 132, 199, .24)); }
+            #view-energy .en-node.selected rect.en-nbox { stroke: #0284c7 !important; stroke-width: 2.5 !important; fill: #eff6ff !important; }
+            /* 3-Phase RST mini balance bars */
+            #view-energy .rst-bars { display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
+            #view-energy .rst-chip { padding: 1px 5px; border-radius: 3px; font-weight: 700; }
+            #view-energy .rst-r { background: #fee2e2; color: #b91c1c; }
+            #view-energy .rst-s { background: #fef3c7; color: #b45309; }
+            #view-energy .rst-t { background: #e0f2fe; color: #0369a1; }
+            @media (max-width: 1100px) { #view-energy .en-kpis { grid-template-columns: repeat(2, 1fr); } #view-energy .en-grid { grid-template-columns: 1fr; } }
+          </style>
+
+          <div class="en-bar">
+            <h2>
+              <span style="width:30px;height:30px;border-radius:7px;background:#e0f2fe;color:#0284c7;display:inline-flex;align-items:center;justify-content:center;">⚡</span>
+              Energy &amp; PLTS Monitoring (kWh)
+              <span style="font-size:11px;font-weight:600;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;" id="en-src-badge">PG62 · 62 Meter (54 O · 8 M)</span>
+            </h2>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+              <input type="month" id="en-month" value="2026-12" style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12.5px;color:#0f172a;">
+              <button type="button" id="en-export" class="btn btn-xs">Export CSV</button>
+            </div>
+          </div>
+
+          <div class="en-kpis">
+            <div class="en-kpi">
+              <div class="lbl">Total Grid PLN (LVMDP 1+2)</div>
+              <div class="val"><span id="en-k-grid">--</span><small>kWh</small></div>
+              <div class="sub" id="en-k-grid-sub">Bulan berjalan</div>
+            </div>
+            <div class="en-kpi solar">
+              <div class="lbl">PLTS Solar Rooftop</div>
+              <div class="val" style="color:#059669;"><span id="en-k-plts">--</span><small>kWh</small></div>
+              <div class="sub" id="en-k-solar-pct">--% bauran energi hijau</div>
+            </div>
+            <div class="en-kpi peak">
+              <div class="lbl">Peak Hourly Demand</div>
+              <div class="val"><span id="en-k-peak">--</span><small>kW</small></div>
+              <div class="sub" id="en-k-days">-- hari tercatat</div>
+            </div>
+            <div class="en-kpi cost">
+              <div class="lbl">Estimasi Biaya PLN</div>
+              <div class="val" style="font-size:18px;"><span id="en-k-cost">--</span></div>
+              <div class="sub" id="en-k-save" style="color:#059669;font-weight:600;">Hemat PLTS: --</div>
+            </div>
+          </div>
+
+          <!-- HERO 3D ELECTRICAL SUBSTATION & PLTS SOLAR DIGITAL TWIN (360° Interactive Three.js) -->
+          <div class="scada3d-card">
+            <div class="scada3d-head">
+              <h3>3D Plant Power Substation &amp; PLTS Solar — EM 1–8 <span class="scada3d-badge">3D Live · 62 Meter · Klik Pin EM 2–8</span></h3>
+              <div class="scada3d-ctrls">
+                <span style="font-size:11px;color:#64748b;margin-right:4px;">Drag untuk putar · Scroll untuk zoom</span>
+                <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('iso')">Iso</button>
+                <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('top')">Top</button>
+                <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('spin')">360°</button>
+              </div>
+            </div>
+            <div class="scada3d-stage" style="height:390px;">
+              <canvas id="canvas-energy-3d"></canvas>
+              <div class="scada3d-pins" id="pins-energy-3d"></div>
+            </div>
+          </div>
+
+          <div class="en-grid">
+            <div class="en-card">
+              <div class="en-card-head">
+                <h3 id="en-chart-title">Pemakaian Listrik Harian — PLN Grid vs PLTS Solar (kWh)</h3>
+                <span style="font-size:11px;color:#64748b;" id="en-latest-dt">--</span>
+              </div>
+              <div class="en-card-body">
+                <div class="en-chart-box">
+                  <canvas id="en-chart-daily"></canvas>
+                  <div id="en-chart-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,.95);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:20;min-width:150px;border:1px solid rgba(16,185,129,.4);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="en-card">
+              <div class="en-card-head">
+                <h3>Top Konsumsi Panel (kWh Bulan Ini)</h3>
+              </div>
+              <div class="en-card-body" id="en-top-list" style="max-height:288px;overflow-y:auto;"></div>
+            </div>
+          </div>
+
+          <div class="en-card">
+            <div class="en-card-head" style="flex-wrap:wrap;gap:8px;">
+              <h3>Daftar 62 kWh Meter — EM 1–8 (PG62 + MA62)</h3>
+              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                <input type="search" id="en-search" placeholder="Cari EM002 / Panel / Unit ID..." style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;font-size:12px;color:#0f172a;min-width:200px;">
+                <span style="font-size:11.5px;color:#64748b;">DB Target: BMS_ENERGY / em62</span>
+              </div>
+            </div>
+            <div class="en-gpills" id="en-group-pills"></div>
+            <div style="overflow-x:auto;max-height:460px;overflow-y:auto;">
+              <table class="en-tbl">
+                <thead>
+                  <tr>
+                    <th>Kode</th><th>Grup</th><th>Panel</th><th class="num">Unit ID</th>
+                    <th class="num">Stand Akhir (kWh)</th><th class="num">Beban (kW)</th>
+                    <th class="num">Current R / S / T (A)</th><th class="num">Bulan (kWh)</th>
+                    <th>Status</th><th>Update</th>
+                  </tr>
+                </thead>
+                <tbody id="en-meters-tb"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: AI PLANT BRIEFING (GEMINI) -->
+        <section class="view-section" id="view-ai">
+          <div class="gf-panel">
+            <div class="gf-panel-head">
+              <h2 class="gf-panel-title">AI Plant Briefing &amp; Executive Summary (Gemini)</h2>
+              <span class="state-tag state-neutral" id="ai-engine-badge">Ready</span>
+            </div>
+            <div class="gf-panel-body" style="display:flex;flex-direction:column;gap:10px;">
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button class="btn btn-xs ai-quick-btn" data-q="Ringkas kondisi suhu & RH seluruh lantai hari ini untuk laporan manager.">Ringkasan Hari Ini</button>
+                <button class="btn btn-xs ai-quick-btn" data-q="Ruangan mana yang paling mendekati batas suhu atau perlu perhatian engineering?">Zona Perlu Perhatian</button>
+                <button class="btn btn-xs ai-quick-btn" data-q="Berikan rekomendasi tindakan cepat untuk engineering berdasarkan data sensor saat ini.">Rekomendasi Engineering</button>
+              </div>
+              <div style="display:flex;gap:8px;">
+                <input type="text" class="input" id="ai-prompt-input" style="flex:1;" placeholder="Tanya kondisi plant hari ini..." />
+                <button class="btn btn-primary" id="btn-ask-ai">Generate Summary</button>
+              </div>
+              <div id="ai-output-box" style="background:var(--gf-surface);border:1px solid var(--gf-border);border-radius:6px;padding:14px;min-height:140px;white-space:pre-wrap;line-height:1.6;font-size:13px;">Klik "Generate Summary" atau pilih pertanyaan cepat di atas.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW: USER & ACCESS MANAGEMENT (RBAC CHECKLIST) -->
+        <section class="view-section" id="view-users">
+          <div class="grid-2-eq" style="align-items:start;">
+            <div class="gf-panel">
+              <div class="gf-panel-head"><h2 class="gf-panel-title">Daftar Akun BMS &amp; Hak Akses</h2></div>
+              <div class="gf-panel-body" style="overflow-x:auto;">
+                <table class="data-table">
+                  <thead><tr><th>Username</th><th>Nama</th><th>Role</th><th>Hak Akses</th><th>Status</th><th>Aksi</th></tr></thead>
+                  <tbody id="rbac-users-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+            <div class="gf-panel">
+              <div class="gf-panel-head"><h2 class="gf-panel-title" id="rbac-form-title">Tambah Akun Baru &amp; Checklist Hak Akses</h2></div>
+              <div class="gf-panel-body" style="display:flex;flex-direction:column;gap:10px;">
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div><label style="font-size:11px;color:var(--gf-text-muted);">Username</label><input class="input" id="rbac-username" style="width:100%;" placeholder="mis. deni" /></div>
+                  <div><label style="font-size:11px;color:var(--gf-text-muted);">Nama Lengkap</label><input class="input" id="rbac-name" style="width:100%;" placeholder="Deni Teknisi" /></div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                  <div>
+                    <label style="font-size:11px;color:var(--gf-text-muted);">Role Preset</label>
+                    <select class="input" id="rbac-role" style="width:100%;">
+                      <option value="it_eng">IT-Eng</option>
+                      <option value="manager">Manager</option>
+                      <option value="assistant_manager">Assistant Manager</option>
+                      <option value="section_head">Section Head</option>
+                      <option value="qa">QA</option>
+                      <option value="teknisi" selected>Teknisi</option>
+                      <option value="tv_mode">TV Mode</option>
+                    </select>
+                  </div>
+                  <div><label style="font-size:11px;color:var(--gf-text-muted);">Password (kosongkan jika edit)</label><input type="password" class="input" id="rbac-pass" style="width:100%;" placeholder="Min 6 karakter" /></div>
+                </div>
+                <label style="display:flex;align-items:center;gap:6px;font-size:12px;"><input type="checkbox" id="rbac-active" checked /> Akun Aktif</label>
+                <div style="font-size:11px;color:var(--gf-text-muted);font-weight:600;">Checklist Hak Akses:</div>
+                <div id="rbac-perm-grid" style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:12px;"></div>
+                <div style="display:flex;gap:8px;margin-top:6px;">
+                  <button class="btn btn-primary" id="btn-rbac-save">Simpan Akun</button>
+                  <button class="btn" id="btn-new-user-reset">Reset Form</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
       </main>
     </div>
   </div>
@@ -1443,9 +2238,20 @@
     </div>
   </div>
 
+  
+  <!-- TV MODE 3-PILLAR AUTO-SLIDE HUD (Temp 3D -> Water SCADA -> Energy SLD) -->
+  <div id="tv-slide-hud" style="display:none;position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:900;background:rgba(15,23,42,.92);color:#f8fafc;border:1px solid rgba(56,189,248,.4);border-radius:99px;padding:6px 14px;align-items:center;gap:10px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;backdrop-filter:blur(8px);">
+    <span style="font-weight:700;color:#38bdf8;letter-spacing:.4px;">TV AUTO-SLIDE</span>
+    <button type="button" class="tv-sl-btn" data-tvview="overview" style="border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600;padding:3px 9px;border-radius:99px;">1. Suhu 3D</button>
+    <button type="button" class="tv-sl-btn" data-tvview="water" style="border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600;padding:3px 9px;border-radius:99px;">2. Water SCADA</button>
+    <button type="button" class="tv-sl-btn" data-tvview="energy" style="border:0;background:transparent;color:#cbd5e1;cursor:pointer;font-weight:600;padding:3px 9px;border-radius:99px;">3. Energy &amp; PLTS</button>
+    <button type="button" id="tv-sl-pause" style="border:1px solid rgba(255,255,255,.25);background:transparent;color:#fff;cursor:pointer;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:600;">Pause</button>
+  </div>
+
   <div class="toast-stack" id="toast-container"></div>
-  <script type="module" src="/twin3d.js?v=20261214e"></script>
-  <script src="/app.js"></script>
+  <script type="module" src="/twin3d.js?v=20261218g"></script>
+  <script type="module" src="/scada3d.js?v=20261222c"></script>
+  <script src="/app.js?v=20261222c"></script>
   <script src="/platforms.js"></script>
 </body>
 

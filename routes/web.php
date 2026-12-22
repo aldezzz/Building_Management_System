@@ -1,8 +1,13 @@
 <?php
 
 use App\Http\Controllers\BmsController;
+use App\Http\Controllers\EnergyController;
+use App\Http\Controllers\WaterUsageController;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/login', [BmsController::class, 'loginPage'])->name('login');
+Route::get('/logout', [BmsController::class, 'logoutRedirect'])->name('logout');
+Route::get('/tv', [BmsController::class, 'tvMode'])->name('tv');
 Route::get('/', [BmsController::class, 'dashboard']);
 
 Route::prefix('api')->group(function () {
@@ -23,9 +28,23 @@ Route::prefix('api')->group(function () {
     Route::get('/settings', [BmsController::class, 'getSettings']);
     Route::put('/settings', [BmsController::class, 'saveSettings']);
     Route::post('/settings/test', [BmsController::class, 'testNotification']);
+    Route::get('/notifications', [BmsController::class, 'notifications']);
+    Route::get('/audit', [BmsController::class, 'auditLogs']);
 
     Route::get('/users', [BmsController::class, 'users']);
     Route::post('/users', [BmsController::class, 'saveUser']);
+    Route::delete('/users/{username}', [BmsController::class, 'deleteUser']);
+
+    Route::post('/ai/summary', [BmsController::class, 'aiSummary']);
+
+    Route::get('/water-usage/dashboard', [WaterUsageController::class, 'dashboard']);
+    Route::post('/water-usage/logs', [WaterUsageController::class, 'store']);
+    Route::put('/water-usage/logs/{id}', [WaterUsageController::class, 'update'])->whereNumber('id');
+    Route::delete('/water-usage/logs/{id}', [WaterUsageController::class, 'destroy'])->whereNumber('id');
+    Route::get('/water-usage/export', [WaterUsageController::class, 'export']);
+
+    Route::get('/energy/dashboard', [EnergyController::class, 'dashboard']);
+    Route::get('/energy/export', [EnergyController::class, 'export']);
 
     Route::get('/report', [BmsController::class, 'report']);
     Route::post('/sim', [BmsController::class, 'simulate']);

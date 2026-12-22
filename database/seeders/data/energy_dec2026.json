@@ -1,0 +1,7046 @@
+{
+ "meters": [
+  {
+   "id": "LVMDP1",
+   "name": "Main Panel LVMDP-1",
+   "category": "main",
+   "last_reading_kwh": 8853227.0,
+   "last_hourly_kw": 943.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "LVMDP2",
+   "name": "Main Panel LVMDP-2",
+   "category": "main",
+   "last_reading_kwh": 6900965.0,
+   "last_hourly_kw": 571.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "CUBICAL",
+   "name": "Main Cubicle 20kV",
+   "category": "main",
+   "last_reading_kwh": 50257864.0,
+   "last_hourly_kw": 1568.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "PLTS",
+   "name": "PLTS Solar Rooftop",
+   "category": "solar",
+   "last_reading_kwh": 1247149.0,
+   "last_hourly_kw": 114.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "HVAC1_CHILLER",
+   "name": "HVAC-1 Chiller",
+   "category": "hvac",
+   "last_reading_kwh": 4418900.0,
+   "last_hourly_kw": 204.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "HVAC2_CHILLER",
+   "name": "HVAC-2 Chiller",
+   "category": "hvac",
+   "last_reading_kwh": 1060230.0,
+   "last_hourly_kw": 87.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "HVAC3_CHILLER",
+   "name": "HVAC-3 Chiller",
+   "category": "hvac",
+   "last_reading_kwh": 745603.0,
+   "last_hourly_kw": 83.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "INJECTION1",
+   "name": "Injection Molding #1",
+   "category": "production",
+   "last_reading_kwh": 1037559.0,
+   "last_hourly_kw": 24.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "INJECTION2",
+   "name": "Injection Molding #2",
+   "category": "production",
+   "last_reading_kwh": 790874.0,
+   "last_hourly_kw": 4.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "BB_1",
+   "name": "Blood Bag Line 1",
+   "category": "production",
+   "last_reading_kwh": 75495.0,
+   "last_hourly_kw": 61.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "EBEAM",
+   "name": "E-Beam Sterilization",
+   "category": "production",
+   "last_reading_kwh": 1059140.0,
+   "last_hourly_kw": 157.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "ETO",
+   "name": "ETO Sterilization",
+   "category": "production",
+   "last_reading_kwh": 82022.0,
+   "last_hourly_kw": 0.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "COMPRESSOR1",
+   "name": "Air Compressor #1",
+   "category": "utility",
+   "last_reading_kwh": 552590.0,
+   "last_hourly_kw": 40.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "BOILER",
+   "name": "Steam Boiler Utility",
+   "category": "utility",
+   "last_reading_kwh": 16959.0,
+   "last_hourly_kw": 1.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "SDP-KANTOR-1",
+   "name": "Office Panel SDP-1",
+   "category": "office",
+   "last_reading_kwh": 226592.0,
+   "last_hourly_kw": 17.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  },
+  {
+   "id": "SDP-KANTOR-2",
+   "name": "Office Panel SDP-2",
+   "category": "office",
+   "last_reading_kwh": 36645.0,
+   "last_hourly_kw": 3.0,
+   "last_recorded_at": "2026-12-18 07:59:59"
+  }
+ ],
+ "daily": [
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "LVMDP1",
+   "start_kwh": 7894637.0,
+   "end_kwh": 7907865.0,
+   "usage_kwh": 13793.0,
+   "peak_kw": 616.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "LVMDP1",
+   "start_kwh": 7908426.0,
+   "end_kwh": 7926518.0,
+   "usage_kwh": 18653.0,
+   "peak_kw": 1079.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "LVMDP1",
+   "start_kwh": 7927193.0,
+   "end_kwh": 7947636.0,
+   "usage_kwh": 21118.0,
+   "peak_kw": 1311.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "LVMDP1",
+   "start_kwh": 7948441.0,
+   "end_kwh": 7970274.0,
+   "usage_kwh": 22638.0,
+   "peak_kw": 1104.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "LVMDP1",
+   "start_kwh": 7971083.0,
+   "end_kwh": 7992693.0,
+   "usage_kwh": 22419.0,
+   "peak_kw": 1099.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "LVMDP1",
+   "start_kwh": 7993528.0,
+   "end_kwh": 8014505.0,
+   "usage_kwh": 21812.0,
+   "peak_kw": 1101.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8015202.0,
+   "end_kwh": 8033080.0,
+   "usage_kwh": 18575.0,
+   "peak_kw": 993.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8033657.0,
+   "end_kwh": 8047378.0,
+   "usage_kwh": 14298.0,
+   "peak_kw": 654.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8047974.0,
+   "end_kwh": 8066460.0,
+   "usage_kwh": 19082.0,
+   "peak_kw": 1004.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8067105.0,
+   "end_kwh": 8086608.0,
+   "usage_kwh": 20148.0,
+   "peak_kw": 1037.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8087390.0,
+   "end_kwh": 8108742.0,
+   "usage_kwh": 22134.0,
+   "peak_kw": 1778.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8109525.0,
+   "end_kwh": 8130646.0,
+   "usage_kwh": 21904.0,
+   "peak_kw": 1128.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8131386.0,
+   "end_kwh": 8150704.0,
+   "usage_kwh": 20058.0,
+   "peak_kw": 1079.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8151447.0,
+   "end_kwh": 8168673.0,
+   "usage_kwh": 17969.0,
+   "peak_kw": 933.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8169176.0,
+   "end_kwh": 8181649.0,
+   "usage_kwh": 12976.0,
+   "peak_kw": 577.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8182214.0,
+   "end_kwh": 8201208.0,
+   "usage_kwh": 19559.0,
+   "peak_kw": 1040.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8201965.0,
+   "end_kwh": 8222652.0,
+   "usage_kwh": 21444.0,
+   "peak_kw": 1994.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8223477.0,
+   "end_kwh": 8245316.0,
+   "usage_kwh": 22664.0,
+   "peak_kw": 1159.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8246080.0,
+   "end_kwh": 8266415.0,
+   "usage_kwh": 21099.0,
+   "peak_kw": 1018.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8267230.0,
+   "end_kwh": 8288946.0,
+   "usage_kwh": 22531.0,
+   "peak_kw": 1046.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8289742.0,
+   "end_kwh": 8308525.0,
+   "usage_kwh": 19579.0,
+   "peak_kw": 951.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8309111.0,
+   "end_kwh": 8321418.0,
+   "usage_kwh": 12893.0,
+   "peak_kw": 679.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8321928.0,
+   "end_kwh": 8342764.0,
+   "usage_kwh": 21346.0,
+   "peak_kw": 1166.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8343592.0,
+   "end_kwh": 8365411.0,
+   "usage_kwh": 22647.0,
+   "peak_kw": 1135.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8366350.0,
+   "end_kwh": 8389846.0,
+   "usage_kwh": 24435.0,
+   "peak_kw": 1186.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8390671.0,
+   "end_kwh": 8412572.0,
+   "usage_kwh": 22726.0,
+   "peak_kw": 1569.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8413364.0,
+   "end_kwh": 8434015.0,
+   "usage_kwh": 21443.0,
+   "peak_kw": 1106.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8434849.0,
+   "end_kwh": 8453066.0,
+   "usage_kwh": 19051.0,
+   "peak_kw": 915.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8453639.0,
+   "end_kwh": 8466847.0,
+   "usage_kwh": 13781.0,
+   "peak_kw": 617.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8467423.0,
+   "end_kwh": 8488768.0,
+   "usage_kwh": 21921.0,
+   "peak_kw": 1182.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8489598.0,
+   "end_kwh": 8512770.0,
+   "usage_kwh": 24002.0,
+   "peak_kw": 1239.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8513580.0,
+   "end_kwh": 8535285.0,
+   "usage_kwh": 22515.0,
+   "peak_kw": 1214.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8536077.0,
+   "end_kwh": 8558810.0,
+   "usage_kwh": 23525.0,
+   "peak_kw": 1145.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8559696.0,
+   "end_kwh": 8583520.0,
+   "usage_kwh": 24710.0,
+   "peak_kw": 1205.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8584359.0,
+   "end_kwh": 8603167.0,
+   "usage_kwh": 19647.0,
+   "peak_kw": 1546.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8603882.0,
+   "end_kwh": 8617191.0,
+   "usage_kwh": 14024.0,
+   "peak_kw": 715.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8617776.0,
+   "end_kwh": 8638211.0,
+   "usage_kwh": 21020.0,
+   "peak_kw": 1072.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8638980.0,
+   "end_kwh": 8661403.0,
+   "usage_kwh": 23192.0,
+   "peak_kw": 1220.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8662254.0,
+   "end_kwh": 8684623.0,
+   "usage_kwh": 23220.0,
+   "peak_kw": 1204.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8685395.0,
+   "end_kwh": 8706158.0,
+   "usage_kwh": 21535.0,
+   "peak_kw": 1166.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8706933.0,
+   "end_kwh": 8727980.0,
+   "usage_kwh": 21822.0,
+   "peak_kw": 4038.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8728735.0,
+   "end_kwh": 8748499.0,
+   "usage_kwh": 20519.0,
+   "peak_kw": 2052.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8749042.0,
+   "end_kwh": 8763302.0,
+   "usage_kwh": 14803.0,
+   "peak_kw": 752.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8763860.0,
+   "end_kwh": 8783673.0,
+   "usage_kwh": 20371.0,
+   "peak_kw": 1908.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8784461.0,
+   "end_kwh": 8804893.0,
+   "usage_kwh": 21220.0,
+   "peak_kw": 1112.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8805662.0,
+   "end_kwh": 8825838.0,
+   "usage_kwh": 20945.0,
+   "peak_kw": 2012.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8826530.0,
+   "end_kwh": 8846423.0,
+   "usage_kwh": 20585.0,
+   "peak_kw": 1955.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "LVMDP1",
+   "start_kwh": 8847235.0,
+   "end_kwh": 8853227.0,
+   "usage_kwh": 6804.0,
+   "peak_kw": 943.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6178229.0,
+   "end_kwh": 6189730.0,
+   "usage_kwh": 12130.0,
+   "peak_kw": 640.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6190350.0,
+   "end_kwh": 6203350.0,
+   "usage_kwh": 13620.0,
+   "peak_kw": 821.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6204056.0,
+   "end_kwh": 6217841.0,
+   "usage_kwh": 14491.0,
+   "peak_kw": 1348.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6218563.0,
+   "end_kwh": 6233270.0,
+   "usage_kwh": 15429.0,
+   "peak_kw": 1456.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6234106.0,
+   "end_kwh": 6248802.0,
+   "usage_kwh": 15532.0,
+   "peak_kw": 1423.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6249564.0,
+   "end_kwh": 6264792.0,
+   "usage_kwh": 15990.0,
+   "peak_kw": 1158.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6265421.0,
+   "end_kwh": 6278876.0,
+   "usage_kwh": 14084.0,
+   "peak_kw": 886.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6279351.0,
+   "end_kwh": 6289034.0,
+   "usage_kwh": 10158.0,
+   "peak_kw": 616.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6289736.0,
+   "end_kwh": 6304539.0,
+   "usage_kwh": 15505.0,
+   "peak_kw": 878.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6305293.0,
+   "end_kwh": 6321390.0,
+   "usage_kwh": 16851.0,
+   "peak_kw": 880.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6322122.0,
+   "end_kwh": 6337252.0,
+   "usage_kwh": 15862.0,
+   "peak_kw": 1779.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6338000.0,
+   "end_kwh": 6352586.0,
+   "usage_kwh": 15334.0,
+   "peak_kw": 998.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6353346.0,
+   "end_kwh": 6368377.0,
+   "usage_kwh": 15791.0,
+   "peak_kw": 939.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6369089.0,
+   "end_kwh": 6384300.0,
+   "usage_kwh": 15923.0,
+   "peak_kw": 797.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6384928.0,
+   "end_kwh": 6397326.0,
+   "usage_kwh": 13026.0,
+   "peak_kw": 682.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6397976.0,
+   "end_kwh": 6412220.0,
+   "usage_kwh": 14894.0,
+   "peak_kw": 1003.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6412963.0,
+   "end_kwh": 6428373.0,
+   "usage_kwh": 16153.0,
+   "peak_kw": 1227.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6429156.0,
+   "end_kwh": 6444862.0,
+   "usage_kwh": 16489.0,
+   "peak_kw": 1097.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6445606.0,
+   "end_kwh": 6461850.0,
+   "usage_kwh": 16988.0,
+   "peak_kw": 842.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6462656.0,
+   "end_kwh": 6478778.0,
+   "usage_kwh": 16928.0,
+   "peak_kw": 1103.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6479564.0,
+   "end_kwh": 6494669.0,
+   "usage_kwh": 15891.0,
+   "peak_kw": 786.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6495200.0,
+   "end_kwh": 6505771.0,
+   "usage_kwh": 11102.0,
+   "peak_kw": 575.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6506343.0,
+   "end_kwh": 6521169.0,
+   "usage_kwh": 15398.0,
+   "peak_kw": 1181.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6522093.0,
+   "end_kwh": 6537709.0,
+   "usage_kwh": 16540.0,
+   "peak_kw": 1346.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6538439.0,
+   "end_kwh": 6552871.0,
+   "usage_kwh": 15162.0,
+   "peak_kw": 1048.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6553520.0,
+   "end_kwh": 6569064.0,
+   "usage_kwh": 16193.0,
+   "peak_kw": 1382.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6569822.0,
+   "end_kwh": 6584870.0,
+   "usage_kwh": 15806.0,
+   "peak_kw": 962.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6585644.0,
+   "end_kwh": 6600564.0,
+   "usage_kwh": 15694.0,
+   "peak_kw": 826.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6601106.0,
+   "end_kwh": 6611912.0,
+   "usage_kwh": 11348.0,
+   "peak_kw": 596.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6612496.0,
+   "end_kwh": 6627428.0,
+   "usage_kwh": 15516.0,
+   "peak_kw": 1687.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6628066.0,
+   "end_kwh": 6643699.0,
+   "usage_kwh": 16271.0,
+   "peak_kw": 4171.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6644585.0,
+   "end_kwh": 6660363.0,
+   "usage_kwh": 16664.0,
+   "peak_kw": 4083.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6661133.0,
+   "end_kwh": 6677438.0,
+   "usage_kwh": 17075.0,
+   "peak_kw": 7860.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6678283.0,
+   "end_kwh": 6695081.0,
+   "usage_kwh": 17643.0,
+   "peak_kw": 1710.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6696034.0,
+   "end_kwh": 6711006.0,
+   "usage_kwh": 15925.0,
+   "peak_kw": 1656.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6711486.0,
+   "end_kwh": 6720299.0,
+   "usage_kwh": 9293.0,
+   "peak_kw": 630.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6720876.0,
+   "end_kwh": 6736185.0,
+   "usage_kwh": 15886.0,
+   "peak_kw": 1060.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6737080.0,
+   "end_kwh": 6753923.0,
+   "usage_kwh": 17738.0,
+   "peak_kw": 2300.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6754665.0,
+   "end_kwh": 6770943.0,
+   "usage_kwh": 17020.0,
+   "peak_kw": 4976.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6771668.0,
+   "end_kwh": 6787921.0,
+   "usage_kwh": 16978.0,
+   "peak_kw": 1745.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6788699.0,
+   "end_kwh": 6804803.0,
+   "usage_kwh": 16882.0,
+   "peak_kw": 2351.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6805555.0,
+   "end_kwh": 6819819.0,
+   "usage_kwh": 15016.0,
+   "peak_kw": 1253.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6820349.0,
+   "end_kwh": 6833284.0,
+   "usage_kwh": 13465.0,
+   "peak_kw": 713.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6833953.0,
+   "end_kwh": 6848208.0,
+   "usage_kwh": 14924.0,
+   "peak_kw": 937.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6848985.0,
+   "end_kwh": 6864253.0,
+   "usage_kwh": 16045.0,
+   "peak_kw": 844.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6865009.0,
+   "end_kwh": 6879958.0,
+   "usage_kwh": 15705.0,
+   "peak_kw": 819.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6880700.0,
+   "end_kwh": 6895410.0,
+   "usage_kwh": 15452.0,
+   "peak_kw": 1341.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "LVMDP2",
+   "start_kwh": 6896197.0,
+   "end_kwh": 6900965.0,
+   "usage_kwh": 5555.0,
+   "peak_kw": 787.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48549844.0,
+   "end_kwh": 48574932.0,
+   "usage_kwh": 26288.0,
+   "peak_kw": 1244.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48576124.0,
+   "end_kwh": 48607624.0,
+   "usage_kwh": 32692.0,
+   "peak_kw": 1800.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48609008.0,
+   "end_kwh": 48643684.0,
+   "usage_kwh": 36060.0,
+   "peak_kw": 2700.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48645228.0,
+   "end_kwh": 48682316.0,
+   "usage_kwh": 38632.0,
+   "peak_kw": 1908.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48683884.0,
+   "end_kwh": 48720644.0,
+   "usage_kwh": 38328.0,
+   "peak_kw": 1880.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48722268.0,
+   "end_kwh": 48758916.0,
+   "usage_kwh": 38272.0,
+   "peak_kw": 1864.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48760348.0,
+   "end_kwh": 48791972.0,
+   "usage_kwh": 33056.0,
+   "peak_kw": 1556.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48793040.0,
+   "end_kwh": 48816764.0,
+   "usage_kwh": 24792.0,
+   "peak_kw": 1220.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48818068.0,
+   "end_kwh": 48851812.0,
+   "usage_kwh": 35048.0,
+   "peak_kw": 1792.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48853212.0,
+   "end_kwh": 48889288.0,
+   "usage_kwh": 37476.0,
+   "peak_kw": 1820.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48890824.0,
+   "end_kwh": 48927776.0,
+   "usage_kwh": 38488.0,
+   "peak_kw": 3280.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48929312.0,
+   "end_kwh": 48965488.0,
+   "usage_kwh": 37712.0,
+   "peak_kw": 1860.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "CUBICAL",
+   "start_kwh": 48966988.0,
+   "end_kwh": 49001776.0,
+   "usage_kwh": 36288.0,
+   "peak_kw": 1740.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49003308.0,
+   "end_kwh": 49036128.0,
+   "usage_kwh": 34352.0,
+   "peak_kw": 1568.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49037280.0,
+   "end_kwh": 49062596.0,
+   "usage_kwh": 26468.0,
+   "peak_kw": 1248.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49063820.0,
+   "end_kwh": 49097532.0,
+   "usage_kwh": 34936.0,
+   "peak_kw": 1800.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49099028.0,
+   "end_kwh": 49135576.0,
+   "usage_kwh": 38044.0,
+   "peak_kw": 2884.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49137192.0,
+   "end_kwh": 49175264.0,
+   "usage_kwh": 39688.0,
+   "peak_kw": 1992.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49176812.0,
+   "end_kwh": 49214020.0,
+   "usage_kwh": 38756.0,
+   "peak_kw": 1784.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49215632.0,
+   "end_kwh": 49254064.0,
+   "usage_kwh": 40044.0,
+   "peak_kw": 1884.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49255672.0,
+   "end_kwh": 49290108.0,
+   "usage_kwh": 36044.0,
+   "peak_kw": 1632.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49291248.0,
+   "end_kwh": 49314524.0,
+   "usage_kwh": 24416.0,
+   "peak_kw": 1252.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49315616.0,
+   "end_kwh": 49352028.0,
+   "usage_kwh": 37504.0,
+   "peak_kw": 1980.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49353632.0,
+   "end_kwh": 49391600.0,
+   "usage_kwh": 39572.0,
+   "peak_kw": 1888.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49393296.0,
+   "end_kwh": 49431812.0,
+   "usage_kwh": 40212.0,
+   "peak_kw": 2040.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49433376.0,
+   "end_kwh": 49471328.0,
+   "usage_kwh": 39516.0,
+   "peak_kw": 3020.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49472924.0,
+   "end_kwh": 49509188.0,
+   "usage_kwh": 37860.0,
+   "peak_kw": 1720.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49510788.0,
+   "end_kwh": 49544396.0,
+   "usage_kwh": 35208.0,
+   "peak_kw": 1636.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49545536.0,
+   "end_kwh": 49569924.0,
+   "usage_kwh": 25528.0,
+   "peak_kw": 1184.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49571104.0,
+   "end_kwh": 49608000.0,
+   "usage_kwh": 38076.0,
+   "peak_kw": 2084.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49609608.0,
+   "end_kwh": 49649252.0,
+   "usage_kwh": 41252.0,
+   "peak_kw": 2080.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49650816.0,
+   "end_kwh": 49688964.0,
+   "usage_kwh": 39712.0,
+   "peak_kw": 2172.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49690524.0,
+   "end_kwh": 49730636.0,
+   "usage_kwh": 41672.0,
+   "peak_kw": 2084.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49732316.0,
+   "end_kwh": 49773528.0,
+   "usage_kwh": 42892.0,
+   "peak_kw": 1996.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49775224.0,
+   "end_kwh": 49809616.0,
+   "usage_kwh": 36088.0,
+   "peak_kw": 3064.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49810820.0,
+   "end_kwh": 49833408.0,
+   "usage_kwh": 23792.0,
+   "peak_kw": 1204.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49834544.0,
+   "end_kwh": 49871080.0,
+   "usage_kwh": 37672.0,
+   "peak_kw": 1920.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49872632.0,
+   "end_kwh": 49912656.0,
+   "usage_kwh": 41576.0,
+   "peak_kw": 2048.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49914288.0,
+   "end_kwh": 49953656.0,
+   "usage_kwh": 41000.0,
+   "peak_kw": 1948.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49955200.0,
+   "end_kwh": 49992856.0,
+   "usage_kwh": 39200.0,
+   "peak_kw": 1964.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "CUBICAL",
+   "start_kwh": 49994420.0,
+   "end_kwh": 50032256.0,
+   "usage_kwh": 39400.0,
+   "peak_kw": 6512.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50033784.0,
+   "end_kwh": 50068424.0,
+   "usage_kwh": 36168.0,
+   "peak_kw": 3356.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50069520.0,
+   "end_kwh": 50097240.0,
+   "usage_kwh": 28816.0,
+   "peak_kw": 1452.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50098492.0,
+   "end_kwh": 50133212.0,
+   "usage_kwh": 35972.0,
+   "peak_kw": 2896.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50134768.0,
+   "end_kwh": 50171120.0,
+   "usage_kwh": 37908.0,
+   "peak_kw": 1876.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50172676.0,
+   "end_kwh": 50208456.0,
+   "usage_kwh": 37336.0,
+   "peak_kw": 2876.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50209924.0,
+   "end_kwh": 50245252.0,
+   "usage_kwh": 36796.0,
+   "peak_kw": 3360.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "CUBICAL",
+   "start_kwh": 50246852.0,
+   "end_kwh": 50257864.0,
+   "usage_kwh": 12612.0,
+   "peak_kw": 1624.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "PLTS",
+   "start_kwh": 1149627.0,
+   "end_kwh": 1152272.0,
+   "usage_kwh": 2645.0,
+   "peak_kw": 410.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "PLTS",
+   "start_kwh": 1152272.0,
+   "end_kwh": 1155004.0,
+   "usage_kwh": 2732.0,
+   "peak_kw": 390.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "PLTS",
+   "start_kwh": 1155004.0,
+   "end_kwh": 1157620.0,
+   "usage_kwh": 2616.0,
+   "peak_kw": 360.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "PLTS",
+   "start_kwh": 1157620.0,
+   "end_kwh": 1160174.0,
+   "usage_kwh": 2554.0,
+   "peak_kw": 365.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "PLTS",
+   "start_kwh": 1160174.0,
+   "end_kwh": 1162776.0,
+   "usage_kwh": 2602.0,
+   "peak_kw": 394.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "PLTS",
+   "start_kwh": 1162776.0,
+   "end_kwh": 1165008.0,
+   "usage_kwh": 2232.0,
+   "peak_kw": 339.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "PLTS",
+   "start_kwh": 1165008.0,
+   "end_kwh": 1167561.0,
+   "usage_kwh": 2553.0,
+   "peak_kw": 385.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "PLTS",
+   "start_kwh": 1167561.0,
+   "end_kwh": 1169966.0,
+   "usage_kwh": 2405.0,
+   "peak_kw": 316.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "PLTS",
+   "start_kwh": 1169966.0,
+   "end_kwh": 1172129.0,
+   "usage_kwh": 2163.0,
+   "peak_kw": 315.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "PLTS",
+   "start_kwh": 1172129.0,
+   "end_kwh": 1173502.0,
+   "usage_kwh": 1373.0,
+   "peak_kw": 250.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "PLTS",
+   "start_kwh": 1173502.0,
+   "end_kwh": 1175679.0,
+   "usage_kwh": 2177.0,
+   "peak_kw": 308.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "PLTS",
+   "start_kwh": 1175679.0,
+   "end_kwh": 1178166.0,
+   "usage_kwh": 2487.0,
+   "peak_kw": 344.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "PLTS",
+   "start_kwh": 1178166.0,
+   "end_kwh": 1180489.0,
+   "usage_kwh": 2323.0,
+   "peak_kw": 339.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "PLTS",
+   "start_kwh": 1180489.0,
+   "end_kwh": 1181629.0,
+   "usage_kwh": 1140.0,
+   "peak_kw": 222.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "PLTS",
+   "start_kwh": 1181629.0,
+   "end_kwh": 1183803.0,
+   "usage_kwh": 2174.0,
+   "peak_kw": 349.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "PLTS",
+   "start_kwh": 1183803.0,
+   "end_kwh": 1185466.0,
+   "usage_kwh": 1663.0,
+   "peak_kw": 256.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "PLTS",
+   "start_kwh": 1185466.0,
+   "end_kwh": 1187574.0,
+   "usage_kwh": 2108.0,
+   "peak_kw": 398.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "PLTS",
+   "start_kwh": 1187574.0,
+   "end_kwh": 1189790.0,
+   "usage_kwh": 2216.0,
+   "peak_kw": 358.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "PLTS",
+   "start_kwh": 1189790.0,
+   "end_kwh": 1191410.0,
+   "usage_kwh": 1620.0,
+   "peak_kw": 268.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "PLTS",
+   "start_kwh": 1191410.0,
+   "end_kwh": 1193398.0,
+   "usage_kwh": 1988.0,
+   "peak_kw": 296.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "PLTS",
+   "start_kwh": 1193398.0,
+   "end_kwh": 1195135.0,
+   "usage_kwh": 1737.0,
+   "peak_kw": 354.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "PLTS",
+   "start_kwh": 1195135.0,
+   "end_kwh": 1197150.0,
+   "usage_kwh": 2015.0,
+   "peak_kw": 386.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "PLTS",
+   "start_kwh": 1197150.0,
+   "end_kwh": 1199435.0,
+   "usage_kwh": 2285.0,
+   "peak_kw": 330.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "PLTS",
+   "start_kwh": 1199435.0,
+   "end_kwh": 1200938.0,
+   "usage_kwh": 1503.0,
+   "peak_kw": 338.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "PLTS",
+   "start_kwh": 1200938.0,
+   "end_kwh": 1203336.0,
+   "usage_kwh": 2398.0,
+   "peak_kw": 345.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "PLTS",
+   "start_kwh": 1203336.0,
+   "end_kwh": 1205091.0,
+   "usage_kwh": 1755.0,
+   "peak_kw": 267.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "PLTS",
+   "start_kwh": 1205091.0,
+   "end_kwh": 1207370.0,
+   "usage_kwh": 2279.0,
+   "peak_kw": 342.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "PLTS",
+   "start_kwh": 1207370.0,
+   "end_kwh": 1209093.0,
+   "usage_kwh": 1723.0,
+   "peak_kw": 316.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "PLTS",
+   "start_kwh": 1209093.0,
+   "end_kwh": 1211103.0,
+   "usage_kwh": 2010.0,
+   "peak_kw": 324.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "PLTS",
+   "start_kwh": 1211103.0,
+   "end_kwh": 1213242.0,
+   "usage_kwh": 2139.0,
+   "peak_kw": 293.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "PLTS",
+   "start_kwh": 1213242.0,
+   "end_kwh": 1215094.0,
+   "usage_kwh": 1852.0,
+   "peak_kw": 323.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "PLTS",
+   "start_kwh": 1215094.0,
+   "end_kwh": 1217321.0,
+   "usage_kwh": 2227.0,
+   "peak_kw": 373.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "PLTS",
+   "start_kwh": 1217322.0,
+   "end_kwh": 1219416.0,
+   "usage_kwh": 2095.0,
+   "peak_kw": 343.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "PLTS",
+   "start_kwh": 1219416.0,
+   "end_kwh": 1221238.0,
+   "usage_kwh": 1822.0,
+   "peak_kw": 272.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "PLTS",
+   "start_kwh": 1221238.0,
+   "end_kwh": 1223519.0,
+   "usage_kwh": 2281.0,
+   "peak_kw": 364.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "PLTS",
+   "start_kwh": 1223519.0,
+   "end_kwh": 1225807.0,
+   "usage_kwh": 2288.0,
+   "peak_kw": 315.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "PLTS",
+   "start_kwh": 1225807.0,
+   "end_kwh": 1227508.0,
+   "usage_kwh": 1701.0,
+   "peak_kw": 368.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "PLTS",
+   "start_kwh": 1227508.0,
+   "end_kwh": 1229167.0,
+   "usage_kwh": 1659.0,
+   "peak_kw": 333.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "PLTS",
+   "start_kwh": 1229167.0,
+   "end_kwh": 1231333.0,
+   "usage_kwh": 2166.0,
+   "peak_kw": 314.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "PLTS",
+   "start_kwh": 1231333.0,
+   "end_kwh": 1233251.0,
+   "usage_kwh": 1918.0,
+   "peak_kw": 338.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "PLTS",
+   "start_kwh": 1233251.0,
+   "end_kwh": 1235299.0,
+   "usage_kwh": 2048.0,
+   "peak_kw": 1287.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "PLTS",
+   "start_kwh": 1235299.0,
+   "end_kwh": 1237734.0,
+   "usage_kwh": 2435.0,
+   "peak_kw": 360.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "PLTS",
+   "start_kwh": 1237734.0,
+   "end_kwh": 1239128.0,
+   "usage_kwh": 1394.0,
+   "peak_kw": 320.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "PLTS",
+   "start_kwh": 1239128.0,
+   "end_kwh": 1241392.0,
+   "usage_kwh": 2264.0,
+   "peak_kw": 348.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "PLTS",
+   "start_kwh": 1241392.0,
+   "end_kwh": 1243276.0,
+   "usage_kwh": 1884.0,
+   "peak_kw": 299.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "PLTS",
+   "start_kwh": 1243276.0,
+   "end_kwh": 1244921.0,
+   "usage_kwh": 1645.0,
+   "peak_kw": 605.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "PLTS",
+   "start_kwh": 1244921.0,
+   "end_kwh": 1246971.0,
+   "usage_kwh": 2050.0,
+   "peak_kw": 405.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "PLTS",
+   "start_kwh": 1246971.0,
+   "end_kwh": 1247149.0,
+   "usage_kwh": 178.0,
+   "peak_kw": 114.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4167128.0,
+   "end_kwh": 4171882.0,
+   "usage_kwh": 4934.0,
+   "peak_kw": 274.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4172058.0,
+   "end_kwh": 4177012.0,
+   "usage_kwh": 5130.0,
+   "peak_kw": 904.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4177188.0,
+   "end_kwh": 4182250.0,
+   "usage_kwh": 5238.0,
+   "peak_kw": 352.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4182439.0,
+   "end_kwh": 4187532.0,
+   "usage_kwh": 5282.0,
+   "peak_kw": 390.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4187718.0,
+   "end_kwh": 4192825.0,
+   "usage_kwh": 5293.0,
+   "peak_kw": 1242.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4193007.0,
+   "end_kwh": 4198142.0,
+   "usage_kwh": 5317.0,
+   "peak_kw": 770.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4198327.0,
+   "end_kwh": 4203288.0,
+   "usage_kwh": 5146.0,
+   "peak_kw": 324.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4203408.0,
+   "end_kwh": 4207122.0,
+   "usage_kwh": 3834.0,
+   "peak_kw": 234.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4207306.0,
+   "end_kwh": 4212480.0,
+   "usage_kwh": 5358.0,
+   "peak_kw": 1092.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4212670.0,
+   "end_kwh": 4217450.0,
+   "usage_kwh": 4970.0,
+   "peak_kw": 273.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4217636.0,
+   "end_kwh": 4222734.0,
+   "usage_kwh": 5284.0,
+   "peak_kw": 433.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4222931.0,
+   "end_kwh": 4228257.0,
+   "usage_kwh": 5523.0,
+   "peak_kw": 468.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4228459.0,
+   "end_kwh": 4233965.0,
+   "usage_kwh": 5708.0,
+   "peak_kw": 340.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4234177.0,
+   "end_kwh": 4238916.0,
+   "usage_kwh": 4951.0,
+   "peak_kw": 228.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4239119.0,
+   "end_kwh": 4244758.0,
+   "usage_kwh": 5842.0,
+   "peak_kw": 313.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4244975.0,
+   "end_kwh": 4249999.0,
+   "usage_kwh": 5241.0,
+   "peak_kw": 303.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4250185.0,
+   "end_kwh": 4255554.0,
+   "usage_kwh": 5555.0,
+   "peak_kw": 559.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4255755.0,
+   "end_kwh": 4261272.0,
+   "usage_kwh": 5718.0,
+   "peak_kw": 325.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4261464.0,
+   "end_kwh": 4266556.0,
+   "usage_kwh": 5284.0,
+   "peak_kw": 302.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4266745.0,
+   "end_kwh": 4272188.0,
+   "usage_kwh": 5632.0,
+   "peak_kw": 308.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4272395.0,
+   "end_kwh": 4277602.0,
+   "usage_kwh": 5414.0,
+   "peak_kw": 310.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4277788.0,
+   "end_kwh": 4282641.0,
+   "usage_kwh": 5039.0,
+   "peak_kw": 284.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4282821.0,
+   "end_kwh": 4288390.0,
+   "usage_kwh": 5749.0,
+   "peak_kw": 336.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4288607.0,
+   "end_kwh": 4293571.0,
+   "usage_kwh": 5181.0,
+   "peak_kw": 299.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4293753.0,
+   "end_kwh": 4299034.0,
+   "usage_kwh": 5463.0,
+   "peak_kw": 314.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4299227.0,
+   "end_kwh": 4304171.0,
+   "usage_kwh": 5137.0,
+   "peak_kw": 378.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4304354.0,
+   "end_kwh": 4309488.0,
+   "usage_kwh": 5317.0,
+   "peak_kw": 283.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4309684.0,
+   "end_kwh": 4314612.0,
+   "usage_kwh": 5124.0,
+   "peak_kw": 275.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4314796.0,
+   "end_kwh": 4319554.0,
+   "usage_kwh": 4942.0,
+   "peak_kw": 273.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4319738.0,
+   "end_kwh": 4324973.0,
+   "usage_kwh": 5419.0,
+   "peak_kw": 276.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4325161.0,
+   "end_kwh": 4330330.0,
+   "usage_kwh": 5357.0,
+   "peak_kw": 294.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4330509.0,
+   "end_kwh": 4336017.0,
+   "usage_kwh": 5687.0,
+   "peak_kw": 327.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4336221.0,
+   "end_kwh": 4341919.0,
+   "usage_kwh": 5902.0,
+   "peak_kw": 321.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4342122.0,
+   "end_kwh": 4347448.0,
+   "usage_kwh": 5529.0,
+   "peak_kw": 285.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4347652.0,
+   "end_kwh": 4352929.0,
+   "usage_kwh": 5481.0,
+   "peak_kw": 441.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4353060.0,
+   "end_kwh": 4357564.0,
+   "usage_kwh": 4635.0,
+   "peak_kw": 265.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4357756.0,
+   "end_kwh": 4362952.0,
+   "usage_kwh": 5388.0,
+   "peak_kw": 280.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4363140.0,
+   "end_kwh": 4368379.0,
+   "usage_kwh": 5427.0,
+   "peak_kw": 313.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4368579.0,
+   "end_kwh": 4374204.0,
+   "usage_kwh": 5825.0,
+   "peak_kw": 725.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4374410.0,
+   "end_kwh": 4379759.0,
+   "usage_kwh": 5555.0,
+   "peak_kw": 294.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4379964.0,
+   "end_kwh": 4385306.0,
+   "usage_kwh": 5547.0,
+   "peak_kw": 1214.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4385497.0,
+   "end_kwh": 4390852.0,
+   "usage_kwh": 5546.0,
+   "peak_kw": 587.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4391042.0,
+   "end_kwh": 4396606.0,
+   "usage_kwh": 5754.0,
+   "peak_kw": 310.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4396856.0,
+   "end_kwh": 4402162.0,
+   "usage_kwh": 5556.0,
+   "peak_kw": 571.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4402351.0,
+   "end_kwh": 4407433.0,
+   "usage_kwh": 5271.0,
+   "peak_kw": 277.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4407639.0,
+   "end_kwh": 4412209.0,
+   "usage_kwh": 4776.0,
+   "peak_kw": 517.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4412389.0,
+   "end_kwh": 4417366.0,
+   "usage_kwh": 5157.0,
+   "peak_kw": 287.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "HVAC1_CHILLER",
+   "start_kwh": 4417556.0,
+   "end_kwh": 4418900.0,
+   "usage_kwh": 1534.0,
+   "peak_kw": 204.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 972253.0,
+   "end_kwh": 973842.0,
+   "usage_kwh": 1660.0,
+   "peak_kw": 73.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 973909.0,
+   "end_kwh": 975870.0,
+   "usage_kwh": 2028.0,
+   "peak_kw": 113.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 975940.0,
+   "end_kwh": 977908.0,
+   "usage_kwh": 2038.0,
+   "peak_kw": 136.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 977979.0,
+   "end_kwh": 979967.0,
+   "usage_kwh": 2059.0,
+   "peak_kw": 111.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 980040.0,
+   "end_kwh": 981993.0,
+   "usage_kwh": 2026.0,
+   "peak_kw": 111.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 982066.0,
+   "end_kwh": 984086.0,
+   "usage_kwh": 2093.0,
+   "peak_kw": 115.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 984158.0,
+   "end_kwh": 985954.0,
+   "usage_kwh": 1868.0,
+   "peak_kw": 93.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 986025.0,
+   "end_kwh": 987680.0,
+   "usage_kwh": 1726.0,
+   "peak_kw": 78.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 987750.0,
+   "end_kwh": 989798.0,
+   "usage_kwh": 2118.0,
+   "peak_kw": 121.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 989867.0,
+   "end_kwh": 991734.0,
+   "usage_kwh": 1936.0,
+   "peak_kw": 104.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 991804.0,
+   "end_kwh": 993856.0,
+   "usage_kwh": 2122.0,
+   "peak_kw": 184.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 993932.0,
+   "end_kwh": 996031.0,
+   "usage_kwh": 2175.0,
+   "peak_kw": 121.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 996107.0,
+   "end_kwh": 998328.0,
+   "usage_kwh": 2297.0,
+   "peak_kw": 125.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 998408.0,
+   "end_kwh": 1000174.0,
+   "usage_kwh": 1846.0,
+   "peak_kw": 91.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1000175.0,
+   "end_kwh": 1000192.0,
+   "usage_kwh": 18.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1000193.0,
+   "end_kwh": 1002132.0,
+   "usage_kwh": 1940.0,
+   "peak_kw": 117.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1002213.0,
+   "end_kwh": 1004391.0,
+   "usage_kwh": 2259.0,
+   "peak_kw": 227.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1004473.0,
+   "end_kwh": 1006572.0,
+   "usage_kwh": 2181.0,
+   "peak_kw": 108.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1006654.0,
+   "end_kwh": 1008527.0,
+   "usage_kwh": 1955.0,
+   "peak_kw": 90.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1008606.0,
+   "end_kwh": 1010458.0,
+   "usage_kwh": 1931.0,
+   "peak_kw": 86.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1010538.0,
+   "end_kwh": 1012183.0,
+   "usage_kwh": 1725.0,
+   "peak_kw": 86.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1012184.0,
+   "end_kwh": 1012202.0,
+   "usage_kwh": 19.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1012203.0,
+   "end_kwh": 1014242.0,
+   "usage_kwh": 2040.0,
+   "peak_kw": 124.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1014327.0,
+   "end_kwh": 1016492.0,
+   "usage_kwh": 2250.0,
+   "peak_kw": 122.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1016567.0,
+   "end_kwh": 1018794.0,
+   "usage_kwh": 2302.0,
+   "peak_kw": 120.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1018874.0,
+   "end_kwh": 1021045.0,
+   "usage_kwh": 2251.0,
+   "peak_kw": 156.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1021127.0,
+   "end_kwh": 1023351.0,
+   "usage_kwh": 2306.0,
+   "peak_kw": 112.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1023435.0,
+   "end_kwh": 1025288.0,
+   "usage_kwh": 1937.0,
+   "peak_kw": 108.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1025289.0,
+   "end_kwh": 1025305.0,
+   "usage_kwh": 17.0,
+   "peak_kw": 6.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1025306.0,
+   "end_kwh": 1027481.0,
+   "usage_kwh": 2176.0,
+   "peak_kw": 119.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1027566.0,
+   "end_kwh": 1029877.0,
+   "usage_kwh": 2396.0,
+   "peak_kw": 128.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1029959.0,
+   "end_kwh": 1032210.0,
+   "usage_kwh": 2333.0,
+   "peak_kw": 127.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1032282.0,
+   "end_kwh": 1034426.0,
+   "usage_kwh": 2216.0,
+   "peak_kw": 118.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1034508.0,
+   "end_kwh": 1036669.0,
+   "usage_kwh": 2243.0,
+   "peak_kw": 116.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1036748.0,
+   "end_kwh": 1038685.0,
+   "usage_kwh": 2016.0,
+   "peak_kw": 170.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1038766.0,
+   "end_kwh": 1039101.0,
+   "usage_kwh": 416.0,
+   "peak_kw": 81.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1039102.0,
+   "end_kwh": 1040957.0,
+   "usage_kwh": 1856.0,
+   "peak_kw": 106.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1041031.0,
+   "end_kwh": 1043033.0,
+   "usage_kwh": 2076.0,
+   "peak_kw": 109.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1043110.0,
+   "end_kwh": 1045192.0,
+   "usage_kwh": 2159.0,
+   "peak_kw": 117.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1045269.0,
+   "end_kwh": 1047279.0,
+   "usage_kwh": 2087.0,
+   "peak_kw": 110.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1047352.0,
+   "end_kwh": 1049370.0,
+   "usage_kwh": 2091.0,
+   "peak_kw": 440.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1049446.0,
+   "end_kwh": 1051268.0,
+   "usage_kwh": 1898.0,
+   "peak_kw": 189.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1051268.0,
+   "end_kwh": 1051283.0,
+   "usage_kwh": 15.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1051284.0,
+   "end_kwh": 1053257.0,
+   "usage_kwh": 1974.0,
+   "peak_kw": 216.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1053330.0,
+   "end_kwh": 1055366.0,
+   "usage_kwh": 2109.0,
+   "peak_kw": 114.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1055442.0,
+   "end_kwh": 1057463.0,
+   "usage_kwh": 2097.0,
+   "peak_kw": 226.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1057540.0,
+   "end_kwh": 1059594.0,
+   "usage_kwh": 2131.0,
+   "peak_kw": 111.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "HVAC2_CHILLER",
+   "start_kwh": 1059671.0,
+   "end_kwh": 1060230.0,
+   "usage_kwh": 636.0,
+   "peak_kw": 87.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 647731.0,
+   "end_kwh": 649692.0,
+   "usage_kwh": 2040.0,
+   "peak_kw": 95.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 649773.0,
+   "end_kwh": 651737.0,
+   "usage_kwh": 2045.0,
+   "peak_kw": 99.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 651814.0,
+   "end_kwh": 653798.0,
+   "usage_kwh": 2061.0,
+   "peak_kw": 154.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 653878.0,
+   "end_kwh": 655867.0,
+   "usage_kwh": 2069.0,
+   "peak_kw": 102.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 655948.0,
+   "end_kwh": 657960.0,
+   "usage_kwh": 2093.0,
+   "peak_kw": 103.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 658042.0,
+   "end_kwh": 660047.0,
+   "usage_kwh": 2087.0,
+   "peak_kw": 102.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 660126.0,
+   "end_kwh": 662114.0,
+   "usage_kwh": 2067.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 662191.0,
+   "end_kwh": 664023.0,
+   "usage_kwh": 1909.0,
+   "peak_kw": 87.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 664104.0,
+   "end_kwh": 666093.0,
+   "usage_kwh": 2070.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 666172.0,
+   "end_kwh": 668040.0,
+   "usage_kwh": 1947.0,
+   "peak_kw": 91.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 668117.0,
+   "end_kwh": 670062.0,
+   "usage_kwh": 2022.0,
+   "peak_kw": 172.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 670141.0,
+   "end_kwh": 672140.0,
+   "usage_kwh": 2078.0,
+   "peak_kw": 101.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 672220.0,
+   "end_kwh": 674241.0,
+   "usage_kwh": 2101.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 674324.0,
+   "end_kwh": 676245.0,
+   "usage_kwh": 2004.0,
+   "peak_kw": 89.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 676321.0,
+   "end_kwh": 678146.0,
+   "usage_kwh": 1901.0,
+   "peak_kw": 87.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 678220.0,
+   "end_kwh": 680138.0,
+   "usage_kwh": 1992.0,
+   "peak_kw": 96.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 680217.0,
+   "end_kwh": 682238.0,
+   "usage_kwh": 2100.0,
+   "peak_kw": 204.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 682322.0,
+   "end_kwh": 684404.0,
+   "usage_kwh": 2166.0,
+   "peak_kw": 106.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 684489.0,
+   "end_kwh": 686483.0,
+   "usage_kwh": 2079.0,
+   "peak_kw": 101.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 686567.0,
+   "end_kwh": 688622.0,
+   "usage_kwh": 2139.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 688711.0,
+   "end_kwh": 690593.0,
+   "usage_kwh": 1971.0,
+   "peak_kw": 89.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 690673.0,
+   "end_kwh": 692553.0,
+   "usage_kwh": 1960.0,
+   "peak_kw": 91.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 692632.0,
+   "end_kwh": 694716.0,
+   "usage_kwh": 2163.0,
+   "peak_kw": 103.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 694804.0,
+   "end_kwh": 696814.0,
+   "usage_kwh": 2098.0,
+   "peak_kw": 101.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 696895.0,
+   "end_kwh": 698929.0,
+   "usage_kwh": 2115.0,
+   "peak_kw": 101.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 699011.0,
+   "end_kwh": 701011.0,
+   "usage_kwh": 2082.0,
+   "peak_kw": 166.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 701094.0,
+   "end_kwh": 703150.0,
+   "usage_kwh": 2139.0,
+   "peak_kw": 96.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 703238.0,
+   "end_kwh": 705105.0,
+   "usage_kwh": 1955.0,
+   "peak_kw": 88.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 705180.0,
+   "end_kwh": 707010.0,
+   "usage_kwh": 1905.0,
+   "peak_kw": 86.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 707088.0,
+   "end_kwh": 709142.0,
+   "usage_kwh": 2132.0,
+   "peak_kw": 97.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 709232.0,
+   "end_kwh": 711348.0,
+   "usage_kwh": 2206.0,
+   "peak_kw": 107.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 711433.0,
+   "end_kwh": 713486.0,
+   "usage_kwh": 2138.0,
+   "peak_kw": 103.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 713567.0,
+   "end_kwh": 715598.0,
+   "usage_kwh": 2112.0,
+   "peak_kw": 98.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 715683.0,
+   "end_kwh": 717740.0,
+   "usage_kwh": 2142.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 717823.0,
+   "end_kwh": 719868.0,
+   "usage_kwh": 2128.0,
+   "peak_kw": 166.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 719951.0,
+   "end_kwh": 721919.0,
+   "usage_kwh": 2051.0,
+   "peak_kw": 92.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 722008.0,
+   "end_kwh": 724013.0,
+   "usage_kwh": 2094.0,
+   "peak_kw": 94.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 724094.0,
+   "end_kwh": 726089.0,
+   "usage_kwh": 2076.0,
+   "peak_kw": 97.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 726174.0,
+   "end_kwh": 728235.0,
+   "usage_kwh": 2146.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 728320.0,
+   "end_kwh": 730331.0,
+   "usage_kwh": 2096.0,
+   "peak_kw": 98.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 730416.0,
+   "end_kwh": 732465.0,
+   "usage_kwh": 2134.0,
+   "peak_kw": 410.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 732550.0,
+   "end_kwh": 734626.0,
+   "usage_kwh": 2161.0,
+   "peak_kw": 197.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 734706.0,
+   "end_kwh": 736556.0,
+   "usage_kwh": 1930.0,
+   "peak_kw": 88.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 736634.0,
+   "end_kwh": 738698.0,
+   "usage_kwh": 2142.0,
+   "peak_kw": 203.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 738781.0,
+   "end_kwh": 740827.0,
+   "usage_kwh": 2129.0,
+   "peak_kw": 97.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 740911.0,
+   "end_kwh": 742913.0,
+   "usage_kwh": 2086.0,
+   "peak_kw": 210.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 742993.0,
+   "end_kwh": 744954.0,
+   "usage_kwh": 2041.0,
+   "peak_kw": 100.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "HVAC3_CHILLER",
+   "start_kwh": 745034.0,
+   "end_kwh": 745603.0,
+   "usage_kwh": 649.0,
+   "peak_kw": 83.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "INJECTION1",
+   "start_kwh": 999911.0,
+   "end_kwh": 999940.0,
+   "usage_kwh": 30.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "INJECTION1",
+   "start_kwh": 999942.0,
+   "end_kwh": 1000368.0,
+   "usage_kwh": 428.0,
+   "peak_kw": 33.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1000398.0,
+   "end_kwh": 1001064.0,
+   "usage_kwh": 696.0,
+   "peak_kw": 63.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1001091.0,
+   "end_kwh": 1002026.0,
+   "usage_kwh": 962.0,
+   "peak_kw": 58.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1002071.0,
+   "end_kwh": 1002937.0,
+   "usage_kwh": 911.0,
+   "peak_kw": 46.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1002974.0,
+   "end_kwh": 1003813.0,
+   "usage_kwh": 876.0,
+   "peak_kw": 40.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1003849.0,
+   "end_kwh": 1004656.0,
+   "usage_kwh": 843.0,
+   "peak_kw": 39.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1004683.0,
+   "end_kwh": 1005297.0,
+   "usage_kwh": 641.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1005325.0,
+   "end_kwh": 1006194.0,
+   "usage_kwh": 897.0,
+   "peak_kw": 46.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1006229.0,
+   "end_kwh": 1007070.0,
+   "usage_kwh": 876.0,
+   "peak_kw": 42.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1007102.0,
+   "end_kwh": 1007803.0,
+   "usage_kwh": 733.0,
+   "peak_kw": 64.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1007835.0,
+   "end_kwh": 1008627.0,
+   "usage_kwh": 824.0,
+   "peak_kw": 40.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1008667.0,
+   "end_kwh": 1009541.0,
+   "usage_kwh": 914.0,
+   "peak_kw": 46.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1009568.0,
+   "end_kwh": 1010221.0,
+   "usage_kwh": 680.0,
+   "peak_kw": 39.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1010248.0,
+   "end_kwh": 1010919.0,
+   "usage_kwh": 698.0,
+   "peak_kw": 31.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1010950.0,
+   "end_kwh": 1011338.0,
+   "usage_kwh": 419.0,
+   "peak_kw": 38.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1011375.0,
+   "end_kwh": 1012180.0,
+   "usage_kwh": 842.0,
+   "peak_kw": 49.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1012211.0,
+   "end_kwh": 1012970.0,
+   "usage_kwh": 790.0,
+   "peak_kw": 45.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1012995.0,
+   "end_kwh": 1014171.0,
+   "usage_kwh": 1201.0,
+   "peak_kw": 64.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1014223.0,
+   "end_kwh": 1015222.0,
+   "usage_kwh": 1051.0,
+   "peak_kw": 52.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1015265.0,
+   "end_kwh": 1016210.0,
+   "usage_kwh": 988.0,
+   "peak_kw": 53.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1016236.0,
+   "end_kwh": 1016938.0,
+   "usage_kwh": 728.0,
+   "peak_kw": 32.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1016970.0,
+   "end_kwh": 1017993.0,
+   "usage_kwh": 1055.0,
+   "peak_kw": 60.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1018037.0,
+   "end_kwh": 1018693.0,
+   "usage_kwh": 700.0,
+   "peak_kw": 45.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1018707.0,
+   "end_kwh": 1019204.0,
+   "usage_kwh": 511.0,
+   "peak_kw": 30.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1019232.0,
+   "end_kwh": 1019999.0,
+   "usage_kwh": 795.0,
+   "peak_kw": 47.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1020046.0,
+   "end_kwh": 1021031.0,
+   "usage_kwh": 1032.0,
+   "peak_kw": 51.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1021070.0,
+   "end_kwh": 1021898.0,
+   "usage_kwh": 867.0,
+   "peak_kw": 40.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1021924.0,
+   "end_kwh": 1022615.0,
+   "usage_kwh": 717.0,
+   "peak_kw": 32.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1022641.0,
+   "end_kwh": 1023734.0,
+   "usage_kwh": 1119.0,
+   "peak_kw": 61.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1023772.0,
+   "end_kwh": 1024561.0,
+   "usage_kwh": 827.0,
+   "peak_kw": 39.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1024589.0,
+   "end_kwh": 1025347.0,
+   "usage_kwh": 786.0,
+   "peak_kw": 49.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1025392.0,
+   "end_kwh": 1026521.0,
+   "usage_kwh": 1174.0,
+   "peak_kw": 59.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1026575.0,
+   "end_kwh": 1027752.0,
+   "usage_kwh": 1231.0,
+   "peak_kw": 60.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1027811.0,
+   "end_kwh": 1028904.0,
+   "usage_kwh": 1152.0,
+   "peak_kw": 96.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1028925.0,
+   "end_kwh": 1029423.0,
+   "usage_kwh": 519.0,
+   "peak_kw": 29.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1029451.0,
+   "end_kwh": 1030461.0,
+   "usage_kwh": 1038.0,
+   "peak_kw": 54.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1030512.0,
+   "end_kwh": 1031258.0,
+   "usage_kwh": 797.0,
+   "peak_kw": 51.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1031291.0,
+   "end_kwh": 1031900.0,
+   "usage_kwh": 642.0,
+   "peak_kw": 34.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1031931.0,
+   "end_kwh": 1032724.0,
+   "usage_kwh": 824.0,
+   "peak_kw": 63.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1032765.0,
+   "end_kwh": 1033736.0,
+   "usage_kwh": 1012.0,
+   "peak_kw": 165.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1033779.0,
+   "end_kwh": 1034409.0,
+   "usage_kwh": 673.0,
+   "peak_kw": 49.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1034431.0,
+   "end_kwh": 1034849.0,
+   "usage_kwh": 440.0,
+   "peak_kw": 24.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1034873.0,
+   "end_kwh": 1035312.0,
+   "usage_kwh": 463.0,
+   "peak_kw": 31.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1035336.0,
+   "end_kwh": 1035902.0,
+   "usage_kwh": 590.0,
+   "peak_kw": 35.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1035931.0,
+   "end_kwh": 1036677.0,
+   "usage_kwh": 775.0,
+   "peak_kw": 64.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1036710.0,
+   "end_kwh": 1037385.0,
+   "usage_kwh": 708.0,
+   "peak_kw": 50.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "INJECTION1",
+   "start_kwh": 1037406.0,
+   "end_kwh": 1037559.0,
+   "usage_kwh": 174.0,
+   "peak_kw": 25.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "INJECTION2",
+   "start_kwh": 774084.0,
+   "end_kwh": 774124.0,
+   "usage_kwh": 42.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "INJECTION2",
+   "start_kwh": 774126.0,
+   "end_kwh": 774381.0,
+   "usage_kwh": 257.0,
+   "peak_kw": 18.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "INJECTION2",
+   "start_kwh": 774398.0,
+   "end_kwh": 774754.0,
+   "usage_kwh": 373.0,
+   "peak_kw": 29.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "INJECTION2",
+   "start_kwh": 774771.0,
+   "end_kwh": 775272.0,
+   "usage_kwh": 518.0,
+   "peak_kw": 35.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "INJECTION2",
+   "start_kwh": 775293.0,
+   "end_kwh": 775735.0,
+   "usage_kwh": 463.0,
+   "peak_kw": 24.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "INJECTION2",
+   "start_kwh": 775753.0,
+   "end_kwh": 776146.0,
+   "usage_kwh": 411.0,
+   "peak_kw": 24.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "INJECTION2",
+   "start_kwh": 776166.0,
+   "end_kwh": 776443.0,
+   "usage_kwh": 297.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "INJECTION2",
+   "start_kwh": 776449.0,
+   "end_kwh": 776592.0,
+   "usage_kwh": 149.0,
+   "peak_kw": 7.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "INJECTION2",
+   "start_kwh": 776598.0,
+   "end_kwh": 776946.0,
+   "usage_kwh": 354.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "INJECTION2",
+   "start_kwh": 776973.0,
+   "end_kwh": 777662.0,
+   "usage_kwh": 716.0,
+   "peak_kw": 37.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "INJECTION2",
+   "start_kwh": 777692.0,
+   "end_kwh": 778430.0,
+   "usage_kwh": 768.0,
+   "peak_kw": 59.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "INJECTION2",
+   "start_kwh": 778462.0,
+   "end_kwh": 779134.0,
+   "usage_kwh": 704.0,
+   "peak_kw": 35.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "INJECTION2",
+   "start_kwh": 779169.0,
+   "end_kwh": 779778.0,
+   "usage_kwh": 644.0,
+   "peak_kw": 35.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "INJECTION2",
+   "start_kwh": 779803.0,
+   "end_kwh": 780221.0,
+   "usage_kwh": 443.0,
+   "peak_kw": 25.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "INJECTION2",
+   "start_kwh": 780226.0,
+   "end_kwh": 780351.0,
+   "usage_kwh": 130.0,
+   "peak_kw": 6.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "INJECTION2",
+   "start_kwh": 780356.0,
+   "end_kwh": 780514.0,
+   "usage_kwh": 163.0,
+   "peak_kw": 15.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "INJECTION2",
+   "start_kwh": 780522.0,
+   "end_kwh": 780722.0,
+   "usage_kwh": 208.0,
+   "peak_kw": 15.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "INJECTION2",
+   "start_kwh": 780731.0,
+   "end_kwh": 780995.0,
+   "usage_kwh": 273.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "INJECTION2",
+   "start_kwh": 781008.0,
+   "end_kwh": 781249.0,
+   "usage_kwh": 254.0,
+   "peak_kw": 17.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "INJECTION2",
+   "start_kwh": 781266.0,
+   "end_kwh": 781755.0,
+   "usage_kwh": 506.0,
+   "peak_kw": 25.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "INJECTION2",
+   "start_kwh": 781777.0,
+   "end_kwh": 782215.0,
+   "usage_kwh": 460.0,
+   "peak_kw": 25.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "INJECTION2",
+   "start_kwh": 782221.0,
+   "end_kwh": 782357.0,
+   "usage_kwh": 142.0,
+   "peak_kw": 6.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "INJECTION2",
+   "start_kwh": 782363.0,
+   "end_kwh": 782704.0,
+   "usage_kwh": 347.0,
+   "peak_kw": 22.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "INJECTION2",
+   "start_kwh": 782719.0,
+   "end_kwh": 783083.0,
+   "usage_kwh": 379.0,
+   "peak_kw": 23.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "INJECTION2",
+   "start_kwh": 783099.0,
+   "end_kwh": 783428.0,
+   "usage_kwh": 345.0,
+   "peak_kw": 29.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "INJECTION2",
+   "start_kwh": 783435.0,
+   "end_kwh": 783751.0,
+   "usage_kwh": 323.0,
+   "peak_kw": 29.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "INJECTION2",
+   "start_kwh": 783763.0,
+   "end_kwh": 783985.0,
+   "usage_kwh": 234.0,
+   "peak_kw": 21.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "INJECTION2",
+   "start_kwh": 783994.0,
+   "end_kwh": 784164.0,
+   "usage_kwh": 179.0,
+   "peak_kw": 10.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "INJECTION2",
+   "start_kwh": 784171.0,
+   "end_kwh": 784334.0,
+   "usage_kwh": 170.0,
+   "peak_kw": 8.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "INJECTION2",
+   "start_kwh": 784341.0,
+   "end_kwh": 784622.0,
+   "usage_kwh": 288.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "INJECTION2",
+   "start_kwh": 784638.0,
+   "end_kwh": 785086.0,
+   "usage_kwh": 464.0,
+   "peak_kw": 31.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "INJECTION2",
+   "start_kwh": 785104.0,
+   "end_kwh": 785587.0,
+   "usage_kwh": 501.0,
+   "peak_kw": 30.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "INJECTION2",
+   "start_kwh": 785608.0,
+   "end_kwh": 786029.0,
+   "usage_kwh": 442.0,
+   "peak_kw": 22.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "INJECTION2",
+   "start_kwh": 786046.0,
+   "end_kwh": 786523.0,
+   "usage_kwh": 494.0,
+   "peak_kw": 31.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "INJECTION2",
+   "start_kwh": 786552.0,
+   "end_kwh": 787090.0,
+   "usage_kwh": 567.0,
+   "peak_kw": 46.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "INJECTION2",
+   "start_kwh": 787095.0,
+   "end_kwh": 787197.0,
+   "usage_kwh": 107.0,
+   "peak_kw": 6.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "INJECTION2",
+   "start_kwh": 787201.0,
+   "end_kwh": 787585.0,
+   "usage_kwh": 388.0,
+   "peak_kw": 24.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "INJECTION2",
+   "start_kwh": 787611.0,
+   "end_kwh": 788176.0,
+   "usage_kwh": 591.0,
+   "peak_kw": 30.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "INJECTION2",
+   "start_kwh": 788206.0,
+   "end_kwh": 788757.0,
+   "usage_kwh": 581.0,
+   "peak_kw": 30.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "INJECTION2",
+   "start_kwh": 788776.0,
+   "end_kwh": 789116.0,
+   "usage_kwh": 359.0,
+   "peak_kw": 19.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "INJECTION2",
+   "start_kwh": 789133.0,
+   "end_kwh": 789490.0,
+   "usage_kwh": 374.0,
+   "peak_kw": 62.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "INJECTION2",
+   "start_kwh": 789512.0,
+   "end_kwh": 789818.0,
+   "usage_kwh": 328.0,
+   "peak_kw": 26.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "INJECTION2",
+   "start_kwh": 789824.0,
+   "end_kwh": 789970.0,
+   "usage_kwh": 152.0,
+   "peak_kw": 7.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "INJECTION2",
+   "start_kwh": 789976.0,
+   "end_kwh": 790253.0,
+   "usage_kwh": 283.0,
+   "peak_kw": 23.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "INJECTION2",
+   "start_kwh": 790266.0,
+   "end_kwh": 790550.0,
+   "usage_kwh": 297.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "INJECTION2",
+   "start_kwh": 790566.0,
+   "end_kwh": 790714.0,
+   "usage_kwh": 164.0,
+   "peak_kw": 16.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "INJECTION2",
+   "start_kwh": 790721.0,
+   "end_kwh": 790840.0,
+   "usage_kwh": 126.0,
+   "peak_kw": 9.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "INJECTION2",
+   "start_kwh": 790845.0,
+   "end_kwh": 790874.0,
+   "usage_kwh": 34.0,
+   "peak_kw": 5.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "BB_1",
+   "start_kwh": 6718.0,
+   "end_kwh": 7258.0,
+   "usage_kwh": 583.0,
+   "peak_kw": 43.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "BB_1",
+   "start_kwh": 7281.0,
+   "end_kwh": 8412.0,
+   "usage_kwh": 1154.0,
+   "peak_kw": 80.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "BB_1",
+   "start_kwh": 8463.0,
+   "end_kwh": 9800.0,
+   "usage_kwh": 1388.0,
+   "peak_kw": 70.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "BB_1",
+   "start_kwh": 9849.0,
+   "end_kwh": 11248.0,
+   "usage_kwh": 1448.0,
+   "peak_kw": 74.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "BB_1",
+   "start_kwh": 11302.0,
+   "end_kwh": 12685.0,
+   "usage_kwh": 1437.0,
+   "peak_kw": 74.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "BB_1",
+   "start_kwh": 12747.0,
+   "end_kwh": 14185.0,
+   "usage_kwh": 1500.0,
+   "peak_kw": 74.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "BB_1",
+   "start_kwh": 14237.0,
+   "end_kwh": 15458.0,
+   "usage_kwh": 1273.0,
+   "peak_kw": 71.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "BB_1",
+   "start_kwh": 15479.0,
+   "end_kwh": 16067.0,
+   "usage_kwh": 609.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "BB_1",
+   "start_kwh": 16092.0,
+   "end_kwh": 17323.0,
+   "usage_kwh": 1256.0,
+   "peak_kw": 72.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "BB_1",
+   "start_kwh": 17370.0,
+   "end_kwh": 18801.0,
+   "usage_kwh": 1478.0,
+   "peak_kw": 76.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "BB_1",
+   "start_kwh": 18858.0,
+   "end_kwh": 20283.0,
+   "usage_kwh": 1482.0,
+   "peak_kw": 125.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "BB_1",
+   "start_kwh": 20337.0,
+   "end_kwh": 21813.0,
+   "usage_kwh": 1530.0,
+   "peak_kw": 80.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "BB_1",
+   "start_kwh": 21865.0,
+   "end_kwh": 23267.0,
+   "usage_kwh": 1454.0,
+   "peak_kw": 70.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "BB_1",
+   "start_kwh": 23323.0,
+   "end_kwh": 24571.0,
+   "usage_kwh": 1304.0,
+   "peak_kw": 64.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "BB_1",
+   "start_kwh": 24594.0,
+   "end_kwh": 25179.0,
+   "usage_kwh": 608.0,
+   "peak_kw": 37.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "BB_1",
+   "start_kwh": 25205.0,
+   "end_kwh": 26465.0,
+   "usage_kwh": 1286.0,
+   "peak_kw": 71.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "BB_1",
+   "start_kwh": 26510.0,
+   "end_kwh": 27898.0,
+   "usage_kwh": 1433.0,
+   "peak_kw": 76.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "BB_1",
+   "start_kwh": 27961.0,
+   "end_kwh": 29382.0,
+   "usage_kwh": 1484.0,
+   "peak_kw": 82.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "BB_1",
+   "start_kwh": 29437.0,
+   "end_kwh": 30736.0,
+   "usage_kwh": 1354.0,
+   "peak_kw": 71.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "BB_1",
+   "start_kwh": 30791.0,
+   "end_kwh": 32220.0,
+   "usage_kwh": 1484.0,
+   "peak_kw": 78.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "BB_1",
+   "start_kwh": 32277.0,
+   "end_kwh": 33410.0,
+   "usage_kwh": 1190.0,
+   "peak_kw": 60.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "BB_1",
+   "start_kwh": 33454.0,
+   "end_kwh": 34455.0,
+   "usage_kwh": 1045.0,
+   "peak_kw": 54.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "BB_1",
+   "start_kwh": 34498.0,
+   "end_kwh": 36023.0,
+   "usage_kwh": 1568.0,
+   "peak_kw": 147.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "BB_1",
+   "start_kwh": 36076.0,
+   "end_kwh": 37564.0,
+   "usage_kwh": 1541.0,
+   "peak_kw": 79.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "BB_1",
+   "start_kwh": 37620.0,
+   "end_kwh": 39252.0,
+   "usage_kwh": 1688.0,
+   "peak_kw": 91.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "BB_1",
+   "start_kwh": 39312.0,
+   "end_kwh": 41060.0,
+   "usage_kwh": 1808.0,
+   "peak_kw": 92.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "BB_1",
+   "start_kwh": 41129.0,
+   "end_kwh": 42934.0,
+   "usage_kwh": 1874.0,
+   "peak_kw": 99.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "BB_1",
+   "start_kwh": 43005.0,
+   "end_kwh": 44686.0,
+   "usage_kwh": 1752.0,
+   "peak_kw": 97.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "BB_1",
+   "start_kwh": 44740.0,
+   "end_kwh": 46088.0,
+   "usage_kwh": 1402.0,
+   "peak_kw": 68.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "BB_1",
+   "start_kwh": 46153.0,
+   "end_kwh": 47911.0,
+   "usage_kwh": 1823.0,
+   "peak_kw": 111.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "BB_1",
+   "start_kwh": 47985.0,
+   "end_kwh": 49981.0,
+   "usage_kwh": 2070.0,
+   "peak_kw": 109.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "BB_1",
+   "start_kwh": 50046.0,
+   "end_kwh": 51933.0,
+   "usage_kwh": 1952.0,
+   "peak_kw": 109.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "BB_1",
+   "start_kwh": 51996.0,
+   "end_kwh": 53796.0,
+   "usage_kwh": 1863.0,
+   "peak_kw": 106.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "BB_1",
+   "start_kwh": 53855.0,
+   "end_kwh": 55534.0,
+   "usage_kwh": 1738.0,
+   "peak_kw": 95.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "BB_1",
+   "start_kwh": 55603.0,
+   "end_kwh": 57191.0,
+   "usage_kwh": 1657.0,
+   "peak_kw": 138.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "BB_1",
+   "start_kwh": 57248.0,
+   "end_kwh": 58003.0,
+   "usage_kwh": 812.0,
+   "peak_kw": 57.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "BB_1",
+   "start_kwh": 58035.0,
+   "end_kwh": 59534.0,
+   "usage_kwh": 1531.0,
+   "peak_kw": 94.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "BB_1",
+   "start_kwh": 59602.0,
+   "end_kwh": 61541.0,
+   "usage_kwh": 2007.0,
+   "peak_kw": 118.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "BB_1",
+   "start_kwh": 61618.0,
+   "end_kwh": 63467.0,
+   "usage_kwh": 1926.0,
+   "peak_kw": 104.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "BB_1",
+   "start_kwh": 63529.0,
+   "end_kwh": 65147.0,
+   "usage_kwh": 1680.0,
+   "peak_kw": 93.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "BB_1",
+   "start_kwh": 65202.0,
+   "end_kwh": 66751.0,
+   "usage_kwh": 1604.0,
+   "peak_kw": 345.0,
+   "hours_logged": 19
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "BB_1",
+   "start_kwh": 66808.0,
+   "end_kwh": 68159.0,
+   "usage_kwh": 1408.0,
+   "peak_kw": 134.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "BB_1",
+   "start_kwh": 68184.0,
+   "end_kwh": 68853.0,
+   "usage_kwh": 694.0,
+   "peak_kw": 45.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "BB_1",
+   "start_kwh": 68901.0,
+   "end_kwh": 70380.0,
+   "usage_kwh": 1527.0,
+   "peak_kw": 78.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "BB_1",
+   "start_kwh": 70438.0,
+   "end_kwh": 71907.0,
+   "usage_kwh": 1527.0,
+   "peak_kw": 79.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "BB_1",
+   "start_kwh": 71971.0,
+   "end_kwh": 73611.0,
+   "usage_kwh": 1704.0,
+   "peak_kw": 154.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "BB_1",
+   "start_kwh": 73671.0,
+   "end_kwh": 75085.0,
+   "usage_kwh": 1474.0,
+   "peak_kw": 109.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "BB_1",
+   "start_kwh": 75137.0,
+   "end_kwh": 75495.0,
+   "usage_kwh": 410.0,
+   "peak_kw": 61.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "EBEAM",
+   "start_kwh": 974059.0,
+   "end_kwh": 974220.0,
+   "usage_kwh": 168.0,
+   "peak_kw": 8.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "EBEAM",
+   "start_kwh": 974227.0,
+   "end_kwh": 975449.0,
+   "usage_kwh": 1229.0,
+   "peak_kw": 168.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "EBEAM",
+   "start_kwh": 975456.0,
+   "end_kwh": 978102.0,
+   "usage_kwh": 2653.0,
+   "peak_kw": 172.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "EBEAM",
+   "start_kwh": 978201.0,
+   "end_kwh": 981729.0,
+   "usage_kwh": 3627.0,
+   "peak_kw": 178.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "EBEAM",
+   "start_kwh": 981840.0,
+   "end_kwh": 985357.0,
+   "usage_kwh": 3628.0,
+   "peak_kw": 175.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "EBEAM",
+   "start_kwh": 985487.0,
+   "end_kwh": 988483.0,
+   "usage_kwh": 3126.0,
+   "peak_kw": 172.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "EBEAM",
+   "start_kwh": 988493.0,
+   "end_kwh": 990085.0,
+   "usage_kwh": 1602.0,
+   "peak_kw": 175.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "EBEAM",
+   "start_kwh": 990093.0,
+   "end_kwh": 990271.0,
+   "usage_kwh": 186.0,
+   "peak_kw": 10.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "EBEAM",
+   "start_kwh": 990278.0,
+   "end_kwh": 991397.0,
+   "usage_kwh": 1126.0,
+   "peak_kw": 166.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "EBEAM",
+   "start_kwh": 991404.0,
+   "end_kwh": 993205.0,
+   "usage_kwh": 1808.0,
+   "peak_kw": 162.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "EBEAM",
+   "start_kwh": 993266.0,
+   "end_kwh": 996145.0,
+   "usage_kwh": 2940.0,
+   "peak_kw": 216.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "EBEAM",
+   "start_kwh": 996208.0,
+   "end_kwh": 998838.0,
+   "usage_kwh": 2693.0,
+   "peak_kw": 177.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "EBEAM",
+   "start_kwh": 998880.0,
+   "end_kwh": 999902.0,
+   "usage_kwh": 1064.0,
+   "peak_kw": 174.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "EBEAM",
+   "start_kwh": 999911.0,
+   "end_kwh": 1001176.0,
+   "usage_kwh": 1274.0,
+   "peak_kw": 165.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "EBEAM",
+   "start_kwh": 1001183.0,
+   "end_kwh": 1001364.0,
+   "usage_kwh": 188.0,
+   "peak_kw": 10.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "EBEAM",
+   "start_kwh": 1001372.0,
+   "end_kwh": 1002413.0,
+   "usage_kwh": 1049.0,
+   "peak_kw": 163.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "EBEAM",
+   "start_kwh": 1002420.0,
+   "end_kwh": 1003352.0,
+   "usage_kwh": 939.0,
+   "peak_kw": 167.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "EBEAM",
+   "start_kwh": 1003361.0,
+   "end_kwh": 1005611.0,
+   "usage_kwh": 2259.0,
+   "peak_kw": 177.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "EBEAM",
+   "start_kwh": 1005621.0,
+   "end_kwh": 1008156.0,
+   "usage_kwh": 2545.0,
+   "peak_kw": 169.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "EBEAM",
+   "start_kwh": 1008211.0,
+   "end_kwh": 1011395.0,
+   "usage_kwh": 3239.0,
+   "peak_kw": 174.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "EBEAM",
+   "start_kwh": 1011406.0,
+   "end_kwh": 1014128.0,
+   "usage_kwh": 2733.0,
+   "peak_kw": 189.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "EBEAM",
+   "start_kwh": 1014204.0,
+   "end_kwh": 1014966.0,
+   "usage_kwh": 838.0,
+   "peak_kw": 177.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "EBEAM",
+   "start_kwh": 1014974.0,
+   "end_kwh": 1017018.0,
+   "usage_kwh": 2052.0,
+   "peak_kw": 183.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "EBEAM",
+   "start_kwh": 1017026.0,
+   "end_kwh": 1018964.0,
+   "usage_kwh": 1946.0,
+   "peak_kw": 167.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "EBEAM",
+   "start_kwh": 1019121.0,
+   "end_kwh": 1022571.0,
+   "usage_kwh": 3607.0,
+   "peak_kw": 182.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "EBEAM",
+   "start_kwh": 1022601.0,
+   "end_kwh": 1024709.0,
+   "usage_kwh": 2138.0,
+   "peak_kw": 172.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "EBEAM",
+   "start_kwh": 1024717.0,
+   "end_kwh": 1025556.0,
+   "usage_kwh": 847.0,
+   "peak_kw": 170.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "EBEAM",
+   "start_kwh": 1025568.0,
+   "end_kwh": 1026078.0,
+   "usage_kwh": 522.0,
+   "peak_kw": 62.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "EBEAM",
+   "start_kwh": 1026085.0,
+   "end_kwh": 1026269.0,
+   "usage_kwh": 191.0,
+   "peak_kw": 10.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "EBEAM",
+   "start_kwh": 1026277.0,
+   "end_kwh": 1027914.0,
+   "usage_kwh": 1645.0,
+   "peak_kw": 171.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "EBEAM",
+   "start_kwh": 1027924.0,
+   "end_kwh": 1030001.0,
+   "usage_kwh": 2087.0,
+   "peak_kw": 170.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "EBEAM",
+   "start_kwh": 1030011.0,
+   "end_kwh": 1031410.0,
+   "usage_kwh": 1409.0,
+   "peak_kw": 170.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "EBEAM",
+   "start_kwh": 1031419.0,
+   "end_kwh": 1034043.0,
+   "usage_kwh": 2633.0,
+   "peak_kw": 173.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "EBEAM",
+   "start_kwh": 1034110.0,
+   "end_kwh": 1037608.0,
+   "usage_kwh": 3565.0,
+   "peak_kw": 186.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "EBEAM",
+   "start_kwh": 1037623.0,
+   "end_kwh": 1037860.0,
+   "usage_kwh": 252.0,
+   "peak_kw": 16.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "EBEAM",
+   "start_kwh": 1037869.0,
+   "end_kwh": 1038060.0,
+   "usage_kwh": 200.0,
+   "peak_kw": 10.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "EBEAM",
+   "start_kwh": 1038069.0,
+   "end_kwh": 1039919.0,
+   "usage_kwh": 1859.0,
+   "peak_kw": 170.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "EBEAM",
+   "start_kwh": 1039932.0,
+   "end_kwh": 1042293.0,
+   "usage_kwh": 2374.0,
+   "peak_kw": 173.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "EBEAM",
+   "start_kwh": 1042306.0,
+   "end_kwh": 1044649.0,
+   "usage_kwh": 2356.0,
+   "peak_kw": 171.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "EBEAM",
+   "start_kwh": 1044663.0,
+   "end_kwh": 1046279.0,
+   "usage_kwh": 1630.0,
+   "peak_kw": 173.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "EBEAM",
+   "start_kwh": 1046288.0,
+   "end_kwh": 1048515.0,
+   "usage_kwh": 2236.0,
+   "peak_kw": 468.0,
+   "hours_logged": 21
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "EBEAM",
+   "start_kwh": 1048528.0,
+   "end_kwh": 1050641.0,
+   "usage_kwh": 2126.0,
+   "peak_kw": 340.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "EBEAM",
+   "start_kwh": 1050650.0,
+   "end_kwh": 1052598.0,
+   "usage_kwh": 1957.0,
+   "peak_kw": 167.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "EBEAM",
+   "start_kwh": 1052608.0,
+   "end_kwh": 1053645.0,
+   "usage_kwh": 1047.0,
+   "peak_kw": 160.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "EBEAM",
+   "start_kwh": 1053653.0,
+   "end_kwh": 1054518.0,
+   "usage_kwh": 873.0,
+   "peak_kw": 166.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "EBEAM",
+   "start_kwh": 1054526.0,
+   "end_kwh": 1056115.0,
+   "usage_kwh": 1597.0,
+   "peak_kw": 162.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "EBEAM",
+   "start_kwh": 1056126.0,
+   "end_kwh": 1058207.0,
+   "usage_kwh": 2092.0,
+   "peak_kw": 167.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "EBEAM",
+   "start_kwh": 1058281.0,
+   "end_kwh": 1059140.0,
+   "usage_kwh": 933.0,
+   "peak_kw": 159.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "ETO",
+   "start_kwh": 77657.0,
+   "end_kwh": 77657.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "ETO",
+   "start_kwh": 77657.0,
+   "end_kwh": 77763.0,
+   "usage_kwh": 106.0,
+   "peak_kw": 27.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "ETO",
+   "start_kwh": 77768.0,
+   "end_kwh": 77814.0,
+   "usage_kwh": 51.0,
+   "peak_kw": 9.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "ETO",
+   "start_kwh": 77814.0,
+   "end_kwh": 77922.0,
+   "usage_kwh": 108.0,
+   "peak_kw": 27.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "ETO",
+   "start_kwh": 77922.0,
+   "end_kwh": 78031.0,
+   "usage_kwh": 109.0,
+   "peak_kw": 29.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "ETO",
+   "start_kwh": 78031.0,
+   "end_kwh": 78143.0,
+   "usage_kwh": 112.0,
+   "peak_kw": 22.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "ETO",
+   "start_kwh": 78166.0,
+   "end_kwh": 78205.0,
+   "usage_kwh": 62.0,
+   "peak_kw": 23.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "ETO",
+   "start_kwh": 78205.0,
+   "end_kwh": 78205.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "ETO",
+   "start_kwh": 78205.0,
+   "end_kwh": 78340.0,
+   "usage_kwh": 135.0,
+   "peak_kw": 27.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "ETO",
+   "start_kwh": 78345.0,
+   "end_kwh": 78429.0,
+   "usage_kwh": 89.0,
+   "peak_kw": 15.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "ETO",
+   "start_kwh": 78429.0,
+   "end_kwh": 78518.0,
+   "usage_kwh": 89.0,
+   "peak_kw": 28.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "ETO",
+   "start_kwh": 78526.0,
+   "end_kwh": 78553.0,
+   "usage_kwh": 35.0,
+   "peak_kw": 8.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "ETO",
+   "start_kwh": 78553.0,
+   "end_kwh": 78609.0,
+   "usage_kwh": 56.0,
+   "peak_kw": 21.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "ETO",
+   "start_kwh": 78636.0,
+   "end_kwh": 78696.0,
+   "usage_kwh": 87.0,
+   "peak_kw": 27.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "ETO",
+   "start_kwh": 78696.0,
+   "end_kwh": 78696.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "ETO",
+   "start_kwh": 78696.0,
+   "end_kwh": 78841.0,
+   "usage_kwh": 145.0,
+   "peak_kw": 28.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "ETO",
+   "start_kwh": 78841.0,
+   "end_kwh": 78951.0,
+   "usage_kwh": 110.0,
+   "peak_kw": 45.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "ETO",
+   "start_kwh": 78951.0,
+   "end_kwh": 79033.0,
+   "usage_kwh": 82.0,
+   "peak_kw": 26.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "ETO",
+   "start_kwh": 79053.0,
+   "end_kwh": 79205.0,
+   "usage_kwh": 172.0,
+   "peak_kw": 26.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "ETO",
+   "start_kwh": 79212.0,
+   "end_kwh": 79334.0,
+   "usage_kwh": 129.0,
+   "peak_kw": 18.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "ETO",
+   "start_kwh": 79340.0,
+   "end_kwh": 79446.0,
+   "usage_kwh": 112.0,
+   "peak_kw": 23.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "ETO",
+   "start_kwh": 79446.0,
+   "end_kwh": 79446.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "ETO",
+   "start_kwh": 79446.0,
+   "end_kwh": 79582.0,
+   "usage_kwh": 136.0,
+   "peak_kw": 24.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "ETO",
+   "start_kwh": 79586.0,
+   "end_kwh": 79709.0,
+   "usage_kwh": 127.0,
+   "peak_kw": 17.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "ETO",
+   "start_kwh": 79716.0,
+   "end_kwh": 79813.0,
+   "usage_kwh": 104.0,
+   "peak_kw": 16.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "ETO",
+   "start_kwh": 79815.0,
+   "end_kwh": 79931.0,
+   "usage_kwh": 118.0,
+   "peak_kw": 24.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "ETO",
+   "start_kwh": 79936.0,
+   "end_kwh": 80060.0,
+   "usage_kwh": 129.0,
+   "peak_kw": 26.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "ETO",
+   "start_kwh": 80060.0,
+   "end_kwh": 80061.0,
+   "usage_kwh": 1.0,
+   "peak_kw": 1.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "ETO",
+   "start_kwh": 80061.0,
+   "end_kwh": 80061.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "ETO",
+   "start_kwh": 80061.0,
+   "end_kwh": 80193.0,
+   "usage_kwh": 132.0,
+   "peak_kw": 27.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "ETO",
+   "start_kwh": 80214.0,
+   "end_kwh": 80317.0,
+   "usage_kwh": 124.0,
+   "peak_kw": 21.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "ETO",
+   "start_kwh": 80319.0,
+   "end_kwh": 80434.0,
+   "usage_kwh": 117.0,
+   "peak_kw": 24.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "ETO",
+   "start_kwh": 80449.0,
+   "end_kwh": 80549.0,
+   "usage_kwh": 115.0,
+   "peak_kw": 20.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "ETO",
+   "start_kwh": 80554.0,
+   "end_kwh": 80656.0,
+   "usage_kwh": 107.0,
+   "peak_kw": 12.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "ETO",
+   "start_kwh": 80663.0,
+   "end_kwh": 80700.0,
+   "usage_kwh": 44.0,
+   "peak_kw": 7.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "ETO",
+   "start_kwh": 80700.0,
+   "end_kwh": 80700.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "ETO",
+   "start_kwh": 80700.0,
+   "end_kwh": 80817.0,
+   "usage_kwh": 117.0,
+   "peak_kw": 22.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "ETO",
+   "start_kwh": 80817.0,
+   "end_kwh": 80945.0,
+   "usage_kwh": 128.0,
+   "peak_kw": 27.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "ETO",
+   "start_kwh": 80960.0,
+   "end_kwh": 81055.0,
+   "usage_kwh": 110.0,
+   "peak_kw": 28.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "ETO",
+   "start_kwh": 81055.0,
+   "end_kwh": 81179.0,
+   "usage_kwh": 124.0,
+   "peak_kw": 28.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "ETO",
+   "start_kwh": 81186.0,
+   "end_kwh": 81310.0,
+   "usage_kwh": 131.0,
+   "peak_kw": 21.0,
+   "hours_logged": 42
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "ETO",
+   "start_kwh": 81315.0,
+   "end_kwh": 81388.0,
+   "usage_kwh": 78.0,
+   "peak_kw": 14.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "ETO",
+   "start_kwh": 81388.0,
+   "end_kwh": 81388.0,
+   "usage_kwh": 0.0,
+   "peak_kw": 0.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "ETO",
+   "start_kwh": 81388.0,
+   "end_kwh": 81526.0,
+   "usage_kwh": 138.0,
+   "peak_kw": 31.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "ETO",
+   "start_kwh": 81529.0,
+   "end_kwh": 81677.0,
+   "usage_kwh": 151.0,
+   "peak_kw": 23.0,
+   "hours_logged": 48
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "ETO",
+   "start_kwh": 81683.0,
+   "end_kwh": 81821.0,
+   "usage_kwh": 144.0,
+   "peak_kw": 17.0,
+   "hours_logged": 46
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "ETO",
+   "start_kwh": 81821.0,
+   "end_kwh": 81962.0,
+   "usage_kwh": 141.0,
+   "peak_kw": 28.0,
+   "hours_logged": 44
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "ETO",
+   "start_kwh": 81969.0,
+   "end_kwh": 82022.0,
+   "usage_kwh": 60.0,
+   "peak_kw": 12.0,
+   "hours_logged": 16
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 518634.0,
+   "end_kwh": 518653.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 518654.0,
+   "end_kwh": 518714.0,
+   "usage_kwh": 61.0,
+   "peak_kw": 17.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 518715.0,
+   "end_kwh": 519209.0,
+   "usage_kwh": 495.0,
+   "peak_kw": 41.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 519243.0,
+   "end_kwh": 520015.0,
+   "usage_kwh": 806.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 520048.0,
+   "end_kwh": 520836.0,
+   "usage_kwh": 821.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 520877.0,
+   "end_kwh": 521634.0,
+   "usage_kwh": 798.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 521674.0,
+   "end_kwh": 522355.0,
+   "usage_kwh": 721.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 522371.0,
+   "end_kwh": 522626.0,
+   "usage_kwh": 271.0,
+   "peak_kw": 16.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 522640.0,
+   "end_kwh": 523334.0,
+   "usage_kwh": 708.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 523367.0,
+   "end_kwh": 524193.0,
+   "usage_kwh": 859.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 524230.0,
+   "end_kwh": 525068.0,
+   "usage_kwh": 875.0,
+   "peak_kw": 78.0,
+   "hours_logged": 22
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 525108.0,
+   "end_kwh": 525936.0,
+   "usage_kwh": 868.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 525976.0,
+   "end_kwh": 526796.0,
+   "usage_kwh": 860.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 526836.0,
+   "end_kwh": 527524.0,
+   "usage_kwh": 728.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 527541.0,
+   "end_kwh": 527937.0,
+   "usage_kwh": 413.0,
+   "peak_kw": 26.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 527956.0,
+   "end_kwh": 528643.0,
+   "usage_kwh": 706.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 528684.0,
+   "end_kwh": 529472.0,
+   "usage_kwh": 829.0,
+   "peak_kw": 80.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 529513.0,
+   "end_kwh": 530320.0,
+   "usage_kwh": 848.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 530360.0,
+   "end_kwh": 531157.0,
+   "usage_kwh": 837.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 531197.0,
+   "end_kwh": 531996.0,
+   "usage_kwh": 839.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 532037.0,
+   "end_kwh": 532736.0,
+   "usage_kwh": 740.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 532752.0,
+   "end_kwh": 533016.0,
+   "usage_kwh": 280.0,
+   "peak_kw": 17.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 533026.0,
+   "end_kwh": 533695.0,
+   "usage_kwh": 679.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 533736.0,
+   "end_kwh": 534592.0,
+   "usage_kwh": 897.0,
+   "peak_kw": 42.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 534632.0,
+   "end_kwh": 535459.0,
+   "usage_kwh": 867.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 535500.0,
+   "end_kwh": 536314.0,
+   "usage_kwh": 855.0,
+   "peak_kw": 65.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 536354.0,
+   "end_kwh": 537118.0,
+   "usage_kwh": 804.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 537159.0,
+   "end_kwh": 537907.0,
+   "usage_kwh": 789.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 537924.0,
+   "end_kwh": 538216.0,
+   "usage_kwh": 309.0,
+   "peak_kw": 18.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 538231.0,
+   "end_kwh": 538904.0,
+   "usage_kwh": 688.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 538921.0,
+   "end_kwh": 539686.0,
+   "usage_kwh": 782.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 539724.0,
+   "end_kwh": 540525.0,
+   "usage_kwh": 839.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 540565.0,
+   "end_kwh": 541392.0,
+   "usage_kwh": 867.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 541432.0,
+   "end_kwh": 542269.0,
+   "usage_kwh": 877.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 542310.0,
+   "end_kwh": 543103.0,
+   "usage_kwh": 834.0,
+   "peak_kw": 75.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 543120.0,
+   "end_kwh": 543430.0,
+   "usage_kwh": 327.0,
+   "peak_kw": 24.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 543449.0,
+   "end_kwh": 544201.0,
+   "usage_kwh": 771.0,
+   "peak_kw": 45.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 544239.0,
+   "end_kwh": 545110.0,
+   "usage_kwh": 909.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 545151.0,
+   "end_kwh": 546014.0,
+   "usage_kwh": 904.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 546054.0,
+   "end_kwh": 546887.0,
+   "usage_kwh": 873.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 546928.0,
+   "end_kwh": 547759.0,
+   "usage_kwh": 872.0,
+   "peak_kw": 139.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 547794.0,
+   "end_kwh": 548507.0,
+   "usage_kwh": 748.0,
+   "peak_kw": 72.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 548531.0,
+   "end_kwh": 549008.0,
+   "usage_kwh": 501.0,
+   "peak_kw": 30.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 549047.0,
+   "end_kwh": 549755.0,
+   "usage_kwh": 747.0,
+   "peak_kw": 48.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 549795.0,
+   "end_kwh": 550589.0,
+   "usage_kwh": 834.0,
+   "peak_kw": 41.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 550630.0,
+   "end_kwh": 551433.0,
+   "usage_kwh": 844.0,
+   "peak_kw": 77.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 551473.0,
+   "end_kwh": 552305.0,
+   "usage_kwh": 872.0,
+   "peak_kw": 80.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "COMPRESSOR1",
+   "start_kwh": 552345.0,
+   "end_kwh": 552590.0,
+   "usage_kwh": 285.0,
+   "peak_kw": 41.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "BOILER",
+   "start_kwh": 15918.0,
+   "end_kwh": 15933.0,
+   "usage_kwh": 16.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "BOILER",
+   "start_kwh": 15934.0,
+   "end_kwh": 15948.0,
+   "usage_kwh": 15.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "BOILER",
+   "start_kwh": 15949.0,
+   "end_kwh": 15967.0,
+   "usage_kwh": 19.0,
+   "peak_kw": 1.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "BOILER",
+   "start_kwh": 15968.0,
+   "end_kwh": 15989.0,
+   "usage_kwh": 22.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "BOILER",
+   "start_kwh": 15990.0,
+   "end_kwh": 16012.0,
+   "usage_kwh": 23.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "BOILER",
+   "start_kwh": 16013.0,
+   "end_kwh": 16032.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "BOILER",
+   "start_kwh": 16033.0,
+   "end_kwh": 16055.0,
+   "usage_kwh": 23.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "BOILER",
+   "start_kwh": 16056.0,
+   "end_kwh": 16072.0,
+   "usage_kwh": 17.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "BOILER",
+   "start_kwh": 16073.0,
+   "end_kwh": 16091.0,
+   "usage_kwh": 19.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "BOILER",
+   "start_kwh": 16092.0,
+   "end_kwh": 16112.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "BOILER",
+   "start_kwh": 16113.0,
+   "end_kwh": 16133.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "BOILER",
+   "start_kwh": 16134.0,
+   "end_kwh": 16154.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "BOILER",
+   "start_kwh": 16155.0,
+   "end_kwh": 16175.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "BOILER",
+   "start_kwh": 16176.0,
+   "end_kwh": 16194.0,
+   "usage_kwh": 19.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "BOILER",
+   "start_kwh": 16195.0,
+   "end_kwh": 16212.0,
+   "usage_kwh": 18.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "BOILER",
+   "start_kwh": 16212.0,
+   "end_kwh": 16229.0,
+   "usage_kwh": 17.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "BOILER",
+   "start_kwh": 16230.0,
+   "end_kwh": 16254.0,
+   "usage_kwh": 25.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "BOILER",
+   "start_kwh": 16255.0,
+   "end_kwh": 16280.0,
+   "usage_kwh": 26.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "BOILER",
+   "start_kwh": 16281.0,
+   "end_kwh": 16300.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "BOILER",
+   "start_kwh": 16301.0,
+   "end_kwh": 16321.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "BOILER",
+   "start_kwh": 16322.0,
+   "end_kwh": 16339.0,
+   "usage_kwh": 18.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "BOILER",
+   "start_kwh": 16340.0,
+   "end_kwh": 16358.0,
+   "usage_kwh": 19.0,
+   "peak_kw": 1.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "BOILER",
+   "start_kwh": 16359.0,
+   "end_kwh": 16376.0,
+   "usage_kwh": 18.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "BOILER",
+   "start_kwh": 16376.0,
+   "end_kwh": 16400.0,
+   "usage_kwh": 24.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "BOILER",
+   "start_kwh": 16401.0,
+   "end_kwh": 16423.0,
+   "usage_kwh": 23.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "BOILER",
+   "start_kwh": 16424.0,
+   "end_kwh": 16464.0,
+   "usage_kwh": 41.0,
+   "peak_kw": 4.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "BOILER",
+   "start_kwh": 16465.0,
+   "end_kwh": 16508.0,
+   "usage_kwh": 44.0,
+   "peak_kw": 4.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "BOILER",
+   "start_kwh": 16509.0,
+   "end_kwh": 16533.0,
+   "usage_kwh": 25.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "BOILER",
+   "start_kwh": 16534.0,
+   "end_kwh": 16557.0,
+   "usage_kwh": 24.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "BOILER",
+   "start_kwh": 16558.0,
+   "end_kwh": 16578.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "BOILER",
+   "start_kwh": 16579.0,
+   "end_kwh": 16602.0,
+   "usage_kwh": 24.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "BOILER",
+   "start_kwh": 16603.0,
+   "end_kwh": 16624.0,
+   "usage_kwh": 22.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "BOILER",
+   "start_kwh": 16625.0,
+   "end_kwh": 16644.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "BOILER",
+   "start_kwh": 16645.0,
+   "end_kwh": 16669.0,
+   "usage_kwh": 25.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "BOILER",
+   "start_kwh": 16670.0,
+   "end_kwh": 16692.0,
+   "usage_kwh": 23.0,
+   "peak_kw": 2.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "BOILER",
+   "start_kwh": 16693.0,
+   "end_kwh": 16710.0,
+   "usage_kwh": 18.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "BOILER",
+   "start_kwh": 16710.0,
+   "end_kwh": 16732.0,
+   "usage_kwh": 22.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "BOILER",
+   "start_kwh": 16733.0,
+   "end_kwh": 16755.0,
+   "usage_kwh": 23.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "BOILER",
+   "start_kwh": 16755.0,
+   "end_kwh": 16777.0,
+   "usage_kwh": 22.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "BOILER",
+   "start_kwh": 16778.0,
+   "end_kwh": 16801.0,
+   "usage_kwh": 24.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "BOILER",
+   "start_kwh": 16803.0,
+   "end_kwh": 16827.0,
+   "usage_kwh": 26.0,
+   "peak_kw": 4.0,
+   "hours_logged": 20
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "BOILER",
+   "start_kwh": 16828.0,
+   "end_kwh": 16847.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "BOILER",
+   "start_kwh": 16848.0,
+   "end_kwh": 16867.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "BOILER",
+   "start_kwh": 16867.0,
+   "end_kwh": 16886.0,
+   "usage_kwh": 19.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "BOILER",
+   "start_kwh": 16888.0,
+   "end_kwh": 16907.0,
+   "usage_kwh": 21.0,
+   "peak_kw": 2.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "BOILER",
+   "start_kwh": 16909.0,
+   "end_kwh": 16931.0,
+   "usage_kwh": 24.0,
+   "peak_kw": 2.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "BOILER",
+   "start_kwh": 16932.0,
+   "end_kwh": 16951.0,
+   "usage_kwh": 20.0,
+   "peak_kw": 2.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "BOILER",
+   "start_kwh": 16952.0,
+   "end_kwh": 16959.0,
+   "usage_kwh": 8.0,
+   "peak_kw": 1.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 205213.0,
+   "end_kwh": 205548.0,
+   "usage_kwh": 347.0,
+   "peak_kw": 18.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 205560.0,
+   "end_kwh": 206003.0,
+   "usage_kwh": 455.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 206015.0,
+   "end_kwh": 206475.0,
+   "usage_kwh": 472.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 206489.0,
+   "end_kwh": 206952.0,
+   "usage_kwh": 477.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 206965.0,
+   "end_kwh": 207439.0,
+   "usage_kwh": 487.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 207455.0,
+   "end_kwh": 207932.0,
+   "usage_kwh": 493.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 207946.0,
+   "end_kwh": 208335.0,
+   "usage_kwh": 403.0,
+   "peak_kw": 21.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 208352.0,
+   "end_kwh": 208747.0,
+   "usage_kwh": 412.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 208762.0,
+   "end_kwh": 209219.0,
+   "usage_kwh": 472.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 209231.0,
+   "end_kwh": 209658.0,
+   "usage_kwh": 439.0,
+   "peak_kw": 26.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 209673.0,
+   "end_kwh": 210134.0,
+   "usage_kwh": 476.0,
+   "peak_kw": 45.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 210147.0,
+   "end_kwh": 210609.0,
+   "usage_kwh": 475.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 210624.0,
+   "end_kwh": 211092.0,
+   "usage_kwh": 483.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 211107.0,
+   "end_kwh": 211459.0,
+   "usage_kwh": 367.0,
+   "peak_kw": 18.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 211473.0,
+   "end_kwh": 211845.0,
+   "usage_kwh": 386.0,
+   "peak_kw": 19.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 211861.0,
+   "end_kwh": 212313.0,
+   "usage_kwh": 468.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 212327.0,
+   "end_kwh": 212791.0,
+   "usage_kwh": 478.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 212805.0,
+   "end_kwh": 213256.0,
+   "usage_kwh": 465.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 213272.0,
+   "end_kwh": 213718.0,
+   "usage_kwh": 462.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 213732.0,
+   "end_kwh": 214197.0,
+   "usage_kwh": 479.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 214211.0,
+   "end_kwh": 214621.0,
+   "usage_kwh": 424.0,
+   "peak_kw": 23.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 214637.0,
+   "end_kwh": 215028.0,
+   "usage_kwh": 407.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 215045.0,
+   "end_kwh": 215543.0,
+   "usage_kwh": 515.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 215561.0,
+   "end_kwh": 216029.0,
+   "usage_kwh": 486.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 216043.0,
+   "end_kwh": 216522.0,
+   "usage_kwh": 493.0,
+   "peak_kw": 29.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 216535.0,
+   "end_kwh": 217008.0,
+   "usage_kwh": 486.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 217023.0,
+   "end_kwh": 217504.0,
+   "usage_kwh": 496.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 217522.0,
+   "end_kwh": 217930.0,
+   "usage_kwh": 426.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 217945.0,
+   "end_kwh": 218330.0,
+   "usage_kwh": 400.0,
+   "peak_kw": 19.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 218345.0,
+   "end_kwh": 218863.0,
+   "usage_kwh": 533.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 218881.0,
+   "end_kwh": 219328.0,
+   "usage_kwh": 465.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 219342.0,
+   "end_kwh": 219764.0,
+   "usage_kwh": 436.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 219777.0,
+   "end_kwh": 220215.0,
+   "usage_kwh": 451.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 220229.0,
+   "end_kwh": 220665.0,
+   "usage_kwh": 450.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 220678.0,
+   "end_kwh": 221035.0,
+   "usage_kwh": 370.0,
+   "peak_kw": 32.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 221049.0,
+   "end_kwh": 221409.0,
+   "usage_kwh": 374.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 221422.0,
+   "end_kwh": 221853.0,
+   "usage_kwh": 444.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 221866.0,
+   "end_kwh": 222332.0,
+   "usage_kwh": 479.0,
+   "peak_kw": 28.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 222349.0,
+   "end_kwh": 222849.0,
+   "usage_kwh": 517.0,
+   "peak_kw": 29.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 222863.0,
+   "end_kwh": 223317.0,
+   "usage_kwh": 468.0,
+   "peak_kw": 27.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 223331.0,
+   "end_kwh": 223782.0,
+   "usage_kwh": 465.0,
+   "peak_kw": 101.0,
+   "hours_logged": 21
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 223797.0,
+   "end_kwh": 224196.0,
+   "usage_kwh": 414.0,
+   "peak_kw": 38.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 224214.0,
+   "end_kwh": 224615.0,
+   "usage_kwh": 419.0,
+   "peak_kw": 20.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 224630.0,
+   "end_kwh": 225078.0,
+   "usage_kwh": 463.0,
+   "peak_kw": 26.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 225091.0,
+   "end_kwh": 225542.0,
+   "usage_kwh": 464.0,
+   "peak_kw": 26.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 225556.0,
+   "end_kwh": 226008.0,
+   "usage_kwh": 466.0,
+   "peak_kw": 53.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 226022.0,
+   "end_kwh": 226479.0,
+   "usage_kwh": 471.0,
+   "peak_kw": 50.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "SDP-KANTOR-1",
+   "start_kwh": 226493.0,
+   "end_kwh": 226592.0,
+   "usage_kwh": 113.0,
+   "peak_kw": 17.0,
+   "hours_logged": 8
+  },
+  {
+   "log_date": "2026-11-01",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32120.0,
+   "end_kwh": 32195.0,
+   "usage_kwh": 79.0,
+   "peak_kw": 4.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-02",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32199.0,
+   "end_kwh": 32291.0,
+   "usage_kwh": 96.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-03",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32295.0,
+   "end_kwh": 32388.0,
+   "usage_kwh": 97.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-04",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32393.0,
+   "end_kwh": 32485.0,
+   "usage_kwh": 97.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-05",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32490.0,
+   "end_kwh": 32585.0,
+   "usage_kwh": 100.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-06",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32590.0,
+   "end_kwh": 32681.0,
+   "usage_kwh": 96.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-07",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32685.0,
+   "end_kwh": 32769.0,
+   "usage_kwh": 88.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-08",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32772.0,
+   "end_kwh": 32849.0,
+   "usage_kwh": 80.0,
+   "peak_kw": 4.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-09",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32853.0,
+   "end_kwh": 32944.0,
+   "usage_kwh": 95.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-10",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 32948.0,
+   "end_kwh": 33043.0,
+   "usage_kwh": 99.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-11",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33047.0,
+   "end_kwh": 33141.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 9.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-11-12",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33146.0,
+   "end_kwh": 33241.0,
+   "usage_kwh": 100.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-13",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33245.0,
+   "end_kwh": 33340.0,
+   "usage_kwh": 99.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-14",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33344.0,
+   "end_kwh": 33433.0,
+   "usage_kwh": 93.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-15",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33436.0,
+   "end_kwh": 33512.0,
+   "usage_kwh": 79.0,
+   "peak_kw": 4.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-16",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33516.0,
+   "end_kwh": 33606.0,
+   "usage_kwh": 94.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-17",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33611.0,
+   "end_kwh": 33703.0,
+   "usage_kwh": 97.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-18",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33707.0,
+   "end_kwh": 33801.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-19",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33805.0,
+   "end_kwh": 33898.0,
+   "usage_kwh": 97.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-20",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 33902.0,
+   "end_kwh": 33996.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-21",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34000.0,
+   "end_kwh": 34090.0,
+   "usage_kwh": 94.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-22",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34094.0,
+   "end_kwh": 34176.0,
+   "usage_kwh": 86.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-23",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34180.0,
+   "end_kwh": 34274.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-24",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34279.0,
+   "end_kwh": 34376.0,
+   "usage_kwh": 102.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-25",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34381.0,
+   "end_kwh": 34478.0,
+   "usage_kwh": 102.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-26",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34482.0,
+   "end_kwh": 34580.0,
+   "usage_kwh": 102.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-27",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34585.0,
+   "end_kwh": 34682.0,
+   "usage_kwh": 102.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-28",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34687.0,
+   "end_kwh": 34776.0,
+   "usage_kwh": 94.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-29",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34780.0,
+   "end_kwh": 34864.0,
+   "usage_kwh": 88.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-11-30",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34868.0,
+   "end_kwh": 34962.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-01",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 34966.0,
+   "end_kwh": 35063.0,
+   "usage_kwh": 101.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-02",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35067.0,
+   "end_kwh": 35163.0,
+   "usage_kwh": 100.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-03",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35168.0,
+   "end_kwh": 35263.0,
+   "usage_kwh": 100.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-04",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35268.0,
+   "end_kwh": 35363.0,
+   "usage_kwh": 100.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-05",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35367.0,
+   "end_kwh": 35455.0,
+   "usage_kwh": 92.0,
+   "peak_kw": 9.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-06",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35459.0,
+   "end_kwh": 35537.0,
+   "usage_kwh": 82.0,
+   "peak_kw": 4.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-07",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35541.0,
+   "end_kwh": 35635.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-08",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35639.0,
+   "end_kwh": 35736.0,
+   "usage_kwh": 101.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-09",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35741.0,
+   "end_kwh": 35837.0,
+   "usage_kwh": 101.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-10",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35842.0,
+   "end_kwh": 35937.0,
+   "usage_kwh": 100.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-11",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 35942.0,
+   "end_kwh": 36040.0,
+   "usage_kwh": 103.0,
+   "peak_kw": 15.0,
+   "hours_logged": 21
+  },
+  {
+   "log_date": "2026-12-12",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36044.0,
+   "end_kwh": 36136.0,
+   "usage_kwh": 96.0,
+   "peak_kw": 7.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-13",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36140.0,
+   "end_kwh": 36223.0,
+   "usage_kwh": 87.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-14",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36227.0,
+   "end_kwh": 36320.0,
+   "usage_kwh": 97.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-15",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36324.0,
+   "end_kwh": 36417.0,
+   "usage_kwh": 97.0,
+   "peak_kw": 5.0,
+   "hours_logged": 24
+  },
+  {
+   "log_date": "2026-12-16",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36421.0,
+   "end_kwh": 36515.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 8.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-17",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36519.0,
+   "end_kwh": 36613.0,
+   "usage_kwh": 98.0,
+   "peak_kw": 8.0,
+   "hours_logged": 23
+  },
+  {
+   "log_date": "2026-12-18",
+   "meter_id": "SDP-KANTOR-2",
+   "start_kwh": 36617.0,
+   "end_kwh": 36645.0,
+   "usage_kwh": 32.0,
+   "peak_kw": 5.0,
+   "hours_logged": 8
+  }
+ ]
+}

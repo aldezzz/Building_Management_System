@@ -32,3 +32,7 @@ yarn-error.log
 /.idea
 /.vscode
 /public/models/lt3 3D.glb
+
+/public/uploads/
+
+/storage/bms-*

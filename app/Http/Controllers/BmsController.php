@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\AlarmNotifier;
+use App\Support\BmsPermissions;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\RateLimiter;
 
 class BmsController extends Controller
@@ -13,17 +17,65 @@ class BmsController extends Controller
     {
         $u = $req->session()->get('bms_user');
         if (is_array($u) && !empty($u['username']) && !empty($u['role'])) {
+            $u['role'] = BmsPermissions::normalizeRole($u['role']);
+            $u['role_label'] = BmsPermissions::roleLabel($u['role']);
+            $u['permissions'] = $u['permissions'] ?? BmsPermissions::resolve($u['role'], null);
             return $u;
         }
-        return ['username' => 'guest', 'name' => 'Executive View (Read-Only)', 'role' => 'director', 'authenticated' => false];
+        return [
+            'username' => 'guest',
+            'name' => 'Guest',
+            'role' => 'guest',
+            'role_label' => 'Guest',
+            'permissions' => [],
+            'authenticated' => false,
+        ];
+    }
+
+    private function authorizePermission(Request $req, string $perm)
+    {
+        $u = $this->currentUser($req);
+        if (empty($u['authenticated']) || ($u['role'] !== 'it_eng' && !in_array($perm, $u['permissions'] ?? [], true))) {
+            $this->audit($u['username'], 'ACCESS_DENIED', "Missing perm '{$perm}' for {$req->method()} {$req->path()} from {$req->ip()}");
+            return response()->json(['error' => 'Akses ditolak: akun Anda tidak memiliki hak akses untuk fitur ini.'], 403);
+        }
+        return null;
+    }
+
+    private function authorizeAnyPermission(Request $req, array $perms)
+    {
+        $u = $this->currentUser($req);
+        if (empty($u['authenticated'])) {
+            return response()->json(['error' => 'Unauthorized: silakan login terlebih dahulu.'], 401);
+        }
+        if ($u['role'] === 'it_eng') return null;
+        foreach ($perms as $p) {
+            if (in_array($p, $u['permissions'] ?? [], true)) return null;
+        }
+        $this->audit($u['username'], 'ACCESS_DENIED', "Missing perms [" . implode(',', $perms) . "] for {$req->method()} {$req->path()} from {$req->ip()}");
+        return response()->json(['error' => 'Akses ditolak: akun Anda tidak memiliki hak akses untuk fitur ini.'], 403);
+    }
+
+    private function isPrivateLanIp(?string $ip): bool
+    {
+        if (!$ip) return false;
+        if ($ip === '127.0.0.1' || $ip === '::1') return true;
+        return filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false;
     }
 
     private function authorizeRoles(Request $req, array $allowedRoles)
     {
         $u = $this->currentUser($req);
-        if (empty($u['authenticated']) || !in_array($u['role'], $allowedRoles, true)) {
+        if (empty($u['authenticated'])) {
+            return response()->json(['error' => 'Unauthorized: please sign in first.'], 403);
+        }
+        if ($u['role'] === 'it_eng') {
+            return null;
+        }
+        $normAllowed = array_map(fn($r) => BmsPermissions::normalizeRole($r), $allowedRoles);
+        if (!in_array($u['role'], $normAllowed, true)) {
             $this->audit($u['username'], 'ACCESS_DENIED', "Blocked {$req->method()} {$req->path()} from {$req->ip()}");
-            return response()->json(['error' => 'Unauthorized: please sign in with an authorized account.'], 403);
+            return response()->json(['error' => 'Unauthorized: insufficient role permissions.'], 403);
         }
         return null;
     }
@@ -64,15 +116,21 @@ class BmsController extends Controller
         $now = (int) (microtime(true) * 1000);
         $hi = round($room->temp_sp + $room->temp_tol, 1);
         $lo = round($room->temp_sp - $room->temp_tol, 1);
-        $offlineMs = (int) ($settings['offline_s'] ?? 60) * 1000;
+        // 2-Tier Industrial Alarming:
+        //   Internal Engineering Spec = lo..hi (e.g. 20.0 - 26.0°C -> WARNING / Pre-Alarm only)
+        //   Critical Alarm & Notification = ±2.0°C beyond spec (e.g. < 18.0°C or > 28.0°C)
+        $alarmBuffer = 2.0;
+        $alarmHi = round($hi + $alarmBuffer, 1);
+        $alarmLo = round($lo - $alarmBuffer, 1);
+        $offlineMs = (int) ($settings['offline_s'] ?? 600) * 1000;
         $lowBatt = (int) ($settings['lowbatt_pct'] ?? 20);
 
         $conds = [];
         if (($now - (int) $latest->ts) > $offlineMs) {
             $conds['OFFLINE'] = ['v' => round(($now - $latest->ts) / 1000) . 's ago', 'lim' => '≤ ' . ($offlineMs / 1000) . 's', 'sev' => 'HIGH'];
         } else {
-            if ($latest->temp !== null && $latest->temp > $hi) $conds['TEMP_HIGH'] = ['v' => $latest->temp . ' °C', 'lim' => "≤ {$hi} °C", 'sev' => 'HIGH'];
-            if ($latest->temp !== null && $latest->temp < $lo) $conds['TEMP_LOW']  = ['v' => $latest->temp . ' °C', 'lim' => "≥ {$lo} °C", 'sev' => 'HIGH'];
+            if ($latest->temp !== null && $latest->temp > $alarmHi) $conds['TEMP_HIGH'] = ['v' => $latest->temp . ' °C', 'lim' => "≤ {$alarmHi} °C (Spec {$hi}°C +2°C)", 'sev' => 'HIGH'];
+            if ($latest->temp !== null && $latest->temp < $alarmLo) $conds['TEMP_LOW']  = ['v' => $latest->temp . ' °C', 'lim' => "≥ {$alarmLo} °C (Spec {$lo}°C -2°C)", 'sev' => 'HIGH'];
             if ($latest->rh !== null && $latest->rh > $room->rh_max) $conds['RH_HIGH'] = ['v' => $latest->rh . ' %', 'lim' => "≤ {$room->rh_max} %", 'sev' => 'MEDIUM'];
             if ($latest->rh !== null && $latest->rh < $room->rh_min) $conds['RH_LOW']  = ['v' => $latest->rh . ' %', 'lim' => "≥ {$room->rh_min} %", 'sev' => 'MEDIUM'];
             if ($latest->battery !== null && $latest->battery < $lowBatt) $conds['LOW_BATT'] = ['v' => $latest->battery . ' %', 'lim' => "≥ {$lowBatt} %", 'sev' => 'LOW'];
@@ -91,18 +149,71 @@ class BmsController extends Controller
                         'start_ts' => $now,
                         'status' => 'ACTIVE',
                     ]);
+                    // Trigger multi-channel alert (Email + Telegram + WhatsApp) on critical/medium alarms
+                    $subj = "[BMS ALARM - {$conds[$type]['sev']}] {$room->name}: {$type}";
+                    $msg = "[PT ONEJECT BMS ALARM]\n"
+                        . "Ruangan : {$room->name} (Floor {$room->floor})\n"
+                        . "Tipe    : {$type} ({$conds[$type]['sev']})\n"
+                        . "Nilai   : {$conds[$type]['v']}\n"
+                        . "Batas   : {$conds[$type]['lim']}\n"
+                        . "Waktu   : " . now('Asia/Jakarta')->format('Y-m-d H:i:s') . " WIB";
+                    AlarmNotifier::dispatch($subj, $msg, $settings);
                 }
             } elseif ($active->has($type)) {
                 DB::table('bms_alarms')->where('id', $active[$type]->id)->update([
                     'status' => 'CLEARED',
                     'end_ts' => $now,
                 ]);
+                $subj = "[BMS RECOVERED] {$room->name}: {$type} Normal";
+                $msg = "[PT ONEJECT BMS RECOVERED]\n"
+                    . "Ruangan : {$room->name} (Floor {$room->floor})\n"
+                    . "Status  : {$type} kembali NORMAL\n"
+                    . "Waktu   : " . now('Asia/Jakarta')->format('Y-m-d H:i:s') . " WIB";
+                AlarmNotifier::dispatch($subj, $msg, $settings);
             }
         }
     }
 
-    public function dashboard()
+    public function loginPage(Request $req)
     {
+        $u = $this->currentUser($req);
+        if (!empty($u['authenticated']) && $u['role'] !== 'tv_mode') {
+            return redirect('/');
+        }
+        return view('login');
+    }
+
+    public function tvMode(Request $req)
+    {
+        // Security: /tv auto-login hanya diizinkan dari jaringan LAN lokal (bukan internet publik!)
+        $u = $this->currentUser($req);
+        if (empty($u['authenticated']) && !$this->isPrivateLanIp($req->ip())) {
+            $this->audit('guest', 'TV_BLOCKED_PUBLIC', "Blocked unauthenticated /tv from public IP {$req->ip()}");
+            return redirect('/login');
+        }
+        $tvUser = [
+            'username' => 'tv',
+            'name' => 'TV Control Display',
+            'role' => 'tv_mode',
+            'role_label' => 'TV Mode',
+            'permissions' => BmsPermissions::ROLE_PRESETS['tv_mode']['perms'],
+            'authenticated' => true,
+        ];
+        $req->session()->regenerate();
+        $req->session()->put('bms_user', $tvUser);
+        $this->audit('tv', 'TV_MODE_LAUNCH', "TV Display Kiosk started from {$req->ip()}");
+        return redirect('/?tv=1');
+    }
+
+    public function dashboard(Request $req)
+    {
+        $u = $this->currentUser($req);
+        if (empty($u['authenticated'])) {
+            if ($req->query('tv') === '1') {
+                return $this->tvMode($req);
+            }
+            return redirect('/login');
+        }
         return view('dashboard');
     }
 
@@ -150,14 +261,27 @@ class BmsController extends Controller
         if (!$acc || !Hash::check($password, $acc->password_hash)) {
             RateLimiter::hit($throttleKey, 60);
             $this->audit($username, 'LOGIN_FAILED', "Failed sign-in from {$req->ip()}");
-            return response()->json(['error' => 'Invalid username or password'], 401);
+            return response()->json(['error' => 'Username atau password salah'], 401);
+        }
+        if (isset($acc->is_active) && !$acc->is_active) {
+            $this->audit($username, 'LOGIN_INACTIVE', "Disabled account attempted login from {$req->ip()}");
+            return response()->json(['error' => 'Akun dinonaktifkan oleh IT-Eng'], 403);
         }
 
         RateLimiter::clear($throttleKey);
-        $user = ['username' => $acc->username, 'name' => $acc->name, 'role' => $acc->role, 'authenticated' => true];
+        $normRole = BmsPermissions::normalizeRole($acc->role);
+        $perms = BmsPermissions::resolve($normRole, $acc->permissions ?? null);
+        $user = [
+            'username' => $acc->username,
+            'name' => $acc->name,
+            'role' => $normRole,
+            'role_label' => BmsPermissions::roleLabel($normRole),
+            'permissions' => $perms,
+            'authenticated' => true,
+        ];
         $req->session()->regenerate();
         $req->session()->put('bms_user', $user);
-        $this->audit($acc->username, 'LOGIN', "Web portal sign-in from {$req->ip()}");
+        $this->audit($acc->username, 'LOGIN', "Web portal sign-in ({$user['role_label']}) from {$req->ip()}");
         return response()->json($user);
     }
 
@@ -171,17 +295,30 @@ class BmsController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    public function logoutRedirect(Request $req)
+    {
+        $u = $this->currentUser($req);
+        $this->audit($u['username'], 'LOGOUT', "Signed out from {$req->ip()}");
+        $req->session()->forget('bms_user');
+        $req->session()->invalidate();
+        $req->session()->regenerateToken();
+        return redirect('/login');
+    }
+
     public function overview(Request $req)
+    {
+        if ($deny = $this->authorizeAnyPermission($req, ['overview', 'cleanroom', 'trends', 'datalog'])) return $deny;
+        $payload = Cache::remember('bms_overview_v1', 3, function () {
+            return $this->buildOverviewPayload();
+        });
+        return response()->json($payload);
+    }
+
+    private function buildOverviewPayload(): array
     {
         $now = (int) (microtime(true) * 1000);
         $since24 = $now - (24 * 3600 * 1000);
         $roomsRaw = DB::table('bms_rooms')->orderBy('sort_order')->get();
-        $activeAlarms = DB::table('bms_alarms as a')
-            ->join('bms_rooms as r', 'r.id', '=', 'a.room_id')
-            ->select('a.*', 'a.room_id as room', 'r.name as room_name')
-            ->where('a.status', 'ACTIVE')
-            ->orderByDesc('a.start_ts')
-            ->get();
 
         $recentAlarms = DB::table('bms_alarms as a')
             ->join('bms_rooms as r', 'r.id', '=', 'a.room_id')
@@ -190,10 +327,26 @@ class BmsController extends Controller
             ->limit(10)
             ->get();
 
-        // Latest reading per room using PostgreSQL DISTINCT ON (fast & clean!)
+        // Latest reading per room using PostgreSQL DISTINCT ON (1 single fast query)
         $latestRows = DB::select("SELECT DISTINCT ON (room_id) room_id, ts, temp, rh, battery, lq FROM bms_readings ORDER BY room_id, ts DESC");
         $latestByRoom = [];
         foreach ($latestRows as $lr) $latestByRoom[$lr->room_id] = $lr;
+
+        // Throttle alarm evaluation to at most once every 15s (eliminates 90+ queries/request!)
+        if (Cache::add('bms_eval_lock', 1, 15)) {
+            $settingsMap = DB::table('bms_settings')->pluck('value', 'key')->toArray();
+            foreach ($roomsRaw as $rm) {
+                if (isset($latestByRoom[$rm->id])) {
+                    $this->evaluateRoom($rm, $latestByRoom[$rm->id], $settingsMap);
+                }
+            }
+        }
+        $activeAlarms = DB::table('bms_alarms as a')
+            ->join('bms_rooms as r', 'r.id', '=', 'a.room_id')
+            ->select('a.*', 'a.room_id as room', 'r.name as room_name')
+            ->where('a.status', 'ACTIVE')
+            ->orderByDesc('a.start_ts')
+            ->get();
 
         // 24h sparklines (hourly buckets)
         $sparkRows = DB::select("
@@ -240,7 +393,10 @@ class BmsController extends Controller
             $temp = $L ? (float) $L->temp : null;
             $rh = $L ? (float) $L->rh : null;
             $margin = $temp !== null ? round(min($hi - $temp, $temp - $lo), 2) : null;
-            $needsWatch = ($status === 'NORMAL' && $margin !== null && $margin <= 0.45);
+            // Internal Engineering spec warning (outside 20–26°C, before ±2°C critical alarm triggers notification)
+            $outOfEngSpec = ($temp !== null && ($temp > $hi || $temp < $lo));
+            if ($status === 'NORMAL' && $outOfEngSpec) $status = 'WARNING';
+            $needsWatch = ($outOfEngSpec || ($status === 'NORMAL' && $margin !== null && $margin <= 0.45));
             $calDays = $r->calibrated_until ? (int) ceil((strtotime($r->calibrated_until) - time()) / 86400) : null;
 
             $rooms[] = [
@@ -279,7 +435,16 @@ class BmsController extends Controller
                 'sparkRh' => $spH,
                 'status' => $status,
                 'alarms' => $roomActs->pluck('type')->values(),
-                'ahuLive' => ['power' => true, 'fanHz' => 50, 'scrPct' => 0, 'damperPct' => 75, 'filterDpPa' => 142, 'ou' => []],
+                'ahuLive' => [
+                    'power' => $r->ahu_inverter === null ? true : ((float) $r->ahu_inverter > 0),
+                    'fanHz' => $r->ahu_inverter !== null ? round((float) $r->ahu_inverter, 1) : 50,
+                    'scrPct' => $r->ahu_scr !== null ? round((float) $r->ahu_scr, 1) : 0,
+                    'damperPct' => $r->ahu_motorized !== null ? round((float) $r->ahu_motorized, 1) : 0,
+                    'suhuSv' => $r->ahu_suhu_sv !== null ? round((float) $r->ahu_suhu_sv, 1) : (float) $r->temp_sp,
+                    'rhSv' => $r->ahu_rh_sv !== null ? round((float) $r->ahu_rh_sv, 1) : null,
+                    'filterDpPa' => 142,
+                    'ou' => [],
+                ],
             ];
         }
 
@@ -314,7 +479,7 @@ class BmsController extends Controller
             FROM bms_readings x JOIN bms_rooms r ON r.id = x.room_id WHERE x.ts >= ?
         ", [$since24]);
 
-        return response()->json([
+        return [
             'now' => $now,
             'rooms' => $rooms,
             'active' => $activeAlarms,
@@ -327,11 +492,12 @@ class BmsController extends Controller
             'cleanroomSummary' => ['total' => count($cleanrooms), 'normal' => count(array_filter($cleanrooms, fn($r) => $r['status'] === 'NORMAL'))],
             'officeSummary' => ['total' => count($offices), 'normal' => count(array_filter($offices, fn($r) => $r['status'] === 'NORMAL'))],
             'mqtt' => ['connected' => true, 'engine' => 'Laravel 11 + PostgreSQL'],
-        ]);
+        ];
     }
 
-    public function rooms()
+    public function rooms(Request $req)
     {
+        if ($deny = $this->authorizeAnyPermission($req, ['overview', 'cleanroom', 'trends', 'datalog'])) return $deny;
         return response()->json(DB::table('bms_rooms')->orderBy('sort_order')->get());
     }
 
@@ -360,6 +526,7 @@ class BmsController extends Controller
 
     public function readings(Request $req)
     {
+        if ($deny = $this->authorizeAnyPermission($req, ['overview', 'cleanroom', 'trends', 'datalog'])) return $deny;
         $hours = max(1, min(720, (int) $req->query('hours', 24)));
         $to = (int) $req->query('to', microtime(true) * 1000);
         $from = (int) $req->query('from', $to - $hours * 3600 * 1000);
@@ -372,27 +539,28 @@ class BmsController extends Controller
             return response()->json(['from' => $from, 'to' => $to, 'series' => []]);
         }
 
-        $bucketMs = $hours <= 6 ? 60000 : ($hours <= 26 ? 300000 : 1800000);
+        $bucketMs = (int) ($hours <= 6 ? 60000 : ($hours <= 26 ? 300000 : 1800000));
         $placeholders = implode(',', array_fill(0, count($roomIds), '?'));
         $rows = DB::select("
-            SELECT room_id AS room, ((ts / ?) * ?) AS ts,
+            SELECT room_id AS room, ((ts / {$bucketMs}) * {$bucketMs}) AS bkt_ts,
                    ROUND(AVG(temp)::numeric, 2) AS temp,
                    ROUND(AVG(rh)::numeric, 2) AS rh
             FROM bms_readings
             WHERE ts BETWEEN ? AND ? AND room_id IN ({$placeholders})
-            GROUP BY room_id, (ts / ?)
-            ORDER BY ts ASC
-        ", array_merge([$bucketMs, $bucketMs, $from, $to], $roomIds, [$bucketMs]));
+            GROUP BY room_id, (ts / {$bucketMs})
+            ORDER BY bkt_ts ASC
+        ", array_merge([$from, $to], $roomIds));
 
         $series = [];
         foreach ($rows as $row) {
-            $series[$row->room][] = ['ts' => (int) $row->ts, 'temp' => (float) $row->temp, 'rh' => (float) $row->rh];
+            $series[$row->room][] = ['ts' => (int) $row->bkt_ts, 'temp' => (float) $row->temp, 'rh' => (float) $row->rh];
         }
         return response()->json(['from' => $from, 'to' => $to, 'series' => $series]);
     }
 
     public function alarms(Request $req)
     {
+        if ($deny = $this->authorizeAnyPermission($req, ['overview', 'datalog', 'ack_alarm'])) return $deny;
         $status = $req->query('status', 'all');
         $q = DB::table('bms_alarms as a')
             ->join('bms_rooms as r', 'r.id', '=', 'a.room_id')
@@ -446,10 +614,10 @@ class BmsController extends Controller
     {
         if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
 
-        foreach (['alarm_delay_s', 'offline_s', 'lowbatt_pct', 'escalation_min', 'telegram_token', 'telegram_chat_id', 'email_to'] as $k) {
+        foreach (['alarm_delay_s', 'offline_s', 'lowbatt_pct', 'escalation_min', 'telegram_token', 'telegram_chat_id', 'whatsapp_url', 'whatsapp_token', 'whatsapp_to', 'email_to'] as $k) {
             if ($req->has($k)) {
                 $val = (string) $req->input($k);
-                if ($k === 'telegram_token' && $val === '********') {
+                if (in_array($k, ['telegram_token', 'whatsapp_token'], true) && $val === '********') {
                     continue;
                 }
                 DB::table('bms_settings')->updateOrInsert(['key' => $k], ['value' => $val]);
@@ -461,68 +629,274 @@ class BmsController extends Controller
 
     public function testNotification(Request $req)
     {
-        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+        if ($deny = $this->authorizeRoles($req, ['admin', 'engineer'])) return $deny;
 
-        $ch = in_array($req->input('channel'), ['telegram', 'email'], true) ? $req->input('channel') : 'telegram';
-        DB::table('bms_notifications')->insert([
-            'ts' => (int) (microtime(true) * 1000),
-            'channel' => $ch,
-            'target' => $ch === 'email' ? 'engineering@oneject.co.id' : 'Telegram Bot',
-            'message' => '[TEST] BMS Notification Test',
-            'status' => 'DEMO_LOG',
+        $ch = in_array($req->input('channel'), ['telegram', 'email', 'whatsapp'], true) ? $req->input('channel') : 'telegram';
+        $msg = "[TEST BMS] Notifikasi uji coba dari PT Oneject BMS (" . now('Asia/Jakarta')->format('Y-m-d H:i:s') . " WIB)";
+        $res = AlarmNotifier::dispatch('[TEST] PT Oneject BMS Alert', $msg, null, $ch);
+        return response()->json(['ok' => true, 'channel' => $ch, 'status' => $res[$ch] ?? 'UNKNOWN']);
+    }
+
+    public function notifications(Request $req)
+    {
+        if ($deny = $this->authorizeAnyPermission($req, ['datalog', 'manage_users'])) return $deny;
+        return response()->json(
+            DB::table('bms_notifications')->orderByDesc('ts')->limit(60)->get()
+        );
+    }
+
+    public function auditLogs(Request $req)
+    {
+        if ($deny = $this->authorizeAnyPermission($req, ['datalog', 'manage_users'])) return $deny;
+        $rows = DB::table('bms_audit_logs')->orderByDesc('ts')->limit(60)->get()->map(fn($r) => [
+            'ts' => $r->ts,
+            'user' => $r->username,
+            'action' => $r->action,
+            'detail' => $r->detail,
         ]);
-        return response()->json(['ok' => true]);
+        return response()->json($rows);
     }
 
     public function users(Request $req)
     {
-        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+        if ($deny = $this->authorizePermission($req, 'manage_users')) return $deny;
 
-        return response()->json(DB::table('bms_accounts')->select('username', 'name', 'role')->get());
+        $rows = DB::table('bms_accounts')
+            ->select('username', 'name', 'role', 'permissions', 'is_active')
+            ->orderBy('username')
+            ->get()
+            ->map(function ($a) {
+                $norm = BmsPermissions::normalizeRole($a->role);
+                return [
+                    'username' => $a->username,
+                    'name' => $a->name,
+                    'role' => $norm,
+                    'role_label' => BmsPermissions::roleLabel($norm),
+                    'permissions' => BmsPermissions::resolve($norm, $a->permissions ?? null),
+                    'is_active' => $a->is_active ?? true,
+                ];
+            });
+
+        return response()->json([
+            'accounts' => $rows,
+            'catalog' => BmsPermissions::ALL,
+            'presets' => BmsPermissions::ROLE_PRESETS,
+        ]);
     }
 
     public function saveUser(Request $req)
     {
-        if ($deny = $this->authorizeRoles($req, ['admin'])) return $deny;
+        if ($deny = $this->authorizePermission($req, 'manage_users')) return $deny;
+
+        $uname = strtolower(trim((string) $req->input('username', '')));
+        $exists = DB::table('bms_accounts')->where('username', $uname)->exists();
 
         $validated = $req->validate([
-            'username' => ['required', 'string', 'min:3', 'max:50', 'regex:/^[a-zA-Z0-9._-]+$/'],
+            'username' => ['required', 'string', 'min:2', 'max:50', 'regex:/^[a-zA-Z0-9._-]+$/'],
             'name' => 'required|string|min:2|max:100',
-            'role' => 'required|in:director,admin,engineer,qa',
-            'password' => 'required|string|min:8|max:128',
+            'role' => 'required|string|max:40',
+            'password' => $exists ? 'nullable|string|min:6|max:128' : 'required|string|min:6|max:128',
+            'permissions' => 'nullable|array',
+            'is_active' => 'nullable|boolean',
         ]);
 
-        $uname = strtolower(trim($validated['username']));
-        DB::table('bms_accounts')->updateOrInsert(
-            ['username' => $uname],
-            [
-                'name' => trim($validated['name']),
-                'role' => $validated['role'],
-                'password_hash' => Hash::make($validated['password']),
-            ]
-        );
-        $this->audit($this->currentUser($req)['username'], 'USER_SAVE', "Updated account {$uname} ({$validated['role']}) from {$req->ip()}");
+        $normRole = BmsPermissions::normalizeRole($validated['role']);
+        $allowedKeys = array_keys(BmsPermissions::ALL);
+        $perms = $normRole === 'it_eng'
+            ? $allowedKeys
+            : array_values(array_intersect($validated['permissions'] ?? BmsPermissions::ROLE_PRESETS[$normRole]['perms'] ?? ['overview'], $allowedKeys));
+
+        $payload = [
+            'name' => trim($validated['name']),
+            'role' => $normRole,
+            'permissions' => json_encode($perms),
+            'is_active' => array_key_exists('is_active', $validated) ? (bool) $validated['is_active'] : true,
+        ];
+        if (!empty($validated['password'])) {
+            $payload['password_hash'] = Hash::make($validated['password']);
+        }
+
+        DB::table('bms_accounts')->updateOrInsert(['username' => $uname], $payload);
+        $this->audit($this->currentUser($req)['username'], 'USER_SAVE', "Saved account {$uname} ({$normRole}, " . count($perms) . " perms) from {$req->ip()}");
         return response()->json(['ok' => true]);
+    }
+
+    public function deleteUser(Request $req, string $username)
+    {
+        if ($deny = $this->authorizePermission($req, 'manage_users')) return $deny;
+        $target = strtolower(trim($username));
+        if ($target === $this->currentUser($req)['username'] || $target === 'iteng') {
+            return response()->json(['error' => 'Tidak dapat menghapus akun IT-Eng yang sedang aktif.'], 422);
+        }
+        DB::table('bms_accounts')->where('username', $target)->delete();
+        $this->audit($this->currentUser($req)['username'], 'USER_DELETE', "Deleted account {$target} from {$req->ip()}");
+        return response()->json(['ok' => true]);
+    }
+
+    public function aiSummary(Request $req)
+    {
+        if ($deny = $this->authorizePermission($req, 'ai_summary')) return $deny;
+
+        $question = trim((string) $req->input('prompt', 'Berikan ringkasan eksekutif kondisi seluruh ruangan pabrik PT Oneject hari ini, soroti ruangan yang mendekati/melewati batas, dan berikan rekomendasi singkat untuk Engineering & Management.'));
+        $now = (int) (microtime(true) * 1000);
+        $since24 = $now - (24 * 3600 * 1000);
+
+        $rooms = DB::table('bms_rooms')->orderBy('sort_order')->get();
+        $latestRows = DB::select("SELECT DISTINCT ON (room_id) room_id, ts, temp, rh FROM bms_readings ORDER BY room_id, ts DESC");
+        $latestMap = [];
+        foreach ($latestRows as $lr) $latestMap[$lr->room_id] = $lr;
+
+        $statRows = DB::select("
+            SELECT room_id, ROUND(MIN(temp)::numeric,1) AS tmin, ROUND(MAX(temp)::numeric,1) AS tmax,
+                   ROUND(AVG(temp)::numeric,1) AS tavg, ROUND(AVG(rh)::numeric,1) AS havg
+            FROM bms_readings WHERE ts >= ? GROUP BY room_id
+        ", [$since24]);
+        $statMap = [];
+        foreach ($statRows as $sr) $statMap[$sr->room_id] = $sr;
+
+        $activeAlarms = DB::table('bms_alarms as a')
+            ->join('bms_rooms as r', 'r.id', '=', 'a.room_id')
+            ->select('r.name', 'a.type', 'a.severity', 'a.value', 'a.lim')
+            ->where('a.status', 'ACTIVE')
+            ->get();
+
+        $lines = [];
+        $warnZones = [];
+        $inSpecCount = 0;
+        foreach ($rooms as $r) {
+            $L = $latestMap[$r->id] ?? null;
+            $st = $statMap[$r->id] ?? null;
+            $lo = round($r->temp_sp - $r->temp_tol, 1);
+            $hi = round($r->temp_sp + $r->temp_tol, 1);
+            $t = $L ? (float) $L->temp : null;
+            $h = $L ? (float) $L->rh : null;
+            $flag = 'IN-SPEC';
+            if ($t === null) {
+                $flag = 'NO DATA';
+            } elseif ($t > $hi + 2 || $t < $lo - 2) {
+                $flag = 'ALARM KRITIS';
+                $warnZones[] = "{$r->name} ({$t}°C, batas {$lo}–{$hi}°C)";
+            } elseif ($t > $hi || $t < $lo) {
+                $flag = 'WARNING (Lampu Kuning)';
+                $warnZones[] = "{$r->name} ({$t}°C, batas {$lo}–{$hi}°C)";
+            } else {
+                $inSpecCount++;
+            }
+            $lines[] = "- Floor {$r->floor} | {$r->name} ({$r->area}): PV={$t}°C / {$h}%RH | Spec={$lo}–{$hi}°C | 24h Min/Max=" . ($st ? "{$st->tmin}–{$st->tmax}°C" : "n/a") . " | Status={$flag}";
+        }
+
+        $context = "Waktu sekarang: " . now('Asia/Jakarta')->format('d M Y H:i') . " WIB\n"
+            . "Total Zona: " . count($rooms) . " ({$inSpecCount} In-Spec)\n"
+            . "Active Alarms: " . count($activeAlarms) . "\n"
+            . "Data Live 14 Ruangan PT Oneject Indonesia:\n" . implode("\n", $lines);
+
+        $apiKey = trim((string) env('GEMINI_API_KEY', ''));
+        if ($apiKey !== '' && !str_contains($apiKey, 'DUMMY')) {
+            try {
+                $model = env('GEMINI_MODEL', 'gemini-2.5-flash');
+                $resp = Http::timeout(20)->post(
+                    "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent?key={$apiKey}",
+                    [
+                        'contents' => [[
+                            'parts' => [[
+                                'text' => "Anda adalah Senior BMS & Facility Engineering AI Assistant untuk PT Oneject Indonesia (Cikarang Plant). Jawab dalam Bahasa Indonesia yang ringkas, profesional, berbasis data aktual berikut, gunakan poin-poin rapi.\n\nDATA AKTUAL PABRIK:\n{$context}\n\nPERTANYAAN USER:\n{$question}",
+                            ]],
+                        ]],
+                    ]
+                );
+                if ($resp->successful()) {
+                    $text = $resp->json('candidates.0.content.parts.0.text');
+                    if ($text) {
+                        return response()->json([
+                            'source' => 'gemini',
+                            'model' => $model,
+                            'generated_at' => now('Asia/Jakarta')->format('d M Y H:i:s') . ' WIB',
+                            'summary' => $text,
+                        ]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fall through cleanly to local executive summary
+            }
+        }
+
+        // Smart local executive summary fallback (always works immediately even before GEMINI_API_KEY is filled!)
+        $summary = "### Ringkasan Kondisi Pabrik PT Oneject — " . now('Asia/Jakarta')->format('d M Y, H:i') . " WIB\n\n"
+            . "**1. Status Umum:** {$inSpecCount} dari " . count($rooms) . " zona berada dalam batas spec normal, dengan **" . count($activeAlarms) . " Alarm Kritis aktif**.\n\n"
+            . "**2. Sorotan Zona Perhatian:**\n"
+            . (count($warnZones) ? "- " . implode("\n- ", $warnZones) : "- Seluruh ruangan produksi & office saat ini terpantau stabil dan aman.") . "\n\n"
+            . "**3. Ringkasan Data Aktual (PV):**\n" . implode("\n", $lines) . "\n\n"
+            . "---\n*Catatan: Ini adalah ringkasan otomatis dari data PostgreSQL live. Untuk mengaktifkan analisis bahasa natural penuh dengan **Google Gemini AI**, isi `GEMINI_API_KEY` di file `.env` server.*";
+
+        return response()->json([
+            'source' => 'local_analytics',
+            'model' => 'Built-in BMS Engine (Set GEMINI_API_KEY in .env for Gemini AI)',
+            'generated_at' => now('Asia/Jakarta')->format('d M Y H:i:s') . ' WIB',
+            'summary' => $summary,
+        ]);
     }
 
     public function report(Request $req)
     {
-        $hours = (int) $req->query('hours', 24);
-        $to = (int) $req->query('to', microtime(true) * 1000);
-        $from = (int) $req->query('from', $to - $hours * 3600 * 1000);
-        $type = $req->query('type') === 'alarm' ? 'alarm' : 'env';
+        if ($deny = $this->authorizePermission($req, 'reports')) return $deny;
+        $hours = max(1, (int) $req->query('hours', 24));
+        $nowMs = (int) round(microtime(true) * 1000);
+        $to = $req->filled('to') ? (int) $req->query('to') : $nowMs;
+        $from = $req->filled('from') ? (int) $req->query('from') : ($to - $hours * 3600 * 1000);
+        if ($from > $to) {
+            [$from, $to] = [$to, $from];
+        }
+
+        $rawType = (string) $req->query('type', 'env');
+        $type = in_array($rawType, ['env', 'raw', 'alarm'], true) ? $rawType : 'env';
+        $roomFilter = trim((string) $req->query('rooms', 'all'));
+        $filterRoom = ($roomFilter !== '' && $roomFilter !== 'all');
 
         if ($type === 'alarm') {
-            $rows = DB::select("
-                SELECT a.id, r.name AS zone, a.type AS event_type, a.severity, a.value AS measured, a.lim AS spec_limit, a.status
+            $sql = "
+                SELECT a.id,
+                       r.name AS zone,
+                       TO_CHAR(TO_TIMESTAMP(a.start_ts / 1000.0) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS time_wib,
+                       a.type AS event_type,
+                       a.severity,
+                       a.value AS measured,
+                       a.lim AS spec_limit,
+                       a.status
                 FROM bms_alarms a JOIN bms_rooms r ON r.id = a.room_id
-                WHERE a.start_ts BETWEEN ? AND ? ORDER BY a.start_ts DESC
-            ", [$from, $to]);
-            $cols = ['id', 'zone', 'event_type', 'severity', 'measured', 'spec_limit', 'status'];
-        } else {
-            $rows = DB::select("
+                WHERE a.start_ts BETWEEN ? AND ?
+            ";
+            $params = [$from, $to];
+            if ($filterRoom) {
+                $sql .= " AND r.id = ?";
+                $params[] = $roomFilter;
+            }
+            $sql .= " ORDER BY a.start_ts DESC LIMIT 1000";
+            $rows = DB::select($sql, $params);
+            $cols = ['id', 'zone', 'time_wib', 'event_type', 'severity', 'measured', 'spec_limit', 'status'];
+        } elseif ($type === 'raw') {
+            $sql = "
                 SELECT r.name AS zone,
-                       TO_CHAR(TO_TIMESTAMP(x.ts / 1000.0), 'YYYY-MM-DD HH24:00') AS hour,
+                       TO_CHAR(TO_TIMESTAMP(x.ts / 1000.0) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:MI:SS') AS time_wib,
+                       ROUND(x.temp::numeric, 1) AS temp_pv_c,
+                       ROUND(x.rh::numeric, 1) AS rh_pv_pct,
+                       ROUND((r.temp_sp - r.temp_tol)::numeric, 1) AS min_spec,
+                       ROUND((r.temp_sp + r.temp_tol)::numeric, 1) AS max_spec,
+                       CASE WHEN x.temp > r.temp_sp + r.temp_tol OR x.temp < r.temp_sp - r.temp_tol THEN 'DEVIATION' ELSE 'IN-SPEC' END AS status
+                FROM bms_readings x JOIN bms_rooms r ON r.id = x.room_id
+                WHERE x.ts BETWEEN ? AND ?
+            ";
+            $params = [$from, $to];
+            if ($filterRoom) {
+                $sql .= " AND r.id = ?";
+                $params[] = $roomFilter;
+            }
+            $sql .= " ORDER BY x.ts DESC LIMIT 2000";
+            $rows = DB::select($sql, $params);
+            $cols = ['zone', 'time_wib', 'temp_pv_c', 'rh_pv_pct', 'min_spec', 'max_spec', 'status'];
+        } else {
+            $sql = "
+                SELECT r.name AS zone,
+                       TO_CHAR(TO_TIMESTAMP(x.ts / 1000.0) AT TIME ZONE 'Asia/Jakarta', 'YYYY-MM-DD HH24:00') AS hour_wib,
                        ROUND(AVG(x.temp)::numeric, 2) AS temp_avg,
                        ROUND(MIN(x.temp)::numeric, 2) AS temp_min,
                        ROUND(MAX(x.temp)::numeric, 2) AS temp_max,
@@ -530,24 +904,33 @@ class BmsController extends Controller
                        CASE WHEN MAX(x.temp) > r.temp_sp + r.temp_tol OR MIN(x.temp) < r.temp_sp - r.temp_tol THEN 'DEVIATION' ELSE 'IN-SPEC' END AS status
                 FROM bms_readings x JOIN bms_rooms r ON r.id = x.room_id
                 WHERE x.ts BETWEEN ? AND ?
-                GROUP BY r.id, r.name, r.sort_order, r.temp_sp, r.temp_tol, hour
-                ORDER BY r.sort_order, hour DESC LIMIT 300
-            ", [$from, $to]);
-            $cols = ['zone', 'hour', 'temp_avg', 'temp_min', 'temp_max', 'rh_avg', 'status'];
+            ";
+            $params = [$from, $to];
+            if ($filterRoom) {
+                $sql .= " AND r.id = ?";
+                $params[] = $roomFilter;
+            }
+            $sql .= " GROUP BY r.id, r.name, r.sort_order, r.temp_sp, r.temp_tol, hour_wib ORDER BY r.sort_order, hour_wib DESC LIMIT 1000";
+            $rows = DB::select($sql, $params);
+            $cols = ['zone', 'hour_wib', 'temp_avg', 'temp_min', 'temp_max', 'rh_avg', 'status'];
         }
 
         if ($req->query('format') === 'csv') {
             $sanitizeCsv = static function ($v): string {
-                $s = str_replace(["\r", "\n", ';'], ' ', (string) ($v ?? ''));
+                $s = str_replace(["\r", "\n"], ' ', (string) ($v ?? ''));
                 if ($s !== '' && in_array($s[0], ['=', '+', '-', '@', "\t"], true)) {
                     $s = "'" . $s;
                 }
+                if (str_contains($s, ',') || str_contains($s, '"')) {
+                    $s = '"' . str_replace('"', '""', $s) . '"';
+                }
                 return $s;
             };
-            $lines = [implode(';', $cols)];
+            // "sep=," instructs Microsoft Excel to auto-split columns cleanly on EVERY Windows locale (US & ID)!
+            $lines = ['sep=,', implode(',', $cols)];
             foreach ($rows as $row) {
                 $arr = (array) $row;
-                $lines[] = implode(';', array_map(fn($c) => $sanitizeCsv($arr[$c] ?? ''), $cols));
+                $lines[] = implode(',', array_map(fn($c) => $sanitizeCsv($arr[$c] ?? ''), $cols));
             }
             return response("\xEF\xBB\xBF" . implode("\r\n", $lines), 200, [
                 'Content-Type' => 'text/csv; charset=utf-8',
