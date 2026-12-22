@@ -7,7 +7,7 @@ const $ = (id) => document.getElementById(id);
 const STATE = {
   currentView: 'overview',
   pov: 'director', // 'director' | 'admin' (IT/Engineering) | 'qa'
-  theme: localStorage.getItem('bms_theme') || 'dark',
+  theme: localStorage.getItem('bms_theme_v2') || 'light',
   me: { username: 'director', name: 'Management / Director', role: 'director' },
   overview: null,
   overviewZoneFilter: 'all',
@@ -47,12 +47,15 @@ const PAGE_TITLES = {
   overview: { director: 'Executive Overview', admin: 'Operations Overview (IT/OT)', qa: 'QA Compliance Overview' },
   ahu: { director: 'AHU Process Mimic (SCADA)', admin: 'AHU SCADA & BAS Control', qa: 'AHU Environmental Process' },
   cleanroom: { director: 'Cleanroom & Facility Map', admin: 'Cleanroom Telemetry', qa: 'Cleanroom Specification Check' },
-  water: { director: 'City Water Utility', admin: 'City Water Meter & Pulse', qa: 'City Water Consumption Log' },
+  water: { director: 'Water Usage Monitoring', admin: 'Water Usage Monitoring', qa: 'Water Usage Monitoring', teknisi: 'Input Meteran Air', section_head: 'Water Usage Monitoring', manager: 'Water Usage Monitoring', assistant_manager: 'Water Usage Monitoring', it_eng: 'Water Usage Monitoring' },
   trend: { director: 'Historical Trends & Compliance', admin: 'Multi-Series Historian', qa: 'Historical QA Trend Review' },
   alarms: { director: 'Deviation & CAPA Log', admin: 'Alarms & Alert Dispatch', qa: 'Deviation & CAPA Audit Log' },
-  reports: { director: 'Compliance Reports', admin: 'Report Export Engine', qa: 'QA Compliance Report Export' },
+  reports: { director: 'Reports & Export', admin: 'Reports & Export', qa: 'Reports & Export' },
+  energy: { director: 'Energy & PLTS (kWh)', admin: 'Energy & PLTS (kWh)', qa: 'Energy & PLTS (kWh)', it_eng: 'Energy & PLTS (kWh)', manager: 'Energy & PLTS (kWh)', assistant_manager: 'Energy & PLTS (kWh)', section_head: 'Energy & PLTS (kWh)' },
+  ai: { director: 'AI Plant Briefing (Gemini)', admin: 'AI Plant Briefing (Gemini)', qa: 'AI Plant Briefing (Gemini)' },
+  users: { director: 'User & Access Management', admin: 'User & Access Management', qa: 'User & Access Management' },
   diagnostics: { director: 'OT Diagnostics', admin: 'MQTT Broker & Node Diagnostics', qa: 'OT Diagnostics' },
-  settings: { director: 'Configuration', admin: 'Setpoints, Alerting & BOM', qa: 'Configuration' },
+  settings: { director: 'System Settings', admin: 'System Settings & Alerting', qa: 'System Settings' },
 };
 
 function toast(msg, type = 'info') {
@@ -120,7 +123,7 @@ window.statusTagHTML = statusTagHTML;
 
 function applyTheme(theme) {
   STATE.theme = theme === 'light' ? 'light' : 'dark';
-  localStorage.setItem('bms_theme', STATE.theme);
+  localStorage.setItem('bms_theme_v2', STATE.theme);
   document.body.classList.toggle('theme-light', STATE.theme === 'light');
   const isLight = STATE.theme === 'light';
   if ($('theme-icon-sun')) $('theme-icon-sun').style.display = isLight ? 'none' : 'inline';
@@ -136,37 +139,49 @@ function applyTheme(theme) {
   if (STATE.currentView === 'trend') loadTrendView();
 }
 
-$('btn-toggle-theme').addEventListener('click', () => {
+$('btn-toggle-theme')?.addEventListener('click', () => {
   applyTheme(STATE.theme === 'dark' ? 'light' : 'dark');
 });
 
 function applyPOV(role) {
-  const povKey = (role === 'admin' || role === 'engineer') ? 'it' : role === 'qa' ? 'qa' : 'director';
+  const isIt = (role === 'it_eng' || role === 'admin' || role === 'engineer' || role === 'section_head' || role === 'assistant_manager');
+  const povKey = isIt ? 'it' : role === 'qa' ? 'qa' : 'director';
   STATE.pov = role;
   document.body.classList.remove('pov-director', 'pov-it', 'pov-qa');
   document.body.classList.add(`pov-${povKey}`);
 
-  document.querySelectorAll('.pov-btn').forEach((btn) => {
-    const active = (btn.dataset.pov === 'admin' && (role === 'admin' || role === 'engineer')) || btn.dataset.pov === role;
-    btn.classList.toggle('active', active);
+  const subLabel = STATE.me?.role_label || role || 'BMS View';
+  if ($('sidebar-pov-label')) $('sidebar-pov-label').textContent = subLabel;
+  if ($('tb-user-name')) $('tb-user-name').textContent = STATE.me?.name || 'User';
+  if ($('tb-user-role')) $('tb-user-role').textContent = subLabel;
+  if ($('nav-alarms-label')) $('nav-alarms-label').textContent = 'Data & Alarm Log';
+
+  // Hide simulator drawer automatically when user lacks manage_users permission
+  const perms = STATE.me?.permissions || [];
+  const hasPerm = (p) => STATE.me?.role === 'it_eng' || perms.includes(p);
+
+  document.querySelectorAll('[data-perm]').forEach((el) => {
+    const reqs = (el.dataset.perm || '').split(',').map((s) => s.trim()).filter(Boolean);
+    const ok = reqs.some((r) => hasPerm(r));
+    el.style.display = ok ? '' : 'none';
   });
 
-  const subMap = {
-    director: 'Executive View',
-    admin: 'IT & OT Operations',
-    engineer: 'Facility Engineering',
-    qa: 'QA & Compliance View',
-  };
-  $('sidebar-pov-label').textContent = subMap[role] || 'Executive View';
-  $('nav-alarms-label').textContent = povKey === 'it' ? 'Alarms & Alerts' : 'Deviation Log';
-
-  // Hide simulator drawer automatically when leaving IT POV
-  if (povKey !== 'it') {
-    $('sim-drawer').classList.add('hidden');
-    if (STATE.currentView === 'diagnostics' || STATE.currentView === 'settings') {
-      switchView('overview');
-    }
+  // Hide empty sidebar group labels when none of their items are visible
+  const opsGroup = document.querySelector('[data-group="operations"]');
+  if (opsGroup) {
+    const anyOps = hasPerm('datalog') || hasPerm('ai_summary');
+    opsGroup.style.display = anyOps ? '' : 'none';
   }
+  const repGroup = document.querySelector('[data-group="reports_admin"]');
+  if (repGroup) {
+    const anyRep = hasPerm('reports') || hasPerm('manage_users');
+    repGroup.style.display = anyRep ? '' : 'none';
+  }
+
+  if (!hasPerm('manage_users') && $('sim-drawer')) {
+    $('sim-drawer').classList.add('hidden');
+  }
+
   updateBreadcrumb();
   if (STATE.overview) renderOverviewTables(STATE.overview);
   if (STATE.currentView === 'cleanroom' && STATE.overview) renderCleanroomView(STATE.overview);
@@ -196,7 +211,7 @@ document.querySelectorAll('.pov-btn').forEach((btn) => {
   });
 });
 
-$('btn-toggle-sim').addEventListener('click', async () => {
+$('btn-toggle-sim')?.addEventListener('click', async () => {
   const drawer = $('sim-drawer');
   const opening = drawer.classList.contains('hidden');
   if (opening && STATE.pov !== 'admin' && STATE.pov !== 'engineer') {
@@ -230,11 +245,13 @@ function switchView(view) {
   }
   if (view === 'cleanroom' && STATE.overview) renderCleanroomView(STATE.overview);
   if (view === 'water') loadWaterView();
+  if (view === 'energy') loadEnergyView();
   if (view === 'trend') loadTrendView();
   if (view === 'alarms') loadAlarmsView();
   if (view === 'reports') loadReportPreview();
   if (view === 'diagnostics' && STATE.overview) renderDiagnostics(STATE.overview);
   if (view === 'settings') loadSettingsView();
+  if (view === 'users') loadRbacUsersView();
 }
 
 document.querySelectorAll('#sidebar-nav .nav-item').forEach((li) => {
@@ -275,18 +292,18 @@ document.querySelectorAll('[data-watersim]').forEach((btn) => {
   });
 });
 
-$('btn-banner-recover').addEventListener('click', () => triggerSim('normal', 'all', true));
+$('btn-banner-recover')?.addEventListener('click', () => triggerSim('normal', 'all', true));
 
 // ---------------------------------------------------------------- Login Modal
-$('btn-open-login').addEventListener('click', () => $('modal-login').classList.remove('hidden'));
-$('btn-close-login').addEventListener('click', () => $('modal-login').classList.add('hidden'));
+$('btn-open-login')?.addEventListener('click', () => $('modal-login').classList.remove('hidden'));
+$('btn-close-login')?.addEventListener('click', () => $('modal-login').classList.add('hidden'));
 document.querySelectorAll('.login-quick').forEach((b) => {
   b.addEventListener('click', () => {
     $('login-user').value = b.dataset.u;
     $('login-pass').value = b.dataset.p;
   });
 });
-$('btn-submit-login').addEventListener('click', async () => {
+$('btn-submit-login')?.addEventListener('click', async () => {
   try {
     const u = await api('/api/login', {
       method: 'POST',
@@ -435,7 +452,7 @@ window.openRoomInspector = async (roomId) => {
   $('inspect-temp-spec').textContent = `Setpoint: ${r.temp_sp} ± ${r.temp_tol} °C (${lo}–${hi} °C) · MKT: ${r.mkt24 ?? '--'}°C`;
   $('inspect-rh').textContent = `${fmtNum(r.rh, 1)} %RH`;
   $('inspect-rh-spec').textContent = `Spec: ${r.rh_min}–${r.rh_max} %RH · Dew Point: ${r.dewPoint ?? '--'}°C`;
-  $('inspect-cal').textContent = r.calibrated_until || 'Non-GMP Area';
+  $('inspect-cal').textContent = r.calibrated_until || 'Standard Area';
   $('inspect-age').textContent = r.age_s != null ? `${r.age_s}s ago` : 'Live';
   $('inspect-signal').textContent = r.status === 'OFFLINE' ? 'Connection: Offline' : `Guidance: ${r.recommendedAction}`;
   $('modal-room-inspect').classList.remove('hidden');
@@ -451,9 +468,9 @@ window.openRoomInspector = async (roomId) => {
   } catch (e) { console.warn(e); }
 };
 
-$('btn-close-inspect').addEventListener('click', () => $('modal-room-inspect').classList.add('hidden'));
-$('btn-inspect-ok').addEventListener('click', () => $('modal-room-inspect').classList.add('hidden'));
-$('btn-inspect-goto-trend').addEventListener('click', () => {
+$('btn-close-inspect')?.addEventListener('click', () => $('modal-room-inspect').classList.add('hidden'));
+$('btn-inspect-ok')?.addEventListener('click', () => $('modal-room-inspect').classList.add('hidden'));
+$('btn-inspect-goto-trend')?.addEventListener('click', () => {
   $('modal-room-inspect').classList.add('hidden');
   if (STATE.inspectRoomId) {
     STATE.selectedTrendRooms = new Set([STATE.inspectRoomId]);
@@ -478,7 +495,13 @@ async function loadExecRecentAlarms() {
   }
 }
 
-async function pollOverview() {
+let POLL_IN_FLIGHT = false;
+async function pollOverview(force = false) {
+  if (POLL_IN_FLIGHT) return;
+  const needsOv = ['overview', 'cleanroom', 'diagnostics'].includes(STATE.currentView);
+  if (!force && !needsOv) return;
+  if (STATE.me && STATE.me.role !== 'it_eng' && !(STATE.me.permissions || []).includes('overview')) return;
+  POLL_IN_FLIGHT = true;
   try {
     const d = await api('/api/overview');
     STATE.overview = d;
@@ -556,10 +579,11 @@ async function pollOverview() {
     }
 
     if (STATE.currentView === 'cleanroom') renderCleanroomView(d);
-    if (STATE.currentView === 'water') updateWaterKPIs(d.water);
     if (STATE.currentView === 'diagnostics') renderDiagnostics(d);
   } catch (err) {
     console.warn('Poll error:', err.message);
+  } finally {
+    POLL_IN_FLIGHT = false;
   }
 }
 
@@ -613,7 +637,7 @@ function renderCleanroomView(d) {
       <td class="mono" style="color:#8e9299;">${r.temp_sp} ± ${r.temp_tol} °C (${lo}–${hi})</td>
       <td class="mono" style="color:${rhOut ? '#f2495c' : '#5794f2'};">${fmtNum(r.rh, 1)} %</td>
       <td class="mono" style="color:#8e9299;">${r.rh_min} – ${r.rh_max} %</td>
-      <td class="mono" style="color:#d8d9da;">${r.calibrated_until || 'Non-GMP'}</td>
+      <td class="mono" style="color:#d8d9da;">${r.calibrated_until || '—'}</td>
       <td class="it-only-cell mono" style="color:${r.battery < 20 ? '#f2495c' : '#73bf69'};">${r.battery ?? '--'}%</td>
       <td class="it-only-cell mono" style="color:#8e9299;">LQI ${r.lq ?? '--'} · ${r.age_s ?? 0}s</td>
       <td>${statusTagHTML(r)}</td>
@@ -976,7 +1000,7 @@ if (ovCanvas && ovTip) {
   ovCanvas.addEventListener('mouseleave', () => { ovTip.style.display = 'none'; });
 }
 window.renderOverviewTables = renderOverviewTables;
-$('overview-chart-room').addEventListener('change', () => {
+$('overview-chart-room')?.addEventListener('change', () => {
   const sel = $('overview-chart-room');
   const lbl = $('gf-auto-room-label');
   if (lbl && sel.selectedIndex >= 0) lbl.textContent = sel.options[sel.selectedIndex].text;
@@ -984,39 +1008,859 @@ $('overview-chart-room').addEventListener('change', () => {
   loadOverviewCharts();
 });
 
-// ---------------------------------------------------------------- Water View
-function updateWaterKPIs(w) {
-  if (!w) return;
-  $('w-page-flow').textContent = fmtNum(w.flow, 2);
-  $('w-page-today').textContent = fmtNum(w.today, 2);
-  $('w-page-today-liters').textContent = `${Number((w.today || 0) * 1000).toLocaleString('en-US')} Liters`;
-  $('w-page-month').textContent = fmtNum(w.month, 2);
-  $('w-page-total').textContent = fmtNum(w.total, 2);
-  $('w-page-pulse').textContent = `${Number(w.pulse || 0).toLocaleString('en-US')} pulses`;
+// ---------------------------------------------------------------- Water Usage (AppSheet Light Mode)
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/sw.js').catch(() => {});
+}
+
+const WU = {
+  data: null,
+  month: null,
+  meters: [],
+  photoUrl: null,
+  tab: null,
+  billIdx: 1,
+  editId: null,
+  editPrev: null,
+};
+const wuCan = (p) => STATE.me?.role === 'it_eng' || (STATE.me?.permissions || []).includes(p);
+const wuEsc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const wuNum = (v, d = 2) => (v == null || Number.isNaN(Number(v)) ? '--' : Number(v).toLocaleString('id-ID', { minimumFractionDigits: d, maximumFractionDigits: d }));
+const wuRp = (v) => 'Rp' + Math.round(Number(v) || 0).toLocaleString('en-US');
+const wuBadgeCls = (s) => (s === 'OK' ? 'ok' : /Turun/i.test(s || '') ? 'bad' : /CEK/i.test(s || '') ? 'warn' : 'idle');
+const wuToday = () => new Date(Date.now() + 7 * 3600 * 1000).toISOString().slice(0, 10);
+
+function updateWaterKPIs() { /* legacy hook */ }
+
+/**
+ * Auto-decimal formula (sama persis dengan server & AppSheet):
+ * - MTR-01/02/03/05/06: 2 desimal (mis. 152145 -> 1521.45)
+ * - MTR-04 Kawasan:     3 desimal (mis. 85050320 -> 85050.320; atau 8505032 -> 85050.320)
+ * - MTR-07 OJI:         0 desimal (bilangan bulat)
+ */
+function wuNormalizeReading(rawStr, prev, dec) {
+  const clean = String(rawStr ?? '').trim().replace(/\s+/g, '');
+  if (!clean) return { value: null, auto: false };
+  const hasSep = clean.includes('.') || clean.includes(',');
+  const num = Number(clean.replace(',', '.'));
+  if (!Number.isFinite(num)) return { value: null, auto: false };
+  let val = num;
+  let auto = false;
+  if (!hasSep && dec > 0 && prev > 0) {
+    const div = Math.pow(10, dec);
+    if (val >= prev * (div * 0.4)) {
+      val = Math.round((val / div) * div) / div;
+      auto = true;
+    } else if (dec === 3 && val >= prev * 40) {
+      val = Math.round((val / 100) * 1000) / 1000;
+      auto = true;
+    }
+  }
+  const factor = Math.pow(10, dec);
+  return { value: Math.round(val * factor) / factor, auto };
+}
+
+function wuSwitchTab(tab) {
+  WU.tab = tab;
+  document.querySelectorAll('#wu-tabs .wu-tab').forEach((b) => {
+    b.classList.toggle('active', b.dataset.wutab === tab);
+  });
+  document.querySelectorAll('#view-water .wu-pane').forEach((p) => {
+    p.classList.toggle('active', p.id === `wu-pane-${tab}`);
+  });
+  const fab = $('wu-fab');
+  if (fab) fab.style.display = (tab === 'logs' && wuCan('water_input')) ? 'flex' : 'none';
+  if (tab === 'dash' && WU.data?.daily) setTimeout(() => { wuDrawDaily(WU.data.daily); if (typeof window.updateWater3D === 'function') window.updateWater3D(WU.data); }, 40);
 }
 
 async function loadWaterView() {
-  if (STATE.overview) updateWaterKPIs(STATE.overview.water);
-  const [flowRows, dailyRows] = await Promise.all([
-    api(`/api/water/trend?hours=${STATE.waterHours}`),
-    api('/api/water/daily?days=30'),
-  ]);
-  drawTimeSeries('canvas-water-flow', [
-    { color: '#73bf69', width: 1.8, fill: 'rgba(115, 191, 105, 0.14)', data: flowRows.map((r) => ({ t: r.t, v: r.flow })) },
-  ], { minY: 0, maxY: 6.5, decimals: 1, thresholds: [{ v: 4.5, color: 'rgba(242,73,92,0.7)' }] });
-  drawBarChart('canvas-water-daily', dailyRows.map((r) => ({ label: r.d, v: r.m3 })));
+  const canView = wuCan('water_view');
+  const canInput = wuCan('water_input');
+  if (!WU.month) WU.month = wuToday().slice(0, 7);
+  if ($('wu-month') && !$('wu-month').value) $('wu-month').value = WU.month;
+  if ($('wu-date') && !$('wu-date').value) $('wu-date').value = wuToday();
+  if ($('wu-pic') && !$('wu-pic').value) {
+    $('wu-pic').value = localStorage.getItem('wu_last_pic') || STATE.me?.name || '';
+  }
+
+  // Default tab: Teknisi -> Input Data; Section Head+ -> Dashboard
+  if (!WU.tab || (WU.tab === 'dash' && !canView) || (WU.tab === 'input' && !canInput)) {
+    WU.tab = canView ? 'dash' : 'input';
+  }
+  wuSwitchTab(WU.tab);
+
+  const qs = new URLSearchParams({ month: WU.month });
+  const mf = $('wu-filter-meter')?.value;
+  if (mf) qs.set('meter', mf);
+
+  WU.cache = WU.cache || {};
+  const cKey = qs.toString();
+  const applyData = (payload) => {
+    WU.data = payload;
+    WU.meters = payload.meters || [];
+    const fsel = $('wu-filter-meter');
+    if (fsel && fsel.options.length <= 1) {
+      fsel.insertAdjacentHTML('beforeend', WU.meters.map((m) => `<option value="${wuEsc(m.id)}">${wuEsc(m.name)} (${wuEsc(m.id)})</option>`).join(''));
+    }
+    if (!WU.editId && $('wu-meter')?.value && wuLoggedForDate($('wu-date')?.value || wuToday()).has($('wu-meter').value)) $('wu-meter').value = '';
+  wuRenderMeterInfo();
+    if ($('wu-logs-heading')) {
+      $('wu-logs-heading').textContent = canView
+        ? `Daily Logs — ${payload.month_label || WU.month} (${(payload.logs || []).length} data)`
+        : `Daily Logs Hari Ini (${payload.today}) — ${(payload.logs || []).length} inputan`;
+    }
+    wuRenderLogs(payload.logs || [], canView);
+    if (canView && payload.summary) wuRenderExec(payload);
+  };
+  if (WU.cache[cKey]) applyData(WU.cache[cKey]);
+
+  let d;
+  try {
+    d = await api(`/api/water-usage/dashboard?${qs}`);
+    WU.cache[cKey] = d;
+  } catch (err) {
+    if (!WU.cache[cKey]) toast(`Water Usage: ${err.message}`, 'bad');
+    return;
+  }
+  WU.data = d;
+  WU.meters = d.meters || [];
+
+  // Populate filter meter dropdown (water_view)
+  const fsel = $('wu-filter-meter');
+  if (fsel && fsel.options.length <= 1) {
+    fsel.insertAdjacentHTML('beforeend', WU.meters.map((m) => `<option value="${wuEsc(m.id)}">${wuEsc(m.name)} (${wuEsc(m.id)})</option>`).join(''));
+  }
+
+  // Refresh selected meter metadata if one is selected
+  if (!WU.editId && $('wu-meter')?.value && wuLoggedForDate($('wu-date')?.value || wuToday()).has($('wu-meter').value)) $('wu-meter').value = '';
+  wuRenderMeterInfo();
+
+  if ($('wu-logs-heading')) {
+    $('wu-logs-heading').textContent = canView
+      ? `Daily Logs — ${d.month_label || WU.month} (${(d.logs || []).length} data)`
+      : `Daily Logs Hari Ini (${d.today}) — ${(d.logs || []).length} inputan`;
+  }
+  wuRenderLogs(d.logs || [], canView);
+  if (canView && d.summary) wuRenderExec(d);
 }
 
-document.querySelectorAll('.w-range-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.w-range-btn').forEach((b) => b.classList.remove('btn-primary'));
-    btn.classList.add('btn-primary');
-    STATE.waterHours = Number(btn.dataset.hours);
-    loadWaterView();
+function wuSelectedMeter() {
+  return WU.meters.find((m) => m.id === $('wu-meter')?.value) || null;
+}
+
+function wuLoggedForDate(dt) {
+  const map = WU.data?.logged_by_date || {};
+  return new Set(map[dt] || []);
+}
+
+function wuRemainingMeters(dt) {
+  const done = wuLoggedForDate(dt);
+  return WU.meters.filter((m) => m.is_active && !done.has(m.id));
+}
+
+function wuRenderMeterInfo() {
+  const m = wuSelectedMeter();
+  const lbl = $('wu-loc-label');
+  const meta = $('wu-meter-meta');
+  if (!m) {
+    const dt = $('wu-date')?.value || wuToday();
+    const rem = wuRemainingMeters(dt);
+    const total = WU.meters.filter((x) => x.is_active).length;
+    if (lbl) {
+      if (total > 0 && rem.length === 0) {
+        lbl.textContent = `Semua ${total} meteran sudah diinput untuk tanggal ini ✓`;
+        lbl.style.color = '#15803d';
+      } else if (total > 0) {
+        lbl.textContent = `Pilih Lokasi Meteran... (tersisa ${rem.length} dari ${total})`;
+        lbl.style.color = '#64748b';
+      } else {
+        lbl.textContent = 'Pilih Lokasi Meteran...';
+        lbl.style.color = '#64748b';
+      }
+    }
+    if (meta) meta.style.display = 'none';
+    wuCalcPreview();
+    return;
+  }
+  if (lbl) { lbl.textContent = `${m.name} (${m.id})`; lbl.style.color = '#0f172a'; }
+  const prev = WU.editId ? WU.editPrev : m.last_reading_m3;
+  const dec = m.decimals ?? 2;
+  $('wu-mi-prev').textContent = `${wuNum(prev, dec)} m³`;
+  $('wu-mi-fmt').textContent = dec === 0 ? 'Bilangan bulat' : `${dec} angka di belakang koma`;
+  $('wu-mi-limit').textContent = `${wuNum(m.daily_limit_m3, 0)} m³`;
+  if ($('wu-reading')) $('wu-reading').placeholder = dec === 0 ? '24923' : dec === 3 ? '84970.320' : '1519.39';
+  if (meta) meta.style.display = 'flex';
+  wuCalcPreview();
+}
+
+function wuCalcPreview() {
+  const m = wuSelectedMeter();
+  const raw = $('wu-reading')?.value ?? '';
+  const st = $('wu-status');
+  const box = $('wu-auto-box');
+  const txt = $('wu-auto-text');
+  if (!m || !raw.trim()) {
+    box.className = 'wu-auto-box';
+    txt.innerHTML = 'Pemakaian: <strong id="wu-usage">--</strong> m³';
+    st.className = 'wu-badge idle';
+    st.textContent = m ? 'Isi angka meteran' : 'Pilih meteran & isi angka';
+    return;
+  }
+  const prev = WU.editId ? WU.editPrev : Number(m.last_reading_m3);
+  const dec = m.decimals ?? 2;
+  const norm = wuNormalizeReading(raw, prev, dec);
+  if (norm.value == null) {
+    box.className = 'wu-auto-box';
+    txt.innerHTML = 'Format angka tidak valid';
+    st.className = 'wu-badge bad';
+    st.textContent = 'CEK ANGKA';
+    return;
+  }
+  const factor = Math.pow(10, dec);
+  const usage = Math.round((norm.value - prev) * factor) / factor;
+  const status = usage < 0 ? 'CEK: Angka Turun' : usage > m.daily_limit_m3 ? 'CEK: Lonjakan Tinggi' : 'OK';
+  box.className = norm.auto ? 'wu-auto-box corrected' : 'wu-auto-box';
+  txt.innerHTML = norm.auto
+    ? `Auto-koma: <strong>${wuNum(norm.value, dec)}</strong> m³ · Pakai: <strong>${wuNum(usage, dec)} m³</strong>`
+    : `Pemakaian: <strong id="wu-usage">${wuNum(usage, dec)}</strong> m³`;
+  st.className = `wu-badge ${wuBadgeCls(status)}`;
+  st.textContent = status;
+}
+
+function wuRenderLogs(logs, canView) {
+  const list = $('wu-log-list');
+  if (!list) return;
+  const q = ($('wu-log-search')?.value || '').trim().toLowerCase();
+  const filtered = q ? logs.filter((l) =>
+    `${l.meter_id} ${l.meter_name} ${l.officer_name} ${l.shift} ${l.log_date} ${l.notes || ''}`.toLowerCase().includes(q)
+  ) : logs;
+  if (!filtered.length) {
+    list.innerHTML = `<div class="wu-empty">${canView ? 'Belum ada data log pada periode ini.' : 'Belum ada inputan hari ini. Klik tombol + di kanan bawah atau tab Input Data.'}</div>`;
+    return;
+  }
+  const me = STATE.me?.username;
+  const today = WU.data?.today;
+  const isSup = STATE.me?.role === 'it_eng' || STATE.me?.role === 'section_head';
+  const canEdit = (l) => isSup || (l.officer_username === me && (l.recorded_at || '').slice(0, 10) === today);
+  const canDel = (l) => STATE.me?.role === 'it_eng' || (l.officer_username === me && (l.recorded_at || '').slice(0, 10) === today);
+
+  list.innerHTML = filtered.map((l) => {
+    const dec = l.decimals ?? 2;
+    const thumb = l.photo_url
+      ? `<img class="wu-log-thumb" src="${wuEsc(l.photo_url)}" data-wu-photo="${wuEsc(l.photo_url)}" alt="foto" loading="lazy">`
+      : `<div class="wu-log-thumb" style="cursor:default;">No Foto</div>`;
+    const dtParts = (l.log_date || '').split('-');
+    const dtFmt = dtParts.length === 3 ? `${dtParts[1]}/${dtParts[2]}/${dtParts[0]}` : l.log_date;
+    return `<div class="wu-log-row">
+      ${thumb}
+      <div class="wu-log-main">
+        <div class="wu-log-top">
+          <div class="wu-log-title">${wuEsc(l.meter_name || l.meter_id)} | ${wuNum(l.usage_m3, dec)} m³</div>
+          <div class="wu-log-date">${wuEsc(dtFmt)}</div>
+        </div>
+        <div class="wu-log-sub">${wuEsc(l.officer_name)} | ${wuEsc(l.shift)}${l.notes ? ' · ' + wuEsc(l.notes) : ''}</div>
+        <div class="wu-log-bot">
+          <span class="wu-log-stand">Stand: ${wuNum(l.prev_reading_m3, dec)} → <strong>${wuNum(l.reading_m3, dec)}</strong> m³ <span class="wu-badge ${wuBadgeCls(l.validation_status)}" style="margin-left:4px;">${wuEsc(l.validation_status)}</span></span>
+          <div class="wu-log-actions">
+            ${canEdit(l) ? `<button type="button" class="wu-icon-btn" data-wu-edit="${l.id}" title="Edit">✎ Edit</button>` : ''}
+            ${canDel(l) ? `<button type="button" class="wu-icon-btn del" data-wu-del="${l.id}" title="Hapus">🗑</button>` : ''}
+          </div>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function wuRenderExec(d) {
+  const s = d.summary;
+  const pm = s.per_meter || {};
+  $('wu-k-inlet').textContent = wuNum(s.total_inlet, 2);
+  $('wu-k-reject').textContent = wuNum(s.reject_wtro, 2);
+  $('wu-k-unmon').textContent = wuNum(s.unmonitored, 2);
+  const kaw = pm['MTR-04'] || 0;
+  $('wu-k-unmon-pct').textContent = kaw > 0 ? `${wuNum((s.unmonitored / kaw) * 100, 1)}% dari Kawasan` : '--';
+  const fl = $('wu-flagged');
+  fl.className = `wu-badge ${s.flagged ? 'warn' : 'ok'}`;
+  fl.textContent = s.flagged ? `${s.flagged} perlu dicek` : 'Semua Valid (OK)';
+  $('wu-k-days').textContent = `${s.days_logged} hari tercatat`;
+  $('wu-chart-title').textContent = `Water Usage in ${d.month_label || WU.month}`;
+  $('wu-yr-title').textContent = `Rekap Tahunan ${d.year || 2026}`;
+
+  // 1. Live 7-Meter SCADA Telemetry Strip + State-Driven Flow Animations (stops automatically when flow = 0!)
+  const latestDay = (d.daily || []).length ? d.daily[d.daily.length - 1] : {};
+  const dayVal = (id) => Number(latestDay[id] || 0);
+  const meterOrder = ['MTR-04', 'MTR-07', 'MTR-03', 'MTR-01', 'MTR-02', 'MTR-06', 'MTR-05'];
+  const stripEl = $('wu-meter-strip');
+  if (stripEl) {
+    stripEl.innerHTML = meterOrder.map((id) => {
+      const m = WU.meters.find((x) => x.id === id);
+      if (!m) return '';
+      const dec = m.decimals ?? 2;
+      const mTot = Number(pm[id] || 0);
+      const dTot = dayVal(id);
+      const flowing = dTot > 0;
+      return `<div class="wu-mcard ${m.meter_type === 'inlet' ? 'inlet' : ''} ${flowing ? '' : 'idle'}">
+        <div class="wu-mcard-top">
+          <span class="wu-mcard-name">${wuEsc(m.name)}</span>
+          <span class="wu-flow-pill ${flowing ? 'on' : 'off'}"><i></i>${flowing ? 'FLOW' : 'IDLE'}</span>
+        </div>
+        <div class="wu-mcard-stand">${wuNum(m.last_reading_m3, dec)} <small style="font-size:10px;color:#64748b;font-weight:500;">m³</small></div>
+        <div class="wu-mcard-sub">
+          <span>Bln: ${wuNum(mTot, 1)}</span>
+          <span style="color:${flowing ? '#0284c7' : '#94a3b8'};font-weight:700;">+${wuNum(dTot, dec)}</span>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // 2. Animated Schematic Callout Badges + Auto-Pause Pipes when branch flow = 0
+  const setBadge = (elId, mId) => {
+    const el = $(elId);
+    if (!el) return;
+    const mTot = Number(pm[mId] || 0);
+    const dTot = dayVal(mId);
+    el.textContent = `${wuNum(mTot, 1)} m³ (+${wuNum(dTot, 1)})`;
+  };
+  setBadge('wbadge-m4', 'MTR-04');
+  setBadge('wbadge-m7', 'MTR-07');
+  setBadge('wbadge-m5', 'MTR-05');
+  setBadge('wbadge-m3', 'MTR-03');
+  setBadge('wbadge-m1', 'MTR-01');
+  setBadge('wbadge-m2', 'MTR-02');
+  setBadge('wbadge-m6', 'MTR-06');
+
+  const setPipe = (elId, active) => {
+    const el = $(elId);
+    if (el) el.classList.toggle('paused', !active);
+  };
+  setPipe('wpipe-kaw', dayVal('MTR-04') > 0);
+  setPipe('wpipe-oji', dayVal('MTR-07') > 0);
+  setPipe('wpipe-prj', dayVal('MTR-05') > 0);
+  setPipe('wpipe-p1', (dayVal('MTR-03') + dayVal('MTR-01')) > 0);
+  setPipe('wpipe-p2', (dayVal('MTR-02') + dayVal('MTR-06')) > 0);
+
+  // Daily Total Summary (descending like AppSheet)
+  const descDaily = [...(d.daily || [])].reverse();
+  $('wu-daily-sum-tb').innerHTML = descDaily.length
+    ? descDaily.map((r) => {
+        const p = r.date.split('-');
+        const dt = p.length === 3 ? `${p[1]}/${p[2]}/${p[0]}` : r.date;
+        return `<tr><td>${dt}</td><td class="num"><strong>${wuNum(r.inlet, 2)}</strong></td></tr>`;
+      }).join('')
+    : '<tr><td colspan="2" style="text-align:center;color:#94a3b8;">Belum ada data</td></tr>';
+
+  // Rekap Tahunan
+  const yr = d.yearly || [];
+  const totK = yr.reduce((a, r) => a + (r.kawasan || 0), 0);
+  const totO = yr.reduce((a, r) => a + (r.oji || 0), 0);
+  $('wu-yearly-tb').innerHTML = yr.map((r) => `<tr>
+      <td>${wuEsc(r.bulan)}</td>
+      <td class="num">${wuNum(r.kawasan, 2)}</td>
+      <td class="num">${wuNum(r.oji, 2)}</td>
+    </tr>`).join('') + `<tr class="tot"><td>Total</td><td class="num">${wuNum(totK, 2)}</td><td class="num">${wuNum(totO, 2)}</td></tr>`;
+
+  // Tagihan Air card (with < > switcher)
+  const bl = d.billing_list || [d.billing];
+  const activeIdx = bl.findIndex((x) => x.label === d.billing?.label);
+  WU.billIdx = activeIdx >= 0 ? activeIdx : 0;
+  wuRenderBillingCard();
+
+  // Neraca Air
+  const name = (id) => WU.meters.find((m) => m.id === id)?.name || id;
+  const subs = ['MTR-01', 'MTR-02', 'MTR-03', 'MTR-05', 'MTR-06'];
+  const subTot = subs.reduce((a, id) => a + (pm[id] || 0), 0) + (s.reject_wtro || 0);
+  $('wu-balance-tbl').innerHTML = `<thead><tr><th>Komponen</th><th class="num">m³</th></tr></thead><tbody>
+      <tr><td><strong>Kawasan</strong> (MTR-04)</td><td class="num">${wuNum(pm['MTR-04'] || 0, 2)}</td></tr>
+      <tr><td><strong>OJI</strong> (MTR-07)</td><td class="num">${wuNum(pm['MTR-07'] || 0, 2)}</td></tr>
+      <tr class="tot"><td>Total Inlet</td><td class="num">${wuNum(s.total_inlet, 2)}</td></tr>
+      ${subs.map((id) => `<tr><td>&nbsp;&nbsp;${wuEsc(name(id))}</td><td class="num">${wuNum(pm[id] || 0, 2)}</td></tr>`).join('')}
+      <tr><td>&nbsp;&nbsp;Reject WTRO (×0.7)</td><td class="num">${wuNum(s.reject_wtro, 2)}</td></tr>
+      <tr class="tot"><td>Sub-Meteran Kawasan</td><td class="num">${wuNum(subTot, 2)}</td></tr>
+      <tr><td><strong>Unmonitored / Domestik</strong></td><td class="num" style="color:#b45309;font-weight:700;">${wuNum(s.unmonitored, 2)}</td></tr>
+    </tbody>`;
+
+  if (WU.tab === 'dash') { wuDrawDaily(d.daily || []); if (typeof window.updateWater3D === 'function') setTimeout(() => window.updateWater3D(d), 40); }
+}
+
+function wuRenderBillingCard() {
+  const bl = WU.data?.billing_list || [];
+  const b = bl[WU.billIdx] || WU.data?.billing;
+  if (!b) return;
+  $('wu-bill-lbl').textContent = b.label || '--';
+  $('wu-bill-tot').textContent = wuRp(b.total);
+  const fD = (x) => new Date(x + 'T00:00:00').toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+  $('wu-bill-per').textContent = `${fD(b.period_from)} sd ${fD(b.period_to)} (${wuNum(b.m3, 2)} m³)`;
+  $('wu-bill-tbl').innerHTML = `<tbody>
+      <tr><td>Air Bersih (×14.725)</td><td class="num">${wuRp(b.air_bersih)}</td></tr>
+      <tr><td>Abonemen</td><td class="num">${wuRp(b.abonemen)}</td></tr>
+      <tr><td>Air Limbah (×11.160)</td><td class="num">${wuRp(b.air_limbah)}</td></tr>
+      <tr><td>PPN 11%</td><td class="num">${wuRp(b.ppn)}</td></tr>
+      <tr><td>PPh 23 (-2%)</td><td class="num" style="color:#b91c1c;">${wuRp(b.pph23)}</td></tr>
+    </tbody>`;
+}
+
+// Sleek Industrial SCADA Stacked Bar (Executive Grafana/Datadog style — zero clutter, nice ticks, avg line, rich hover)
+function wuRoundRect(ctx, x, y, w, h, r) {
+  if (h <= 0 || w <= 0) return;
+  const rr = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + rr, y);
+  ctx.lineTo(x + w - rr, y);
+  ctx.quadraticCurveTo(x + w, y, x + w, y + rr);
+  ctx.lineTo(x + w, y + h);
+  ctx.lineTo(x, y + h);
+  ctx.lineTo(x, y + rr);
+  ctx.quadraticCurveTo(x, y, x + rr, y);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function wuNiceCeil(v) {
+  if (v <= 20) return 20;
+  const mag = Math.pow(10, Math.floor(Math.log10(v)));
+  const norm = v / mag;
+  const step = norm <= 1.2 ? 1.2 : norm <= 1.6 ? 1.6 : norm <= 2 ? 2 : norm <= 2.4 ? 2.4 : norm <= 3.2 ? 3.2 : norm <= 4 ? 4 : norm <= 6 ? 6 : norm <= 8 ? 8 : 10;
+  return Math.ceil((step * mag) / 4) * 4;
+}
+
+function wuDrawDaily(rows, hoverIdx = -1) {
+  const cv = $('wu-chart-daily');
+  if (!cv) return;
+  const box = cv.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!rows.length) {
+    ctx.fillStyle = '#64748b'; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Belum ada data pada bulan ini', W / 2, H / 2);
+    return;
+  }
+
+  const pad = { l: 40, r: 14, t: 36, b: 26 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+
+  // Individual meter stacks (each location has its own crisp industrial color, stacked cleanly)
+  const SERIES = [
+    { key: 'prj',    label: 'Project',      top: '#f59e0b', bot: '#d97706' },
+    { key: 'mess',   label: 'Mess project', top: '#818cf8', bot: '#4f46e5' },
+    { key: 'boiler', label: 'Boiler',       top: '#2dd4bf', bot: '#0d9488' },
+    { key: 'wtro',   label: 'WTRO',         top: '#22d3ee', bot: '#0891b2' },
+    { key: 'wtp',    label: 'WTP',          top: '#38bdf8', bot: '#0284c7' },
+    { key: 'dom',    label: 'Kawasan',      top: '#475569', bot: '#1e293b' },
+  ];
+
+  const pts = rows.map((r) => {
+    const prj = Number(r['MTR-05'] || 0);
+    const mess = Number(r['MTR-06'] || 0);
+    const boiler = Number(r['MTR-02'] || 0);
+    const wtro = Number(r['MTR-01'] || 0) + Number(r.reject_wtro || 0);
+    const wtp = Number(r['MTR-03'] || 0);
+    const dom = Number(r.unmonitored || 0);
+    const tot = prj + mess + boiler + wtro + wtp + dom;
+    return { date: r.date, d: r.date.slice(8, 10), prj, mess, boiler, wtro, wtp, dom, tot };
+  });
+
+  const maxRaw = Math.max(20, ...pts.map((p) => p.tot));
+  const maxV = wuNiceCeil(maxRaw * 1.14);
+  const y = (v) => pad.t + ih - (v / maxV) * ih;
+
+  // Crisp top legend strip (all 6 stacked locations)
+  let lx = pad.l;
+  ctx.font = '600 10.5px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  [...SERIES].reverse().forEach((s) => {
+    ctx.fillStyle = s.top;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(lx, 7, 9, 9, 2.5);
+    else ctx.rect(lx, 7, 9, 9);
+    ctx.fill();
+    ctx.fillStyle = '#334155';
+    ctx.fillText(s.label, lx + 13, 12);
+    lx += ctx.measureText(s.label).width + 23;
+  });
+
+  // Clean round Y-axis gridlines
+  ctx.font = '10.5px JetBrains Mono, monospace';
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxV / 4) * i;
+    const yy = Math.round(y(v)) + 0.5;
+    ctx.strokeStyle = i === 0 ? '#cbd5e1' : '#e2e8f0';
+    ctx.setLineDash(i === 0 ? [] : [4, 4]);
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.fillText(Math.round(v), pad.l - 8, yy);
+  }
+  ctx.setLineDash([]);
+
+  const step = iw / pts.length;
+  const bw = Math.max(10, Math.min(28, step * 0.64));
+
+  // Hover column highlight band
+  if (hoverIdx >= 0 && hoverIdx < pts.length) {
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.08)';
+    ctx.fillRect(pad.l + step * hoverIdx + 1, pad.t, step - 2, ih);
+  }
+
+  let peakIdx = 0;
+  pts.forEach((p, i) => { if (p.tot > pts[peakIdx].tot) peakIdx = i; });
+
+  // Draw industrial gradient stacked bars with crisp 1.5px white segment separators
+  pts.forEach((p, i) => {
+    const x = pad.l + step * i + (step - bw) / 2;
+    const isHov = i === hoverIdx;
+    ctx.globalAlpha = (hoverIdx >= 0 && !isHov) ? 0.42 : 1;
+
+    let acc = 0;
+    const activeSegs = SERIES.filter((s) => (p[s.key] || 0) > 0.01);
+    activeSegs.forEach((s, si) => {
+      const v = p[s.key];
+      const topY = y(acc + v);
+      const botY = y(acc);
+      const segH = Math.max(1.5, botY - topY - (si > 0 ? 1.2 : 0));
+      const grad = ctx.createLinearGradient(0, topY, 0, botY);
+      grad.addColorStop(0, s.top);
+      grad.addColorStop(1, s.bot);
+      ctx.fillStyle = grad;
+      if (si === activeSegs.length - 1) {
+        wuRoundRect(ctx, x, topY, bw, segH, 5);
+      } else {
+        ctx.fillRect(x, topY, bw, segH);
+      }
+      acc += v;
+    });
+
+    ctx.globalAlpha = 1;
+    if (step > 16 || i % 2 === 0 || i === pts.length - 1) {
+      ctx.fillStyle = isHov ? '#0284c7' : '#64748b';
+      ctx.font = isHov ? '700 10.5px JetBrains Mono, monospace' : '10.5px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(p.d, x + bw / 2, H - pad.b + 7);
+    }
+  });
+
+  // Subtle dashed Daily Average reference line
+  const nz = pts.filter((p) => p.tot > 0);
+  const avgVal = nz.length ? nz.reduce((a, p) => a + p.tot, 0) / nz.length : 0;
+  if (avgVal > 0) {
+    const ay = Math.round(y(avgVal)) + 0.5;
+    ctx.strokeStyle = 'rgba(71, 85, 105, 0.55)';
+    ctx.lineWidth = 1.2;
+    ctx.setLineDash([5, 4]);
+    ctx.beginPath(); ctx.moveTo(pad.l, ay); ctx.lineTo(W - pad.r, ay); ctx.stroke();
+    ctx.setLineDash([]);
+    const tag = `Avg ${avgVal.toFixed(1)} m³`;
+    ctx.font = '600 9.5px JetBrains Mono, monospace';
+    const tw = ctx.measureText(tag).width + 10;
+    ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(W - pad.r - tw, ay - 9, tw, 17, 4);
+    else ctx.rect(W - pad.r - tw, ay - 9, tw, 17);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(tag, W - pad.r - tw / 2, ay);
+  }
+
+  // Crisp single Peak / Hovered total pill
+  const bIdx = hoverIdx >= 0 ? hoverIdx : peakIdx;
+  const bp = pts[bIdx];
+  if (bp && bp.tot > 0) {
+    const bx = pad.l + step * bIdx + step / 2;
+    const by = Math.max(pad.t + 10, y(bp.tot) - 10);
+    const lbl = `${bp.tot.toFixed(1)} m³`;
+    ctx.font = '700 10px JetBrains Mono, monospace';
+    const tw = ctx.measureText(lbl).width + 10;
+    const cx = Math.min(W - pad.r - tw / 2, Math.max(pad.l + tw / 2, bx));
+    ctx.fillStyle = hoverIdx >= 0 ? '#0284c7' : '#0f172a';
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(cx - tw / 2, by - 9, tw, 17, 4);
+    else ctx.rect(cx - tw / 2, by - 9, tw, 17);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(lbl, cx, by);
+  }
+
+  // Interactive hover tooltip showing EVERY individual meter location
+  if (!cv.dataset.hoverWired) {
+    cv.dataset.hoverWired = '1';
+    cv.addEventListener('mousemove', (e) => {
+      const list = WU.data?.daily || [];
+      if (!list.length) return;
+      const rect = cv.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const idx = Math.floor((mx - 40) / ((rect.width - 54) / list.length));
+      const tip = $('wu-chart-tip');
+      if (idx < 0 || idx >= list.length) {
+        if (tip) tip.style.display = 'none';
+        wuDrawDaily(list, -1);
+        return;
+      }
+      wuDrawDaily(list, idx);
+      const r = list[idx];
+      if (tip) {
+        const row = (dot, lbl, val) => `<div style="display:flex;justify-content:space-between;gap:12px;"><span><i style="display:inline-block;width:7px;height:7px;border-radius:2px;background:${dot};margin-right:5px;"></i>${lbl}</span><strong>${wuNum(val || 0, 2)} m³</strong></div>`;
+        tip.innerHTML = `<div style="font-weight:700;color:#7dd3fc;margin-bottom:4px;border-bottom:1px solid rgba(255,255,255,.14);padding-bottom:3px;">${wuEsc(r.date)} · Total ${wuNum(r['MTR-04'] || 0, 2)} m³</div>`
+          + row('#475569', 'Kawasan', r.unmonitored)
+          + row('#38bdf8', 'WTP', r['MTR-03'])
+          + row('#22d3ee', 'WTRO (+Rej)', Number(r['MTR-01'] || 0) + Number(r.reject_wtro || 0))
+          + row('#2dd4bf', 'Boiler', r['MTR-02'])
+          + row('#818cf8', 'Mess project', r['MTR-06'])
+          + row('#f59e0b', 'Project', r['MTR-05'])
+          + `<div style="margin-top:4px;padding-top:3px;border-top:1px solid rgba(255,255,255,.12);color:#fca5a5;display:flex;justify-content:space-between;"><span>OJI (Inlet 2)</span><strong>${wuNum(r['MTR-07'] || 0, 1)} m³</strong></div>`;
+        tip.style.display = 'block';
+        tip.style.left = `${Math.min(rect.width - 195, Math.max(8, mx + 14))}px`;
+        tip.style.top = '34px';
+      }
+    });
+    cv.addEventListener('mouseleave', () => {
+      if ($('wu-chart-tip')) $('wu-chart-tip').style.display = 'none';
+      if (WU.data?.daily) wuDrawDaily(WU.data.daily, -1);
+    });
+  }
+}
+
+// ---- Location Picker Modal (Gambar 3 — otomatis sembunyikan yang sudah diinput pada tanggal tsb) ----
+function wuRenderLocModal(filter = '') {
+  const cur = $('wu-meter')?.value;
+  const dt = $('wu-date')?.value || wuToday();
+  const done = wuLoggedForDate(dt);
+  const q = filter.trim().toLowerCase();
+  const list = $('wu-loc-list');
+  const avail = WU.meters.filter((m) => m.is_active && !done.has(m.id));
+  const items = avail.filter((m) => !q || `${m.name} ${m.id} ${m.area_note || ''}`.toLowerCase().includes(q));
+  if (!avail.length) {
+    list.innerHTML = `<div style="padding:24px 16px;text-align:center;color:#15803d;font-weight:600;font-size:13.5px;">Semua meteran sudah diinput untuk tanggal ${wuEsc(dt)} ✓<br><span style="color:#64748b;font-weight:400;font-size:12px;">Gunakan tombol Edit di Daily Logs jika ingin mengubah data.</span></div>`;
+    return;
+  }
+  if (!items.length) {
+    list.innerHTML = `<div style="padding:20px 16px;text-align:center;color:#64748b;font-size:13px;">Tidak ada meteran yang cocok dengan pencarian.</div>`;
+    return;
+  }
+  list.innerHTML = items.map((m) => `<label class="wu-loc-item">
+      <input type="radio" name="wu_loc_radio" value="${wuEsc(m.id)}" ${m.id === cur ? 'checked' : ''}>
+      <div>
+        <div style="font-size:15px;font-weight:600;color:#0f172a;">${wuEsc(m.name)}</div>
+        <div style="font-size:11.5px;color:#64748b;">${wuEsc(m.id)} · Stand terakhir: ${wuNum(m.last_reading_m3, m.decimals ?? 2)} m³</div>
+      </div>
+    </label>`).join('');
+}
+
+function wuResetForm() {
+  WU.editId = null;
+  WU.editPrev = null;
+  $('wu-edit-id').value = '';
+  if ($('wu-meter')) $('wu-meter').value = '';
+  $('wu-form-title').textContent = 'Input Data';
+  $('wu-open-loc').disabled = false;
+  $('wu-date').disabled = false;
+  $('wu-photo-group').style.display = '';
+  $('wu-reading').value = '';
+  $('wu-notes').value = '';
+  wuClearPhoto();
+  wuRenderMeterInfo();
+}
+
+function wuClearPhoto() {
+  if (WU.photoUrl) URL.revokeObjectURL(WU.photoUrl);
+  WU.photoUrl = null;
+  if ($('wu-photo')) $('wu-photo').value = '';
+  if ($('wu-photo-prev')) $('wu-photo-prev').style.display = 'none';
+  if ($('wu-photo-lbl')) $('wu-photo-lbl').textContent = 'Tap untuk ambil foto meteran';
+}
+
+async function wuCompress(file) {
+  if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type)) return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas');
+    c.width = Math.round(bmp.width * scale); c.height = Math.round(bmp.height * scale);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    const blob = await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.82));
+    return blob && blob.size < file.size ? new File([blob], 'meter.jpg', { type: 'image/jpeg' }) : file;
+  } catch { return file; }
+}
+
+// ---- Event bindings ----
+document.querySelectorAll('#wu-tabs .wu-tab').forEach((b) => {
+  b.addEventListener('click', () => wuSwitchTab(b.dataset.wutab));
+});
+document.querySelectorAll('#wu-shift-grid .wu-shift-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    document.querySelectorAll('#wu-shift-grid .wu-shift-btn').forEach((x) => x.classList.remove('active'));
+    b.classList.add('active');
+    $('wu-shift').value = b.dataset.shift;
   });
 });
-$('btn-export-water-csv').addEventListener('click', () => {
-  window.location.href = '/api/report?type=water&hours=720&format=csv';
+if ($('wu-open-loc')) {
+  $('wu-open-loc')?.addEventListener('click', () => {
+    $('wu-loc-search').value = '';
+    wuRenderLocModal('');
+    $('wu-loc-modal').style.display = 'flex';
+    setTimeout(() => $('wu-loc-search').focus(), 60);
+  });
+}
+if ($('wu-loc-search')) $('wu-loc-search')?.addEventListener('input', (e) => wuRenderLocModal(e.target.value));
+if ($('wu-loc-list')) {
+  $('wu-loc-list')?.addEventListener('change', (e) => {
+    if (e.target.name === 'wu_loc_radio') {
+      $('wu-meter').value = e.target.value;
+      wuRenderMeterInfo();
+      $('wu-loc-modal').style.display = 'none';
+    }
+  });
+}
+if ($('wu-loc-done')) $('wu-loc-done')?.addEventListener('click', () => { $('wu-loc-modal').style.display = 'none'; });
+if ($('wu-loc-modal')) $('wu-loc-modal')?.addEventListener('click', (e) => { if (e.target.id === 'wu-loc-modal') $('wu-loc-modal').style.display = 'none'; });
+
+if ($('wu-date')) $('wu-date')?.addEventListener('change', () => {
+  if (!WU.editId && $('wu-meter')?.value && wuLoggedForDate($('wu-date').value).has($('wu-meter').value)) {
+    $('wu-meter').value = '';
+  }
+  wuRenderMeterInfo();
+});
+if ($('wu-reading')) $('wu-reading')?.addEventListener('input', wuCalcPreview);
+const wuStep = (dir) => {
+  const m = wuSelectedMeter();
+  const dec = m ? (m.decimals ?? 2) : 2;
+  const step = dec === 0 ? 1 : dec === 3 ? 0.01 : 0.1;
+  const cur = Number(String($('wu-reading').value || '0').replace(',', '.')) || (m ? m.last_reading_m3 : 0);
+  $('wu-reading').value = Math.max(0, cur + dir * step).toFixed(dec);
+  wuCalcPreview();
+};
+if ($('wu-dec-btn')) $('wu-dec-btn')?.addEventListener('click', () => wuStep(-1));
+if ($('wu-inc-btn')) $('wu-inc-btn')?.addEventListener('click', () => wuStep(1));
+
+if ($('wu-month')) $('wu-month')?.addEventListener('change', (e) => { WU.month = e.target.value || wuToday().slice(0, 7); loadWaterView(); });
+if ($('wu-filter-meter')) $('wu-filter-meter')?.addEventListener('change', loadWaterView);
+if ($('wu-log-search')) $('wu-log-search')?.addEventListener('input', () => wuRenderLogs(WU.data?.logs || [], wuCan('water_view')));
+if ($('wu-export')) $('wu-export')?.addEventListener('click', () => { window.location.href = `/api/water-usage/export?month=${encodeURIComponent(WU.month || wuToday().slice(0, 7))}`; });
+if ($('wu-bill-prev')) $('wu-bill-prev')?.addEventListener('click', () => { if (WU.billIdx > 0) { WU.billIdx--; wuRenderBillingCard(); } });
+if ($('wu-bill-next')) $('wu-bill-next')?.addEventListener('click', () => { if (WU.billIdx < (WU.data?.billing_list?.length || 1) - 1) { WU.billIdx++; wuRenderBillingCard(); } });
+if ($('wu-fab')) $('wu-fab')?.addEventListener('click', () => { wuResetForm(); wuSwitchTab('input'); });
+if ($('wu-btn-new')) $('wu-btn-new')?.addEventListener('click', () => { wuResetForm(); wuSwitchTab('input'); });
+if ($('wu-cancel')) $('wu-cancel')?.addEventListener('click', () => { wuResetForm(); wuSwitchTab('logs'); });
+window.addEventListener('resize', () => { if (STATE.currentView === 'water' && WU.tab === 'dash' && WU.data?.daily) wuDrawDaily(WU.data.daily); });
+
+if ($('wu-photo')) {
+  $('wu-photo')?.addEventListener('change', (e) => {
+    const f = e.target.files?.[0];
+    if (!f) return wuClearPhoto();
+    if (f.size > 8 * 1024 * 1024) { toast('Ukuran foto maksimal 8 MB', 'bad'); return wuClearPhoto(); }
+    if (WU.photoUrl) URL.revokeObjectURL(WU.photoUrl);
+    WU.photoUrl = URL.createObjectURL(f);
+    $('wu-photo-img').src = WU.photoUrl;
+    $('wu-photo-prev').style.display = 'block';
+    $('wu-photo-lbl').textContent = 'Tap untuk ganti foto';
+  });
+  $('wu-photo-clear')?.addEventListener('click', wuClearPhoto);
+}
+
+if ($('wu-form')) {
+  $('wu-form')?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const m = wuSelectedMeter();
+    const raw = ($('wu-reading').value || '').trim();
+    const pic = ($('wu-pic').value || '').trim();
+    if (!m) return toast('Pilih Lokasi Meteran dulu', 'bad');
+    if (!raw) return toast('Isi Angka Meteran', 'bad');
+    if (!pic) return toast('Isi nama PIC', 'bad');
+
+    const dec = m.decimals ?? 2;
+    const prev = WU.editId ? WU.editPrev : Number(m.last_reading_m3);
+    const norm = wuNormalizeReading(raw, prev, dec);
+    if (norm.value == null) return toast('Format angka meteran tidak valid', 'bad');
+    const usage = norm.value - prev;
+    if (usage < 0 && !confirm(`Angka (${wuNum(norm.value, dec)}) lebih kecil dari stand lalu (${wuNum(prev, dec)}). Tetap simpan?`)) return;
+    if (usage > m.daily_limit_m3 && !confirm(`Pemakaian ${wuNum(usage, dec)} m³ melebihi batas wajar ${m.daily_limit_m3} m³. Tetap simpan?`)) return;
+
+    localStorage.setItem('wu_last_pic', pic);
+    const btn = $('wu-submit');
+    btn.disabled = true; btn.textContent = 'Saving...';
+    try {
+      let out;
+      if (WU.editId) {
+        out = await api(`/api/water-usage/logs/${WU.editId}`, {
+          method: 'PUT',
+          body: JSON.stringify({ shift: $('wu-shift').value, reading_m3: raw, pic_name: pic, notes: $('wu-notes').value }),
+        });
+        toast(`Updated: ${m.name} → ${wuNum(out.log.reading_m3, dec)} m³`, 'ok');
+      } else {
+        const fd = new FormData();
+        fd.append('meter_id', m.id);
+        fd.append('log_date', $('wu-date').value);
+        fd.append('shift', $('wu-shift').value);
+        fd.append('reading_m3', raw);
+        fd.append('pic_name', pic);
+        fd.append('notes', $('wu-notes').value);
+        const f = $('wu-photo').files?.[0];
+        if (f) fd.append('photo', await wuCompress(f));
+        const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const res = await fetch('/api/water-usage/logs', {
+          method: 'POST', body: fd, credentials: 'same-origin',
+          headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest', 'X-CSRF-TOKEN': csrf },
+        });
+        out = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          const msg = out.errors ? Object.values(out.errors).flat()[0] : (out.error || out.message || `HTTP ${res.status}`);
+          throw new Error(msg);
+        }
+        toast(`Tersimpan: ${m.name} (${wuNum(out.log.usage_m3, dec)} m³)${out.auto_corrected ? ' · Auto-koma' : ''}`, out.log.validation_status === 'OK' ? 'ok' : 'info');
+      }
+      WU.cache = {};
+      wuResetForm();
+      wuSwitchTab('logs');
+      await loadWaterView();
+    } catch (err) {
+      toast(`Gagal simpan: ${err.message}`, 'bad');
+    } finally {
+      btn.disabled = false; btn.textContent = 'Save';
+    }
+  });
+}
+
+document.addEventListener('click', async (e) => {
+  const ph = e.target.closest('[data-wu-photo]');
+  if (ph) { $('wu-photo-modal-img').src = ph.dataset.wuPhoto; $('wu-photo-modal').style.display = 'flex'; return; }
+  if (e.target.closest('#wu-photo-modal')) { $('wu-photo-modal').style.display = 'none'; return; }
+
+  const ed = e.target.closest('[data-wu-edit]');
+  if (ed) {
+    const log = (WU.data?.logs || []).find((x) => String(x.id) === ed.dataset.wuEdit);
+    if (!log) return;
+    WU.editId = log.id;
+    WU.editPrev = log.prev_reading_m3;
+    $('wu-edit-id').value = log.id;
+    $('wu-form-title').textContent = `Edit Data — ${log.meter_name || log.meter_id}`;
+    $('wu-date').value = log.log_date;
+    $('wu-date').disabled = true;
+    $('wu-shift').value = log.shift;
+    document.querySelectorAll('#wu-shift-grid .wu-shift-btn').forEach((x) => x.classList.toggle('active', x.dataset.shift === log.shift));
+    $('wu-meter').value = log.meter_id;
+    $('wu-open-loc').disabled = true;
+    $('wu-photo-group').style.display = 'none';
+    $('wu-reading').value = String(log.reading_m3);
+    $('wu-pic').value = log.officer_name || '';
+    $('wu-notes').value = log.notes || '';
+    wuRenderMeterInfo();
+    wuSwitchTab('input');
+    return;
+  }
+
+  const del = e.target.closest('[data-wu-del]');
+  if (del) {
+    if (!confirm('Hapus inputan ini?')) return;
+    try {
+      await api(`/api/water-usage/logs/${del.dataset.wuDel}`, { method: 'DELETE' });
+      WU.cache = {};
+      toast('Inputan dihapus', 'ok');
+      loadWaterView();
+    } catch (err) { toast(err.message, 'bad'); }
+  }
 });
 
 // ---------------------------------------------------------------- Trend & Historis
@@ -1038,21 +1882,21 @@ function renderTrendChips(rooms) {
   });
 }
 
-$('trend-select-cleanrooms').addEventListener('click', (e) => {
+$('trend-select-cleanrooms')?.addEventListener('click', (e) => {
   e.preventDefault();
   if (!STATE.overview) return;
   STATE.selectedTrendRooms = new Set(STATE.overview.rooms.filter((r) => r.area === 'cleanroom').map((r) => r.id));
   renderTrendChips(STATE.overview.rooms);
   loadTrendView();
 });
-$('trend-select-offices').addEventListener('click', (e) => {
+$('trend-select-offices')?.addEventListener('click', (e) => {
   e.preventDefault();
   if (!STATE.overview) return;
   STATE.selectedTrendRooms = new Set(STATE.overview.rooms.filter((r) => r.area === 'office').map((r) => r.id));
   renderTrendChips(STATE.overview.rooms);
   loadTrendView();
 });
-$('trend-select-all').addEventListener('click', (e) => {
+$('trend-select-all')?.addEventListener('click', (e) => {
   e.preventDefault();
   if (!STATE.overview) return;
   STATE.selectedTrendRooms = new Set(STATE.overview.rooms.map((r) => r.id));
@@ -1112,12 +1956,54 @@ async function loadTrendView() {
   }).join('');
 }
 
-// ---------------------------------------------------------------- Alarms & Event Log
+// ---------------------------------------------------------------- Live Data Log + Alarms & Event Log
+async function loadDataLogTable() {
+  const roomSel = $('datalog-room');
+  const hoursSel = $('datalog-hours');
+  if (!roomSel || !$('datalog-tbody')) return;
+  if (roomSel.options.length <= 1 && STATE.overview?.rooms?.length) {
+    roomSel.innerHTML = `<option value="all">All Zones (${STATE.overview.rooms.length})</option>` +
+      STATE.overview.rooms.map((r) => `<option value="${r.id}">${r.name}</option>`).join('');
+  }
+  const room = roomSel.value || 'all';
+  const hours = hoursSel ? hoursSel.value : '24';
+  try {
+    const rep = await api(`/api/report?type=raw&hours=${hours}&rooms=${room}`);
+    if ($('datalog-meta')) {
+      $('datalog-meta').textContent = `${rep.rows.length} rekaman terbaru · ${fmtTime(rep.from)} s/d ${fmtTime(rep.to)}`;
+    }
+    $('datalog-tbody').innerHTML = rep.rows.slice(0, 300).map((r) => {
+      const isDev = r.status === 'DEVIATION';
+      return `<tr>
+        <td class="mono" style="font-size:11.5px;white-space:nowrap;">${r.time_wib}</td>
+        <td style="font-weight:600;">${r.zone}</td>
+        <td class="mono" style="font-weight:700;color:${isDev ? '#ef4444' : '#38bdf8'};">${r.temp_pv_c} °C</td>
+        <td class="mono" style="color:#2dd4bf;">${r.rh_pv_pct ?? '--'} %</td>
+        <td class="mono" style="color:#94a3b8;">${r.min_spec} – ${r.max_spec} °C</td>
+        <td><span class="state-tag ${isDev ? 'state-bad' : 'state-ok'}">${r.status}</span></td>
+      </tr>`;
+    }).join('') || '<tr><td colspan="6" style="text-align:center;color:#8e9299;padding:18px;">Belum ada data log pada rentang ini.</td></tr>';
+  } catch (e) {
+    $('datalog-tbody').innerHTML = `<tr><td colspan="6" style="text-align:center;color:#ef4444;padding:18px;">Gagal memuat data log: ${e.message}</td></tr>`;
+  }
+}
+
+if ($('datalog-room')) $('datalog-room')?.addEventListener('change', loadDataLogTable);
+if ($('datalog-hours')) $('datalog-hours')?.addEventListener('change', loadDataLogTable);
+if ($('btn-datalog-refresh')) $('btn-datalog-refresh')?.addEventListener('click', loadDataLogTable);
+if ($('btn-datalog-csv')) $('btn-datalog-csv')?.addEventListener('click', () => {
+  const room = $('datalog-room')?.value || 'all';
+  const hours = $('datalog-hours')?.value || '24';
+  window.location.href = `/api/report?type=raw&hours=${hours}&rooms=${room}&format=csv`;
+  toast('Downloading Live Data Log CSV...', 'ok');
+});
+
 async function loadAlarmsView() {
+  loadDataLogTable();
   const [alarms, notifs, audits] = await Promise.all([
-    api(`/api/alarms?status=${STATE.alarmFilter}&days=30`),
-    api('/api/notifications'),
-    api('/api/audit'),
+    api(`/api/alarms?status=${STATE.alarmFilter}&days=30`).catch(() => []),
+    api('/api/notifications').catch(() => []),
+    api('/api/audit').catch(() => []),
   ]);
 
   $('alarms-tbody').innerHTML = alarms.map((a) => {
@@ -1177,10 +2063,10 @@ window.openAckModal = (id, roomName, typeLabel, val) => {
 document.querySelectorAll('.ack-tpl').forEach((b) => {
   b.addEventListener('click', () => { $('ack-note-input').value = b.dataset.text; });
 });
-$('btn-close-ack').addEventListener('click', () => $('modal-ack').classList.add('hidden'));
-$('btn-cancel-ack').addEventListener('click', () => $('modal-ack').classList.add('hidden'));
+$('btn-close-ack')?.addEventListener('click', () => $('modal-ack').classList.add('hidden'));
+$('btn-cancel-ack')?.addEventListener('click', () => $('modal-ack').classList.add('hidden'));
 
-$('btn-submit-ack').addEventListener('click', async () => {
+$('btn-submit-ack')?.addEventListener('click', async () => {
   if (!STATE.ackTargetId) return;
   try {
     await api(`/api/alarms/${STATE.ackTargetId}/ack`, {
@@ -1197,7 +2083,7 @@ $('btn-submit-ack').addEventListener('click', async () => {
   }
 });
 
-$('btn-test-tg-quick').addEventListener('click', async () => {
+$('btn-test-tg-quick')?.addEventListener('click', async () => {
   try {
     await api('/api/settings/test', { method: 'POST', body: JSON.stringify({ channel: 'telegram' }) });
     toast('Telegram test notification logged', 'ok');
@@ -1208,36 +2094,90 @@ $('btn-test-tg-quick').addEventListener('click', async () => {
 });
 
 // ---------------------------------------------------------------- Reports View
-async function loadReportPreview() {
-  const type = $('rep-type').value;
-  const hours = $('rep-hours').value;
-  const room = $('rep-room').value;
-  const rep = await api(`/api/report?type=${type}&hours=${hours}&rooms=${room}`);
-  $('rep-meta-info').textContent = `${rep.rows.length} rows · Period ${fmtTime(rep.from)} to ${fmtTime(rep.to)} · Prepared by ${rep.by}`;
-  $('rep-thead').innerHTML = `<tr>${rep.columns.map((c) => `<th>${c.replaceAll('_', ' ').toUpperCase()}</th>`).join('')}</tr>`;
-  $('rep-tbody').innerHTML = rep.rows.slice(0, 250).map((r) => `<tr>${rep.columns.map((c) => {
-    const v = r[c] ?? '--';
-    if (v === 'DEVIATION' || v === 'ACTIVE') return `<td><span class="state-tag state-bad">${v}</span></td>`;
-    if (v === 'IN-SPEC' || v === 'CLEARED') return `<td><span class="state-tag state-ok">${v}</span></td>`;
-    return `<td class="mono" style="font-size:12px;">${v}</td>`;
-  }).join('')}</tr>`).join('');
+const REP_TYPE_INFO = {
+  env: 'Hourly Summary: Rata-rata (Avg), Minimum, dan Maksimum suhu & RH per jam untuk rekap harian/mingguan.',
+  raw: 'Raw Datalog: Semua rekaman mentah PV Suhu & RH per waktu pencatatan (ideal untuk audit detail di Excel).',
+  alarm: 'Alarm & Deviation History: Daftar kejadian alarm / suhu keluar batas spec beserta statusnya.',
+};
+
+function toLocalInputValue(dateObj) {
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${dateObj.getFullYear()}-${pad(dateObj.getMonth() + 1)}-${pad(dateObj.getDate())}T${pad(dateObj.getHours())}:${pad(dateObj.getMinutes())}`;
 }
 
-$('btn-preview-report').addEventListener('click', loadReportPreview);
-$('rep-type').addEventListener('change', loadReportPreview);
-$('rep-hours').addEventListener('change', loadReportPreview);
-$('rep-room').addEventListener('change', loadReportPreview);
-$('btn-download-csv').addEventListener('click', () => {
-  window.location.href = `/api/report?type=${$('rep-type').value}&hours=${$('rep-hours').value}&rooms=${$('rep-room').value}&format=csv`;
+function buildReportQuery() {
+  const type = $('rep-type').value;
+  const hoursVal = $('rep-hours').value;
+  const room = $('rep-room').value;
+  const params = new URLSearchParams({ type, rooms: room });
+  if (hoursVal === 'custom') {
+    const fromVal = $('rep-from')?.value;
+    const toVal = $('rep-to')?.value;
+    if (fromVal) params.set('from', String(new Date(fromVal).getTime()));
+    if (toVal) params.set('to', String(new Date(toVal).getTime()));
+  } else {
+    params.set('hours', hoursVal);
+  }
+  return params.toString();
+}
+
+function syncReportCustomCalendar() {
+  const box = $('rep-custom-range');
+  if (!box) return;
+  const isCustom = $('rep-hours').value === 'custom';
+  box.style.display = isCustom ? 'flex' : 'none';
+  if (isCustom && (!$('rep-from').value || !$('rep-to').value)) {
+    const now = new Date();
+    const yest = new Date(now.getTime() - 24 * 3600 * 1000);
+    $('rep-from').value = toLocalInputValue(yest);
+    $('rep-to').value = toLocalInputValue(now);
+  }
+}
+
+async function loadReportPreview() {
+  const type = $('rep-type').value;
+  const descEl = $('rep-type-desc');
+  if (descEl) descEl.textContent = REP_TYPE_INFO[type] || '';
+  syncReportCustomCalendar();
+  $('rep-meta-info').textContent = 'Loading report preview...';
+  try {
+    const rep = await api(`/api/report?${buildReportQuery()}`);
+    $('rep-meta-info').textContent = `${rep.rows.length} rows · Period ${fmtTime(rep.from)} to ${fmtTime(rep.to)} · Prepared by ${rep.by}`;
+    $('rep-thead').innerHTML = `<tr>${rep.columns.map((c) => `<th>${c.replaceAll('_', ' ').toUpperCase()}</th>`).join('')}</tr>`;
+    if (!rep.rows.length) {
+      $('rep-tbody').innerHTML = `<tr><td colspan="${rep.columns.length}" style="text-align:center;color:#94a3b8;padding:24px;">No data found for the selected zone &amp; date range.</td></tr>`;
+      return;
+    }
+    $('rep-tbody').innerHTML = rep.rows.slice(0, 300).map((r) => `<tr>${rep.columns.map((c) => {
+      const v = r[c] ?? '--';
+      if (v === 'DEVIATION' || v === 'ACTIVE') return `<td><span class="state-tag state-bad">${v}</span></td>`;
+      if (v === 'IN-SPEC' || v === 'CLEARED') return `<td><span class="state-tag state-ok">${v}</span></td>`;
+      return `<td class="mono" style="font-size:12px;">${v}</td>`;
+    }).join('')}</tr>`).join('');
+  } catch (err) {
+    $('rep-meta-info').textContent = `Error: ${err.message}`;
+    toast(err.message, 'bad');
+  }
+}
+
+$('btn-preview-report')?.addEventListener('click', loadReportPreview);
+$('rep-type')?.addEventListener('change', loadReportPreview);
+$('rep-hours')?.addEventListener('change', () => { syncReportCustomCalendar(); loadReportPreview(); });
+$('rep-room')?.addEventListener('change', loadReportPreview);
+if ($('rep-from')) $('rep-from')?.addEventListener('change', loadReportPreview);
+if ($('rep-to')) $('rep-to')?.addEventListener('change', loadReportPreview);
+$('btn-download-csv')?.addEventListener('click', () => {
+  window.location.href = `/api/report?${buildReportQuery()}&format=csv`;
   toast('Downloading CSV compliance report...', 'ok');
 });
-$('btn-print-report').addEventListener('click', () => {
+$('btn-print-report')?.addEventListener('click', () => {
   const titleMap = {
-    env: 'ENVIRONMENTAL MONITORING REPORT (TEMPERATURE & RELATIVE HUMIDITY)',
-    alarm: 'DEVIATION, ALARM & CORRECTIVE ACTION (CAPA) REPORT',
-    water: 'CITY WATER UTILITY CONSUMPTION REPORT (DN25 TOTALIZER)',
+    env: 'HOURLY ENVIRONMENTAL MONITORING SUMMARY (TEMP & RH)',
+    raw: 'RAW ENVIRONMENTAL DATALOG REPORT (PV TEMP & RH)',
+    alarm: 'ALARM & DEVIATION HISTORY REPORT',
   };
   const win = window.open('', '_blank');
+  if (!win) return toast('Pop-up blocked! Izinkan pop-up untuk Print / Save PDF.', 'warn');
   win.document.write(`<!DOCTYPE html><html><head><title>Oneject BMS Compliance Report</title>
     <style>
       body{font-family:Arial,sans-serif;padding:24px;color:#111;font-size:12px}
@@ -1250,7 +2190,7 @@ $('btn-print-report').addEventListener('click', () => {
       .sign div{width:190px}
     </style></head><body>
     <h1>PT ONEJECT INDONESIA — BUILDING MANAGEMENT SYSTEM (BMS)</h1>
-    <h2>${titleMap[$('rep-type').value]}</h2>
+    <h2>${titleMap[$('rep-type').value] || 'BMS COMPLIANCE REPORT'}</h2>
     <div>${$('rep-meta-info').textContent}</div>
     ${$('rep-preview-table').outerHTML}
     <div class="sign">
@@ -1320,7 +2260,7 @@ window.saveRoomConfig = async (roomId) => {
   }
 };
 
-$('btn-save-settings').addEventListener('click', async () => {
+$('btn-save-settings')?.addEventListener('click', async () => {
   try {
     await api('/api/settings', {
       method: 'PUT',
@@ -1340,21 +2280,21 @@ $('btn-save-settings').addEventListener('click', async () => {
   }
 });
 
-$('btn-test-telegram').addEventListener('click', async () => {
+$('btn-test-telegram')?.addEventListener('click', async () => {
   try {
     await api('/api/settings/test', { method: 'POST', body: JSON.stringify({ channel: 'telegram' }) });
     toast('Telegram test dispatched to alert log', 'ok');
   } catch (e) { toast(e.message, 'bad'); }
 });
 
-$('btn-test-email').addEventListener('click', async () => {
+$('btn-test-email')?.addEventListener('click', async () => {
   try {
     await api('/api/settings/test', { method: 'POST', body: JSON.stringify({ channel: 'email' }) });
     toast('Escalation email test dispatched to alert log', 'ok');
   } catch (e) { toast(e.message, 'bad'); }
 });
 
-$('btn-save-user').addEventListener('click', async () => {
+$('btn-save-user')?.addEventListener('click', async () => {
   try {
     await api('/api/users', {
       method: 'POST',
@@ -1373,6 +2313,198 @@ $('btn-save-user').addEventListener('click', async () => {
   } catch (e) { toast(e.message, 'bad'); }
 });
 
+// ---------------------------------------------------------------- Instant Sign Out + Real Fullscreen + Strict TV Mode
+let POLL_TIMER_1 = null;
+let POLL_TIMER_2 = null;
+
+function instantLogout() {
+  if (POLL_TIMER_1) clearInterval(POLL_TIMER_1);
+  if (POLL_TIMER_2) clearInterval(POLL_TIMER_2);
+  if (document.fullscreenElement && document.exitFullscreen) {
+    document.exitFullscreen().catch(() => {});
+  }
+  const btn = $('btn-logout-direct');
+  if (btn) { btn.disabled = true; btn.textContent = 'Exiting...'; }
+  // Direct GET /logout clears session & redirects in one shot without waiting behind background polls
+  window.location.replace('/logout');
+}
+
+if ($('btn-logout-direct')) {
+  $('btn-logout-direct')?.addEventListener('click', instantLogout);
+}
+
+// True browser fullscreen toggle (100% full screen without browser bar!)
+if ($('btn-fullscreen')) {
+  $('btn-fullscreen')?.addEventListener('click', async () => {
+    try {
+      if (!document.fullscreenElement) {
+        await document.documentElement.requestFullscreen();
+      } else {
+        await document.exitFullscreen();
+      }
+    } catch (e) {
+      toast('Tekan F11 untuk Fullscreen penuh di browser ini', 'info');
+    }
+  });
+  document.addEventListener('fullscreenchange', () => {
+    const b = $('btn-fullscreen');
+    if (b) b.textContent = document.fullscreenElement ? 'Exit Full' : 'Fullscreen';
+  });
+}
+
+// ---------------------------------------------------------------- Gemini AI Plant Briefing
+async function runAiBriefing(promptText) {
+  const box = $('ai-output-box');
+  const badge = $('ai-engine-badge');
+  const btn = $('btn-ask-ai');
+  if (!box) return;
+  if (btn) { btn.disabled = true; btn.textContent = 'Analyzing...'; }
+  if (badge) badge.textContent = 'Generating...';
+  box.textContent = 'Mengambil data live 14 ruangan dari PostgreSQL dan menyusun ringkasan...';
+  try {
+    const res = await api('/api/ai/summary', {
+      method: 'POST',
+      body: JSON.stringify({ prompt: promptText || '' }),
+    });
+    if (badge) badge.textContent = res.source === 'gemini' ? `Gemini (${res.model})` : 'Live BMS Engine';
+    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const html = esc(res.summary || '')
+      .replace(/^### (.+)$/gm, '<div style="font-size:15px;font-weight:700;color:#38BDF8;margin:4px 0 8px;">$1</div>')
+      .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#F8FAFC;">$1</strong>');
+    box.innerHTML = `<div style="font-size:11px;color:#64748B;margin-bottom:8px;" class="mono">Generated: ${res.generated_at} · Engine: ${res.model}</div>${html}`;
+  } catch (e) {
+    box.textContent = `Gagal menghasilkan ringkasan AI: ${e.message}`;
+    if (badge) badge.textContent = 'Error';
+    toast(e.message, 'bad');
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = 'Generate AI Summary'; }
+  }
+}
+
+if ($('btn-ask-ai')) {
+  $('btn-ask-ai')?.addEventListener('click', () => runAiBriefing($('ai-prompt-input')?.value?.trim()));
+}
+document.querySelectorAll('.ai-quick-btn').forEach((b) => {
+  b.addEventListener('click', () => {
+    if ($('ai-prompt-input')) $('ai-prompt-input').value = b.dataset.q || '';
+    runAiBriefing(b.dataset.q || '');
+  });
+});
+
+// ---------------------------------------------------------------- User & Access Checklist (IT-Eng)
+let RBAC_CACHE = { accounts: [], catalog: {}, presets: {} };
+
+function renderRbacPermCheckboxes(selectedPerms = []) {
+  const grid = $('rbac-perm-grid');
+  if (!grid) return;
+  const set = new Set(selectedPerms);
+  grid.innerHTML = Object.entries(RBAC_CACHE.catalog).map(([key, label]) => `
+    <label style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:#0B0F17;border:1px solid #1E293B;border-radius:5px;font-size:12px;color:#E2E8F0;cursor:pointer;">
+      <input type="checkbox" class="rbac-perm-chk" value="${key}" ${set.has(key) ? 'checked' : ''} />
+      <span>${label}</span>
+    </label>
+  `).join('');
+}
+
+async function loadRbacUsersView() {
+  const tbody = $('rbac-users-tbody');
+  if (!tbody) return;
+  try {
+    const data = await api('/api/users');
+    RBAC_CACHE = data;
+    tbody.innerHTML = data.accounts.map((u) => {
+      const chips = (u.permissions || []).slice(0, 5).map((p) =>
+        `<span class="state-tag state-neutral" style="font-size:10px;margin:1px;">${data.catalog[p] || p}</span>`
+      ).join('') + ((u.permissions || []).length > 5 ? ` <span class="mono" style="font-size:10.5px;color:#94a3b8;">+${u.permissions.length - 5} lainnya</span>` : '');
+      const delBtn = (u.username !== 'iteng' && u.username !== STATE.me?.username)
+        ? `<button class="btn btn-xs btn-danger" onclick="deleteRbacUser('${u.username}')">Hapus</button>` : '';
+      return `<tr>
+        <td class="mono" style="font-weight:600;color:#38BDF8;">${u.username}</td>
+        <td>${u.name}</td>
+        <td><span class="state-tag state-ok">${u.role_label}</span></td>
+        <td>${chips}</td>
+        <td><span class="state-tag ${u.is_active ? 'state-ok' : 'state-bad'}">${u.is_active ? 'AKTIF' : 'NONAKTIF'}</span></td>
+        <td style="white-space:nowrap;display:flex;gap:5px;">
+          <button class="btn btn-xs btn-primary" onclick="editRbacUser('${u.username}')">Edit</button>
+          ${delBtn}
+        </td>
+      </tr>`;
+    }).join('');
+    if (!$('rbac-perm-grid').children.length) {
+      const defRole = $('rbac-role')?.value || 'teknisi';
+      renderRbacPermCheckboxes(data.presets[defRole]?.perms || []);
+    }
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:#ef4444;padding:18px;">${e.message}</td></tr>`;
+  }
+}
+
+window.editRbacUser = (username) => {
+  const u = RBAC_CACHE.accounts.find((x) => x.username === username);
+  if (!u) return;
+  $('rbac-form-title').textContent = `Edit Akun: ${u.username}`;
+  $('rbac-username').value = u.username;
+  $('rbac-username').readOnly = true;
+  $('rbac-name').value = u.name;
+  $('rbac-role').value = u.role;
+  $('rbac-pass').value = '';
+  $('rbac-active').checked = !!u.is_active;
+  renderRbacPermCheckboxes(u.permissions || []);
+  $('rbac-form-title').scrollIntoView({ behavior: 'smooth', block: 'center' });
+};
+
+window.deleteRbacUser = async (username) => {
+  if (!confirm(`Hapus akun "${username}"?`)) return;
+  try {
+    await api(`/api/users/${encodeURIComponent(username)}`, { method: 'DELETE' });
+    toast(`Akun ${username} dihapus`, 'ok');
+    loadRbacUsersView();
+  } catch (e) { toast(e.message, 'bad'); }
+};
+
+if ($('btn-new-user-reset')) {
+  $('btn-new-user-reset')?.addEventListener('click', () => {
+    $('rbac-form-title').textContent = 'Tambah Akun Baru & Checklist Hak Akses';
+    $('rbac-username').value = '';
+    $('rbac-username').readOnly = false;
+    $('rbac-name').value = '';
+    $('rbac-role').value = 'teknisi';
+    $('rbac-pass').value = '';
+    $('rbac-active').checked = true;
+    renderRbacPermCheckboxes(RBAC_CACHE.presets?.teknisi?.perms || ['water_input']);
+  });
+}
+
+if ($('rbac-role')) {
+  $('rbac-role')?.addEventListener('change', () => {
+    const r = $('rbac-role').value;
+    renderRbacPermCheckboxes(RBAC_CACHE.presets?.[r]?.perms || []);
+  });
+}
+
+if ($('btn-rbac-save')) {
+  $('btn-rbac-save')?.addEventListener('click', async () => {
+    const selectedPerms = Array.from(document.querySelectorAll('.rbac-perm-chk:checked')).map((el) => el.value);
+    try {
+      await api('/api/users', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: $('rbac-username').value.trim(),
+          name: $('rbac-name').value.trim(),
+          role: $('rbac-role').value,
+          password: $('rbac-pass').value || null,
+          is_active: $('rbac-active').checked,
+          permissions: selectedPerms,
+        }),
+      });
+      toast('Akun & checklist hak akses berhasil disimpan!', 'ok');
+      $('rbac-username').readOnly = false;
+      $('rbac-pass').value = '';
+      loadRbacUsersView();
+    } catch (e) { toast(e.message, 'bad'); }
+  });
+}
+
 // ---------------------------------------------------------------- Init
 window.addEventListener('resize', () => {
   if (STATE.currentView === 'overview') loadOverviewCharts();
@@ -1384,19 +2516,390 @@ window.addEventListener('resize', () => {
   applyTheme(STATE.theme);
   try {
     const me = await api('/api/me');
+    if (!me || !me.authenticated) {
+      window.location.href = '/login';
+      return;
+    }
     STATE.me = me;
     applyPOV(me.role);
+    if (me.role === 'teknisi') {
+      applyTheme('light');
+      if ($('btn-fullscreen')) $('btn-fullscreen').style.display = 'none';
+      if ($('btn-tv-mode')) $('btn-tv-mode').style.display = 'none';
+    }
+
+    // Auto-launch TV Mode when opened via /tv or tv_mode account (sidebar stays permanently hidden!)
+    const urlParams = new URLSearchParams(window.location.search);
+    if (urlParams.get('tv') === '1' || me.role === 'tv_mode') {
+      document.body.classList.add('tv-mode');
+      if ($('btn-tv-mode')) {
+        // In dedicated TV Mode account, hide Exit TV toggle so sidebar never pops out — use Fullscreen & Sign Out instead
+        if (me.role === 'tv_mode') $('btn-tv-mode').style.display = 'none';
+        else $('btn-tv-mode').textContent = 'Exit TV';
+      }
+    }
+
+    // If user (e.g. Teknisi) doesn't have 'overview' permission, land on their first allowed view!
+    const perms = me.permissions || [];
+    if (me.role !== 'it_eng' && !perms.includes('overview')) {
+      const firstNav = Array.from(document.querySelectorAll('#sidebar-nav .nav-item')).find((li) => li.style.display !== 'none');
+      if (firstNav && firstNav.dataset.view) {
+        switchView(firstNav.dataset.view);
+      }
+    }
   } catch {
-    applyPOV('director');
+    window.location.href = '/login';
+    return;
   }
-  await pollOverview();
-  await loadOverviewCharts();
-  await loadExecRecentAlarms();
-  setInterval(pollOverview, 2500);
-  setInterval(() => {
+  const canOv = STATE.me?.role === 'it_eng' || (STATE.me?.permissions || []).includes('overview');
+  if (canOv) {
+    pollOverview(true);
     if (STATE.currentView === 'overview') {
       loadOverviewCharts();
       loadExecRecentAlarms();
     }
-  }, 10000);
+    POLL_TIMER_1 = setInterval(() => pollOverview(false), 5000);
+    POLL_TIMER_2 = setInterval(() => {
+      if (STATE.currentView === 'overview') {
+        loadOverviewCharts();
+        loadExecRecentAlarms();
+      }
+    }, 15000);
+  }
 })();
+
+
+// ---------------------------------------------------------------- Energy & PLTS (kWh) SCADA Module
+const EN = { data: null, month: '2026-12', cache: {}, group: 0, search: '' };
+
+async function loadEnergyView() {
+  if ($('en-month') && $('en-month').value) EN.month = $('en-month').value;
+  if (EN.cache[EN.month]) renderEnergyView(EN.cache[EN.month]);
+  try {
+    const d = await api(`/api/energy/dashboard?month=${encodeURIComponent(EN.month)}`);
+    EN.data = d;
+    EN.cache[EN.month] = d;
+    renderEnergyView(d);
+  } catch (err) {
+    if (!EN.cache[EN.month]) toast(`Energy: ${err.message}`, 'bad');
+  }
+}
+
+function renderEnergyView(d) {
+  const s = d.summary || {};
+  $('en-k-grid').textContent = wuNum(s.grid_kwh, 0);
+  $('en-k-grid-sub').textContent = `Total Plant: ${wuNum(s.total_plant_kwh, 0)} kWh`;
+  $('en-k-plts').textContent = wuNum(s.plts_kwh, 0);
+  $('en-k-solar-pct').textContent = `${wuNum(s.solar_pct, 1)}% dari total energi pabrik`;
+  $('en-k-peak').textContent = wuNum(s.peak_kw, 0);
+  $('en-k-days').textContent = `${s.days_logged || 0} hari tercatat`;
+  $('en-k-cost').textContent = 'Rp ' + Math.round(s.est_pln_cost_rp || 0).toLocaleString('id-ID');
+  $('en-k-save').textContent = 'Hemat PLTS: Rp ' + Math.round(s.est_plts_saving_rp || 0).toLocaleString('id-ID');
+  $('en-chart-title').textContent = `Pemakaian Listrik Harian (${d.month_label || EN.month}) — PLN Grid vs PLTS`;
+  $('en-latest-dt').textContent = d.latest_date ? `Data s/d ${d.latest_date}` : '--';
+
+  // Top Consumers Horizontal Bar Ranking
+  const top = d.top_consumers || [];
+  const maxC = Math.max(1, ...top.map((x) => x.month_kwh || 0));
+  $('en-top-list').innerHTML = top.map((m) => {
+    const pct = Math.min(100, Math.max(2, ((m.month_kwh || 0) / maxC) * 100));
+    return `<div class="en-rank-row">
+      <div style="font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${wuEsc(m.name)}">${wuEsc(m.name)}</div>
+      <div class="en-rank-track"><div class="en-rank-fill" style="width:${pct.toFixed(1)}%;"></div></div>
+      <div style="text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;color:#0369a1;">${wuNum(m.month_kwh, 0)}</div>
+    </div>`;
+  }).join('');
+
+  // Header badge (62 meters, 54 O, 8 M)
+  if ($('en-src-badge')) {
+    $('en-src-badge').textContent = `PG62 · ${d.total_meters || 62} Meter (${d.operational_count || 54} O · ${d.maintenance_count || 8} M)`;
+  }
+
+  // EM 1–EM 8 Filter Pills
+  const gp = $('en-group-pills');
+  if (gp) {
+    const groups = d.em_groups || [];
+    const pills = [
+      `<button type="button" class="en-gpill ${EN.group === 0 ? 'active' : ''}" data-engroup="0">Semua (${d.total_meters || 62})</button>`,
+      ...groups.map((g) => `<button type="button" class="en-gpill ${EN.group === g.group ? 'active' : ''}" data-engroup="${g.group}">${wuEsc(g.code)} ${wuEsc(g.name)} (${g.total})${g.maintenance > 0 ? `<span class="m-tag">${g.maintenance} M</span>` : ''}</button>`),
+    ];
+    gp.innerHTML = pills.join('');
+  }
+
+  renderEnergySld(d);
+  renderEnergyTable();
+  if (typeof window.updateEnergy3D === 'function') setTimeout(() => window.updateEnergy3D(d), 40);
+
+  enDrawDaily(d.daily || []);
+}
+
+function enDrawDaily(rows, hoverIdx = -1) {
+  const cv = $('en-chart-daily');
+  if (!cv) return;
+  const box = cv.parentElement;
+  const dpr = window.devicePixelRatio || 1;
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  cv.width = W * dpr; cv.height = H * dpr;
+  cv.style.width = `${W}px`; cv.style.height = `${H}px`;
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  if (!rows.length) {
+    ctx.fillStyle = '#64748b'; ctx.font = '12px Inter, sans-serif'; ctx.textAlign = 'center';
+    ctx.fillText('Belum ada data energi pada bulan ini', W / 2, H / 2);
+    return;
+  }
+  const pad = { l: 50, r: 12, t: 30, b: 24 };
+  const iw = W - pad.l - pad.r, ih = H - pad.t - pad.b;
+  const maxV = Math.max(1000, ...rows.map((r) => (r.grid_kwh || 0) + (r.plts_kwh || 0))) * 1.15;
+  const y = (v) => pad.t + ih - (v / maxV) * ih;
+
+  // Legend
+  ctx.font = '11px Inter, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  [['#0284c7', 'PLN Grid (LVMDP 1+2)'], ['#10b981', 'PLTS Solar Rooftop']].reduce((lx, [c, t]) => {
+    ctx.fillStyle = c; ctx.beginPath(); ctx.arc(lx + 4, 11, 4, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#334155'; ctx.fillText(t, lx + 13, 11);
+    return lx + ctx.measureText(t).width + 30;
+  }, pad.l);
+
+  // Gridlines
+  ctx.font = '10px JetBrains Mono, monospace'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  for (let i = 0; i <= 4; i++) {
+    const v = (maxV / 4) * i;
+    const yy = Math.round(y(v)) + 0.5;
+    ctx.strokeStyle = i === 0 ? '#cbd5e1' : '#e2e8f0';
+    ctx.setLineDash(i === 0 ? [] : [3, 3]);
+    ctx.beginPath(); ctx.moveTo(pad.l, yy); ctx.lineTo(W - pad.r, yy); ctx.stroke();
+    ctx.fillStyle = '#64748b'; ctx.fillText(`${Math.round(v / 1000)}k`, pad.l - 6, yy);
+  }
+  ctx.setLineDash([]);
+
+  const step = iw / rows.length;
+  const bw = Math.max(8, Math.min(28, step * 0.62));
+  if (hoverIdx >= 0 && hoverIdx < rows.length) {
+    ctx.fillStyle = 'rgba(2,132,199,0.08)';
+    ctx.fillRect(pad.l + step * hoverIdx, pad.t, step, ih);
+  }
+  rows.forEach((r, i) => {
+    const x = pad.l + step * i + (step - bw) / 2;
+    const g = r.grid_kwh || 0, p = r.plts_kwh || 0;
+    const gradG = ctx.createLinearGradient(0, y(g), 0, y(0));
+    gradG.addColorStop(0, '#0ea5e9'); gradG.addColorStop(1, '#0369a1');
+    ctx.fillStyle = gradG;
+    if (p <= 0) wuRoundRect(ctx, x, y(g), bw, y(0) - y(g), 4);
+    else ctx.fillRect(x, y(g), bw, y(0) - y(g));
+    if (p > 0) {
+      ctx.fillStyle = '#10b981';
+      wuRoundRect(ctx, x, y(g + p), bw, Math.max(2, y(g) - y(g + p)), 4);
+    }
+    if (step > 16 || i % 2 === 0 || i === rows.length - 1) {
+      ctx.fillStyle = i === hoverIdx ? '#0284c7' : '#64748b';
+      ctx.font = i === hoverIdx ? '700 10px JetBrains Mono, monospace' : '10px JetBrains Mono, monospace';
+      ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+      ctx.fillText(r.date.slice(8, 10), x + bw / 2, H - pad.b + 6);
+    }
+  });
+
+  if (!cv.dataset.hoverWired) {
+    cv.dataset.hoverWired = '1';
+    cv.addEventListener('mousemove', (e) => {
+      const list = EN.data?.daily || [];
+      if (!list.length) return;
+      const rect = cv.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const idx = Math.floor((mx - 50) / ((rect.width - 62) / list.length));
+      const tip = $('en-chart-tip');
+      if (idx < 0 || idx >= list.length) { if (tip) tip.style.display = 'none'; enDrawDaily(list, -1); return; }
+      enDrawDaily(list, idx);
+      const r = list[idx];
+      if (tip) {
+        tip.innerHTML = `<div style="font-weight:700;color:#6ee7b7;margin-bottom:3px;">${wuEsc(r.date)}</div>
+          <div>PLN Grid: <strong>${wuNum(r.grid_kwh, 0)} kWh</strong></div>
+          <div>PLTS Solar: <strong style="color:#34d399;">${wuNum(r.plts_kwh, 0)} kWh</strong></div>
+          <div>Total: <strong>${wuNum((r.grid_kwh || 0) + (r.plts_kwh || 0), 0)} kWh</strong></div>`;
+        tip.style.display = 'block';
+        tip.style.left = `${Math.min(rect.width - 165, Math.max(8, mx + 12))}px`;
+        tip.style.top = '28px';
+      }
+    });
+    cv.addEventListener('mouseleave', () => {
+      if ($('en-chart-tip')) $('en-chart-tip').style.display = 'none';
+      if (EN.data?.daily) enDrawDaily(EN.data.daily, -1);
+    });
+  }
+}
+
+$('en-month')?.addEventListener('change', (e) => { EN.month = e.target.value || '2026-12'; loadEnergyView(); });
+$('en-export')?.addEventListener('click', () => { window.location.href = `/api/energy/export?month=${encodeURIComponent(EN.month || '2026-12')}`; });
+window.addEventListener('resize', () => { if (STATE.currentView === 'energy' && EN.data?.daily) enDrawDaily(EN.data.daily); });
+
+
+function renderEnergyTable() {
+  const d = EN.data;
+  if (!d || !$('en-meters-tb')) return;
+  const q = (EN.search || '').trim().toLowerCase();
+  const rows = (d.meters || []).filter((m) => {
+    if (EN.group > 0 && Number(m.em_group) !== EN.group) return false;
+    if (q && !`${m.em_code} ${m.id} ${m.name} ${m.em_group_name} ${m.unit_id ?? ''}`.toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (!rows.length) {
+    $('en-meters-tb').innerHTML = '<tr><td colspan="10" style="text-align:center;color:#64748b;padding:20px;">Tidak ada meteran yang cocok.</td></tr>';
+    return;
+  }
+  $('en-meters-tb').innerHTML = rows.map((m) => {
+    const isMaint = m.op_status === 'M';
+    const pill = isMaint
+      ? '<span class="en-pill maint">🔧 PERAWATAN (M)</span>'
+      : (m.active ? '<span class="en-pill on">● OPERASIONAL</span>' : '<span class="en-pill off">○ OPERASIONAL</span>');
+    const rst = (m.current_r != null || m.current_s != null || m.current_t != null)
+      ? `<span class="rst-bars"><span class="rst-chip rst-r">R ${wuNum(m.current_r ?? 0, 0)}</span><span class="rst-chip rst-s">S ${wuNum(m.current_s ?? 0, 0)}</span><span class="rst-chip rst-t">T ${wuNum(m.current_t ?? 0, 0)}</span></span>`
+      : '<span class="rst-bars" style="opacity:.55;"><span class="rst-chip rst-r">R --</span><span class="rst-chip rst-s">S --</span><span class="rst-chip rst-t">T --</span></span>';
+    return `<tr${isMaint ? ' style="background:#fffbeb;"' : ''}>
+      <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${isMaint ? '#b45309' : '#0369a1'};">${wuEsc(m.em_code)}</td>
+      <td><span class="en-cat ${wuEsc(m.category)}">EM ${m.em_group} · ${wuEsc(m.em_group_name)}</span></td>
+      <td><strong>${wuEsc(m.name)}</strong> <span style="color:#64748b;font-size:11px;">(${wuEsc(m.id)})</span></td>
+      <td class="num" style="color:#64748b;">${m.unit_id ?? '--'}</td>
+      <td class="num">${m.last_reading_kwh > 0 ? wuNum(m.last_reading_kwh, 0) : '<span style="color:#94a3b8;">--</span>'}</td>
+      <td class="num" style="color:${m.active ? '#0284c7' : '#94a3b8'};font-weight:700;">${m.last_hourly_kw > 0 ? `${wuNum(m.last_hourly_kw, 0)} kW` : '--'}</td>
+      <td class="num" style="font-size:11.5px;">${rst}</td>
+      <td class="num"><strong>${m.month_kwh > 0 ? wuNum(m.month_kwh, 0) : '--'}</strong></td>
+      <td>${pill}</td>
+      <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b;">${wuEsc(m.last_recorded_at)}</td>
+    </tr>`;
+  }).join('');
+}
+
+$('en-group-pills')?.addEventListener('click', (e) => {
+  const b = e.target.closest('[data-engroup]');
+  if (!b) return;
+  EN.group = Number(b.dataset.engroup || 0);
+  document.querySelectorAll('#en-group-pills .en-gpill').forEach((x) => x.classList.toggle('active', Number(x.dataset.engroup) === EN.group));
+  renderEnergyTable();
+});
+$('en-search')?.addEventListener('input', (e) => { EN.search = e.target.value || ''; renderEnergyTable(); });
+
+
+function renderEnergySld(d) {
+  const meters = d.meters || [];
+  const byId = Object.fromEntries(meters.map((m) => [m.id, m]));
+  const cub = byId.CUBICAL || {};
+  const plts = byId.PLTS || {};
+  const lv1 = byId.LVMDP1 || {};
+  const lv2 = byId.LVMDP2 || {};
+
+  if ($('sld-cub-kw')) $('sld-cub-kw').textContent = `${wuNum(cub.last_hourly_kw || 0, 0)} kW`;
+  if ($('sld-cub-kwh')) $('sld-cub-kwh').textContent = `Stand: ${wuNum(cub.last_reading_kwh || 0, 0)} kWh`;
+  if ($('sld-plts-kw')) $('sld-plts-kw').textContent = `${wuNum(plts.last_hourly_kw || 0, 0)} kW`;
+  if ($('sld-plts-sub')) $('sld-plts-sub').textContent = `Bln: ${wuNum(d.summary?.plts_kwh || 0, 0)} kWh (${wuNum(d.summary?.solar_pct || 0, 1)}%)`;
+  if ($('sld-lv1-kw')) $('sld-lv1-kw').textContent = `${wuNum(lv1.last_hourly_kw || 0, 0)} kW`;
+  if ($('sld-lv1-kwh')) $('sld-lv1-kwh').textContent = `Bln: ${wuNum(lv1.month_kwh || 0, 0)} kWh`;
+  if ($('sld-lv2-kw')) $('sld-lv2-kw').textContent = `${wuNum(lv2.last_hourly_kw || 0, 0)} kW`;
+  if ($('sld-lv2-kwh')) $('sld-lv2-kwh').textContent = `Bln: ${wuNum(lv2.month_kwh || 0, 0)} kWh`;
+
+  // Update Overview bottom bar live card too!
+  const ovEn = $('twin-hw-energy-val');
+  if (ovEn) {
+    const totKw = (lv1.last_hourly_kw || 0) + (lv2.last_hourly_kw || 0);
+    ovEn.textContent = `${wuNum(totKw, 0)} kW · ${wuNum(d.summary?.solar_pct || 0, 1)}% PLTS`;
+  }
+
+  // State-driven wire animation (auto-pauses when load = 0 kW!)
+  const wire = (id, on) => { const el = $(id); if (el) el.classList.toggle('paused', !on); };
+  wire('ew-cub1', (lv1.last_hourly_kw || 0) > 0);
+  wire('ew-cub2', (lv2.last_hourly_kw || 0) > 0);
+  wire('ew-plts', (plts.last_hourly_kw || 0) > 0);
+  wire('ew-bus1', (lv1.last_hourly_kw || 0) > 0);
+  wire('ew-bus2', (lv2.last_hourly_kw || 0) > 0);
+
+  // Render 7 clickable Load Group Boxes (EM 2 .. EM 8) on right fan-out
+  const host = $('en-sld-groups');
+  if (!host) return;
+  const groups = (d.em_groups || []).filter((g) => g.group >= 2 && g.group <= 8);
+  const maxKwh = Math.max(1, ...groups.map((g) => g.month_kwh || 0));
+  const yPos = { 2: 9, 3: 49, 4: 89, 5: 129, 6: 169, 7: 209, 8: 249 };
+  const grpColors = { 2: '#4f46e5', 3: '#0284c7', 4: '#0d9488', 5: '#7c3aed', 6: '#64748b', 7: '#d97706', 8: '#0369a1' };
+
+  host.innerHTML = groups.map((g) => {
+    const yy = yPos[g.group] ?? 9;
+    const gMeters = meters.filter((m) => Number(m.em_group) === g.group);
+    const liveKw = gMeters.reduce((a, m) => a + (m.last_hourly_kw || 0), 0);
+    const pct = Math.min(100, Math.max(4, ((g.month_kwh || 0) / maxKwh) * 100));
+    const col = grpColors[g.group] || '#0284c7';
+    wire(`ew-g${g.group}`, liveKw > 0 || (g.month_kwh || 0) > 0);
+    const selCls = EN.group === g.group ? ' selected' : '';
+    const mBadge = g.maintenance > 0
+      ? `<rect x="388" y="8" width="38" height="17" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/><text x="407" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">${g.maintenance} M</text>`
+      : `<rect x="388" y="8" width="38" height="17" rx="8" fill="#dcfce7"/><text x="407" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">${g.total} O</text>`;
+    return `<g class="en-node${selCls}" data-sldgroup="${g.group}" transform="translate(650, ${yy})">
+      <rect class="en-nbox" width="440" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
+      <rect width="5" height="34" rx="2.5" fill="${col}"/>
+      <text x="14" y="14" font-size="10.5" font-weight="700" fill="#0f172a">${wuEsc(g.code)} · ${wuEsc(g.name)}</text>
+      <text x="14" y="27" font-size="9.5" fill="#64748b" font-family="JetBrains Mono,monospace">${g.operational}/${g.total} Operasional</text>
+      <!-- Mini load share bar -->
+      <rect x="175" y="12" width="105" height="8" rx="4" fill="#e2e8f0"/>
+      <rect x="175" y="12" width="${(105 * pct / 100).toFixed(1)}" height="8" rx="4" fill="${col}"/>
+      <text x="292" y="15" font-size="11" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">${liveKw > 0 ? `${wuNum(liveKw, 0)} kW` : 'Ready'}</text>
+      <text x="292" y="27" font-size="9.5" fill="#475569" font-family="JetBrains Mono,monospace">${g.month_kwh > 0 ? `${wuNum(g.month_kwh, 0)} kWh/bln` : 'Menunggu DB'}</text>
+      ${mBadge}
+    </g>`;
+  }).join('');
+}
+
+$('en-sld-svg')?.addEventListener('click', (e) => {
+  const n = e.target.closest('[data-sldgroup]');
+  if (!n) return;
+  const g = Number(n.dataset.sldgroup || 0);
+  EN.group = (EN.group === g) ? 0 : g;
+  document.querySelectorAll('#en-group-pills .en-gpill').forEach((x) => x.classList.toggle('active', Number(x.dataset.engroup) === EN.group));
+  if (EN.data) renderEnergySld(EN.data);
+  renderEnergyTable();
+});
+
+// ---- TV MODE 3-PILLAR AUTO-SLIDE (3D Temp -> Water SCADA -> Energy & PLTS) ----
+const TV_SLIDES = ['overview', 'water', 'energy'];
+let TV_SLIDE_TIMER = null;
+let TV_SLIDE_PAUSED = false;
+
+function syncTvSlideHud() {
+  const hud = $('tv-slide-hud');
+  if (!hud) return;
+  const isTv = document.body.classList.contains('tv-mode');
+  const canMulti = STATE.me?.role === 'it_eng' || (STATE.me?.permissions || []).includes('water_view');
+  hud.style.display = (isTv && canMulti) ? 'flex' : 'none';
+  document.querySelectorAll('#tv-slide-hud .tv-sl-btn').forEach((b) => {
+    const act = b.dataset.tvview === STATE.currentView;
+    b.style.background = act ? '#0284c7' : 'transparent';
+    b.style.color = act ? '#ffffff' : '#cbd5e1';
+  });
+  if (isTv && canMulti && !TV_SLIDE_TIMER) {
+    TV_SLIDE_TIMER = setInterval(() => {
+      if (TV_SLIDE_PAUSED || !document.body.classList.contains('tv-mode')) return;
+      const curIdx = TV_SLIDES.indexOf(STATE.currentView);
+      const nextView = TV_SLIDES[(curIdx + 1) % TV_SLIDES.length];
+      switchView(nextView);
+      syncTvSlideHud();
+    }, 25000);
+  }
+  if (!isTv && TV_SLIDE_TIMER) { clearInterval(TV_SLIDE_TIMER); TV_SLIDE_TIMER = null; }
+}
+
+document.querySelectorAll('#tv-slide-hud .tv-sl-btn').forEach((b) => {
+  b.addEventListener('click', () => { switchView(b.dataset.tvview); syncTvSlideHud(); });
+});
+$('tv-sl-pause')?.addEventListener('click', () => {
+  TV_SLIDE_PAUSED = !TV_SLIDE_PAUSED;
+  $('tv-sl-pause').textContent = TV_SLIDE_PAUSED ? 'Resume' : 'Pause';
+});
+$('btn-tv-mode')?.addEventListener('click', () => setTimeout(syncTvSlideHud, 80));
+
+
+$('pins-energy-3d')?.addEventListener('click', (e) => {
+  const p = e.target.closest('[data-en-g]');
+  if (!p) return;
+  const g = Number(p.dataset.enG || 0);
+  EN.group = (EN.group === g) ? 0 : g;
+  document.querySelectorAll('#en-group-pills .en-gpill').forEach((x) => x.classList.toggle('active', Number(x.dataset.engroup) === EN.group));
+  renderEnergyTable();
+});

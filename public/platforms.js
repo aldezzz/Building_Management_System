@@ -1378,20 +1378,22 @@
         html += `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#22c55e;"></span><div><strong style="color:var(--gf-text-strong);">All 10 Zones In-Spec</strong><div style="color:var(--gf-text-muted);font-size:9.5px;">Zero active excursions across Floors 1–3</div></div></div>`;
       }
       if (calItems.length) {
-        html += calItems.map((c) => `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#f59e0b;"></span><div><strong style="color:var(--gf-text-strong);">Calibration Due: ${c.name}</strong><div class="mono" style="color:var(--gf-text-muted);font-size:9.5px;">${c.daysLeft} days left · ISO/GMP schedule</div></div></div>`).join('');
+        html += calItems.map((c) => `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#f59e0b;"></span><div><strong style="color:var(--gf-text-strong);">Calibration Due: ${c.name}</strong><div class="mono" style="color:var(--gf-text-muted);font-size:9.5px;">${c.daysLeft} days left · Calibration schedule</div></div></div>`).join('');
       }
       evBox.innerHTML = html;
     }
 
-    // 4. Bottom 5-Card Hardware Status Strip (Real Planned Hardware Only)
+    // 4. Bottom 5-Card Hardware Status Strip (Dynamic counts for all 14 zones!)
+    const crTotal = d.rooms.filter((x) => x.area === 'cleanroom').length;
+    const totalZones = d.rooms.length;
     const ahuOnCount = d.rooms.filter((x) => x.area === 'cleanroom' && (!x.ahuLive || x.ahuLive.power)).length;
     const onlineSensors = d.rooms.filter((x) => x.status !== 'OFFLINE').length;
     const hwAhu = document.getElementById('twin-hw-ahu');
     const hwSens = document.getElementById('twin-hw-sensors');
     const hwComp = document.getElementById('twin-hw-comp');
-    if (hwAhu) { hwAhu.textContent = `${ahuOnCount}/6 Running`; hwAhu.style.color = ahuOnCount === 6 ? '#22c55e' : '#f59e0b'; }
-    if (hwSens) { hwSens.textContent = `${onlineSensors}/10 Online`; hwSens.style.color = onlineSensors === 10 ? '#22c55e' : '#ef4444'; }
-    if (hwComp) { hwComp.textContent = nAlarm > 0 ? `${nAlarm} Alarm` : `${nOk}/10 In-Spec`; hwComp.style.color = nAlarm > 0 ? '#ef4444' : '#22c55e'; }
+    if (hwAhu) { hwAhu.textContent = `${ahuOnCount}/${crTotal} Running`; hwAhu.style.color = ahuOnCount === crTotal ? '#22c55e' : '#f59e0b'; }
+    if (hwSens) { hwSens.textContent = `${onlineSensors}/${totalZones} Online`; hwSens.style.color = onlineSensors === totalZones ? '#22c55e' : '#ef4444'; }
+    if (hwComp) { hwComp.textContent = nAlarm > 0 ? `${nAlarm} Alarm` : `${nOk}/${totalZones} In-Spec`; hwComp.style.color = nAlarm > 0 ? '#ef4444' : '#22c55e'; }
   }
 
   function renderDigitalTwin(d) {
