@@ -36,3 +36,7 @@ yarn-error.log
 /public/uploads/
 
 /storage/bms-*
+
+/backup_*
+/public/*.backup_*
+/storage/bms_*backup*

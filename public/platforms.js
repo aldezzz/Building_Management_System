@@ -7,7 +7,7 @@
 
   // Crisp SVG sparkline with safe green band, dashed red limits, and live pulsing latest-reading tip
   function miniSparkSVG(pts, lo, hi, color, w = 100, h = 24) {
-    if (!pts || pts.length < 2) return '';
+    if (!pts || pts.length < 2 || pts.some(v => v == null)) return '';
     const minV = Math.min(lo - 0.5, ...pts);
     const maxV = Math.max(hi + 0.5, ...pts);
     const span = Math.max(0.5, maxV - minV);
@@ -16,7 +16,7 @@
     const area = `0,${h} ${coords} ${(w - 4)},${h}`;
     const yHi = yOf(hi).toFixed(1);
     const yLo = yOf(lo).toFixed(1);
-    const lastY = yOf(pts[pts.length - 1]).toFixed(1);
+    const lastY = (pts[pts.length-1]==null?-100:yOf(pts[pts.length-1])).toFixed(1);
     return `<svg width="100%" height="${h}" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="display:block;overflow:visible;">
       <rect x="0" y="${yHi}" width="${w}" height="${Math.max(1, yLo - yHi).toFixed(1)}" fill="rgba(22,163,74,0.12)" />
       <line x1="0" y1="${yHi}" x2="${w}" y2="${yHi}" stroke="rgba(239,68,68,0.45)" stroke-width="0.8" stroke-dasharray="2 2"/>
@@ -39,7 +39,7 @@
   };
 
   function simpleSparkSVG(pts, color, w = 74, h = 20) {
-    if (!pts || pts.length < 2) return '';
+    if (!pts || pts.length < 2 || pts.some(v => v == null)) return '';
     const minV = Math.min(...pts);
     const maxV = Math.max(...pts);
     const span = Math.max(0.2, maxV - minV);
@@ -197,7 +197,7 @@
     if (aSub) {
       aSub.textContent = alarms.length > 0
         ? `Affected: ${alarms.map((r) => r.name).join(', ')}`
-        : 'All 10 zones within individual Low–High spec limits';
+        : 'No current critical condition under configured limits';
     }
 
     const wCount = document.getElementById('ak-watch-count');
@@ -220,9 +220,9 @@
     const cr = d.cleanroomSummary || { normal: 6, total: 6 };
     const ofc = d.officeSummary || { normal: 4, total: 4 };
     const zr = document.getElementById('ak-zone-ratio');
-    if (zr) zr.textContent = `${cr.normal}/${cr.total} CR · ${ofc.normal}/${ofc.total} OFC`;
+    if (zr) zr.textContent = `${cr.normal}/${cr.total} AHU`;
     const c24 = document.getElementById('ak-comp-24h');
-    if (c24) c24.textContent = `${Number(d.compliance24h ?? 100).toFixed(1)}%`;
+    if (c24) c24.textContent = `${d.compliance24h == null ? "--" : Number(d.compliance24h).toFixed(1)+"%"}`;
 
     const wp = document.getElementById('kpi-water-proj');
     if (wp) wp.textContent = `${Number(d.water?.projectedToday ?? 0).toFixed(0)} m³`;
@@ -244,6 +244,8 @@
       mSub.textContent = `${d.tightestRoom.name} (${d.tightestRoom.temp}° / ${d.tightestRoom.limit})`;
       if (mCard) mCard.onclick = () => window.openRoomInspector && window.openRoomInspector(d.tightestRoom.id);
     }
+    if(!d.tightestRoom && mVal && mSub){mVal.textContent='--';mSub.textContent='Source data unavailable';}
+    if(!d.minDpGap && mDp)mDp.textContent='DP --';
     if (d.minDpGap && mDp) {
       mDp.textContent = `DP Gap +${d.minDpGap.gap}°`;
       mDp.style.color = d.minDpGap.gap < 4 ? 'var(--gf-red)' : 'var(--gf-green)';
@@ -254,12 +256,13 @@
     const fVal = document.getElementById('ak-fleet-val');
     const fSub = document.getElementById('ak-fleet-sub');
     const fBadge = document.getElementById('ak-fleet-badge');
-    if (fVal) fVal.textContent = `${onlineRooms}/10 Sensors`;
+    if (fVal) fVal.textContent = `${onlineRooms}/${d.rooms.length} DB Nodes`;
     if (fBadge) {
-      const allUp = onlineRooms === 10;
+      const allUp = onlineRooms === d.rooms.length;
       fBadge.className = `state-tag ${allUp ? 'state-ok' : 'state-bad'}`;
-      fBadge.textContent = allUp ? '100% UP' : `${10 - onlineRooms} DOWN`;
+      fBadge.textContent = allUp ? '100% UP' : `${d.rooms.length - onlineRooms} STALE`;
     }
+    if (fSub && d.source === 'MONITORING_BB1') fSub.textContent = 'MONITORING_BB1 · Timestamp freshness';
     if (fSub && d.lowestBattRoom) {
       fSub.textContent = `Lowest batt: ${d.lowestBattRoom.name} (${d.lowestBattRoom.battery}%)`;
       fSub.style.color = d.lowestBattRoom.battery < 25 ? 'var(--gf-orange)' : 'var(--gf-text-dim)';
@@ -304,7 +307,7 @@
       } else {
         tBadge.className = 'state-tag state-ok';
         tBadge.textContent = 'NORMAL OPERATION';
-        tMsg.textContent = 'All 6 Cleanrooms & 4 Offices across Floors 1–3 are operating stably within specification. Zero active excursions.';
+        tMsg.textContent = 'No current critical condition in received AHU samples; QA coverage not certified.';
       }
     }
   }
@@ -777,12 +780,12 @@
     const titleEl = document.getElementById('ahu-mimic-title');
     if (titleEl) titleEl.textContent = `${r.ahu} — ${r.name} Process Mimic (Live SCADA Equipment Animation)`;
 
-    const eq = r.ahuLive || { power: true, fanHz: 50, scrPct: 0, damperPct: 75, filterDpPa: 145, ou: [{ id: 'OU 1', running: false }, { id: 'OU 2', running: false }, { id: 'OU 3', running: true }] };
+    const eq = r.ahuLive || { power:null,fanHz:null,inverterRaw:null,scrPct:null,damperPct:null,filterDpPa:null,ou:[] };
     const hzSlider = document.getElementById('ahu-hz-slider');
     const hzVal = document.getElementById('ahu-hz-val');
     const svInput = document.getElementById('ahu-sv-input');
     if (hzSlider && document.activeElement !== hzSlider) hzSlider.value = eq.fanHz;
-    if (hzVal) hzVal.textContent = `${Number(eq.fanHz).toFixed(1)} Hz`;
+    if(hzVal) hzVal.textContent='VFD raw: '+(eq.inverterRaw ?? '--');
     if (svInput && document.activeElement !== svInput) svInput.value = r.temp_sp;
 
     const isLight = document.body.classList.contains('theme-light');
@@ -793,18 +796,18 @@
     const pipeBase = isLight ? '#94a3b8' : '#334155';
     const boxBg = isLight ? '#ffffff' : '#111827';
 
-    const ou3 = eq.ou[2] || { id: 'OU 3', running: true, pv: r.temp, sv: r.temp_sp };
-    const ou2 = eq.ou[1] || { id: 'OU 2', running: false, pv: null, sv: r.temp_sp };
-    const ou1 = eq.ou[0] || { id: 'OU 1', running: false, pv: null, sv: r.temp_sp };
+    const ou3 = eq.ou[2] || { id: 'OU 3', running: null, pv: null, sv: null };
+    const ou2 = eq.ou[1] || { id: 'OU 2', running: null, pv: null, sv: null };
+    const ou1 = eq.ou[0] || { id: 'OU 1', running: null, pv: null, sv: null };
 
     function ouUnitSVG(u, yPos) {
       const run = eq.power && u.running;
-      const pvTxt = run ? `${(u.pv ?? r.temp ?? r.temp_sp).toFixed(1)} °C` : 'STANDBY';
-      const svTxt = `${r.temp_sp.toFixed(1)} °C`;
+      const pvTxt=u.pv==null?'--':u.pv+' °C';
+      const svTxt=u.sv==null?'--':u.sv+' °C';
       return `
         <g class="scada-comp">
-          <title>${u.id} Condenser Unit — ${run ? 'RUNNING · PV ' + pvTxt + ' / SV ' + svTxt : 'IDLE (Standby)'}</title>
-          <text x="24" y="${yPos - 6}" font-size="12" font-weight="700" fill="${txtMain}">${u.id} <tspan font-size="10" fill="${run ? '#10B981' : txtSub}">(${run ? 'RUNNING' : 'IDLE'})</tspan></text>
+          <title>${u.id} Condenser Unit — ${run ? 'RUNNING · PV ' + pvTxt + ' / SV ' + svTxt : 'NOT VERIFIED'}</title>
+          <text x="24" y="${yPos - 6}" font-size="12" font-weight="700" fill="${txtMain}">${u.id} <tspan font-size="10" fill="${run ? '#10B981' : txtSub}">(${run ? 'RUNNING' : 'UNKNOWN'})</tspan></text>
           <rect x="20" y="${yPos}" width="114" height="96" rx="5" fill="${casingFill}" stroke="${run ? '#10B981' : casingStroke}" stroke-width="1.8"/>
           <rect x="26" y="${yPos + 8}" width="12" height="80" rx="2" fill="${pipeBase}" opacity="0.45"/>
           ${fanBladesPath(84, yPos + 48, 30, '#10B981', run, 1.0)}
@@ -850,15 +853,15 @@
 
       <!-- Return / Fresh Air Intake Damper (Left of AHU) -->
       <rect x="424" y="286" width="32" height="52" rx="3" fill="${pipeBase}" stroke="${casingStroke}" stroke-width="1.5"/>
-      <text x="440" y="354" text-anchor="middle" font-size="9.5" font-family="Roboto Mono, monospace" fill="${txtSub}">Damper ${eq.damperPct}%</text>
+      <text x="440" y="354" text-anchor="middle" font-size="9.5" font-family="Roboto Mono, monospace" fill="${txtSub}">Damper ${eq.damperPct ?? '--'}%</text>
 
       <!-- Pre-Filter Bank (Interactive Hover) -->
       <g class="scada-comp">
-        <title>Pre-Filter Bank — Differential Pressure: ${eq.filterDpPa} Pa (Clean &lt; 250 Pa)</title>
+        <title>Pre-Filter Bank — Differential Pressure: ${eq.filterDpPa ?? '--'} Pa (Clean &lt; 250 Pa)</title>
         <rect x="520" y="246" width="24" height="130" rx="2" fill="none" stroke="${txtSub}" stroke-width="1.8" stroke-dasharray="4 3"/>
         <line x1="528" y1="246" x2="528" y2="376" stroke="${txtSub}" stroke-width="1.2" stroke-dasharray="3 3"/>
         <line x1="536" y1="246" x2="536" y2="376" stroke="${txtSub}" stroke-width="1.2" stroke-dasharray="3 3"/>
-        <text x="532" y="406" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="${txtSub}">Pre-Filter ${eq.filterDpPa}Pa</text>
+        <text x="532" y="406" text-anchor="middle" font-size="9.5" font-family="JetBrains Mono, monospace" fill="${txtSub}">Pre-Filter ${eq.filterDpPa ?? '--'}Pa</text>
       </g>
 
       <!-- Cooling Coil (Interactive Hover) -->
@@ -871,20 +874,20 @@
 
       <!-- SCR Electric Reheat Coil (Interactive Hover) -->
       <g class="scada-comp">
-        <title>SCR Electric Reheat — Output: ${eq.scrPct}%</title>
+        <title>SCR Electric Reheat — Output: ${eq.scrPct ?? '--'}%</title>
         <rect x="696" y="246" width="22" height="130" rx="2" fill="${scrActive ? 'rgba(239,68,68,0.3)' : pipeBase}" stroke="${scrActive ? '#EF4444' : casingStroke}" stroke-width="2"/>
         <rect x="693" y="204" width="28" height="22" rx="3" fill="${scrActive ? '#EF4444' : '#475569'}" stroke="#f8fafc" stroke-width="1.2"/>
         <text x="707" y="196" text-anchor="middle" font-size="10.5" font-weight="700" fill="${txtMain}">SCR</text>
         <rect x="728" y="204" width="52" height="22" rx="3" fill="${boxBg}" stroke="${casingStroke}"/>
-        <text x="754" y="219" text-anchor="middle" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${scrActive ? '#EF4444' : txtMain}">${eq.scrPct}%</text>
+        <text x="754" y="219" text-anchor="middle" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace" fill="${scrActive ? '#EF4444' : txtMain}">${eq.scrPct ?? '--'}%</text>
       </g>
 
       <!-- Main Supply Blower Impeller (Interactive Hover + VFD Speed) -->
       <g class="scada-comp">
-        <title>VFD Supply Fan — ${eq.power ? Number(eq.fanHz).toFixed(1) + ' Hz (RUNNING)' : 'STOPPED'}</title>
+        <title>VFD Supply Fan — ${eq.inverterRaw == null ? 'UNKNOWN' : 'Raw '+eq.inverterRaw}</title>
         <rect x="760" y="266" width="120" height="96" rx="6" fill="${boxBg}" opacity="0.45"/>
         ${fanBladesPath(812, 314, 34, '#10B981', eq.power && eq.fanHz > 0, fanSpeedSec)}
-        <text x="898" y="302" font-size="18" font-weight="700" font-family="JetBrains Mono, monospace" fill="${eq.power ? '#10B981' : txtSub}">${Number(eq.fanHz).toFixed(0)} Hz</text>
+        <text x="898" y="302" font-size="18" font-weight="700" font-family="JetBrains Mono, monospace" fill="${eq.power ? '#10B981' : txtSub}">${eq.inverterRaw ?? '--'} raw</text>
         <text x="898" y="320" font-size="10" fill="${txtSub}">${eq.power ? 'VFD Supply Fan' : 'Blower Stopped'}</text>
       </g>
 
@@ -911,7 +914,7 @@
       <rect x="836" y="20" width="300" height="162" rx="6" fill="${boxBg}" stroke="${isAlarm ? '#ef4444' : casingStroke}" stroke-width="1.8"/>
       <text x="852" y="42" font-size="11" font-weight="700" fill="${txtMain}">${r.name}</text>
       <circle cx="1116" cy="38" r="6" fill="${eq.power ? '#22c55e' : '#ef4444'}"/>
-      <text x="1104" y="42" text-anchor="end" font-size="10" font-weight="700" fill="${eq.power ? '#22c55e' : '#ef4444'}">${eq.power ? 'UNIT ON' : 'OFF'}</text>
+      <text x="1104" y="42" text-anchor="end" font-size="10" font-weight="700" fill="${eq.power ? '#22c55e' : '#ef4444'}">${!r.fresh?'STALE':eq.inverterRaw==null?'VFD UNKNOWN':'VFD '+eq.inverterRaw}</text>
       <line x1="852" y1="52" x2="1120" y2="52" stroke="${casingStroke}" stroke-opacity="0.4"/>
 
       <text x="852" y="80" font-size="11.5" fill="${txtSub}">Temp PV / SV:</text>
@@ -933,6 +936,8 @@
   };
 
   async function sendAhuCommand(payload) {
+    window.toast('MONITORING_BB1 read-only: no PLC control.', 'info');
+    return;
     try {
       let res = await fetch('/api/ahu/control', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -998,26 +1003,26 @@
 
   const SLIDE_META = {
     '3': {
-      title: 'Floor 3 — Main Production (Syringe & Needle)',
-      badge: '3 Cleanrooms · 3D',
+      title: 'Floor 3 — Main Production',
+      badge: '6 Area · 3D',
       note: 'Drag to rotate 360° · Scroll to zoom · Click any room card to inspect 24h trend',
       firstRoom: 'Assembly_Syringe_Phase_1',
     },
     '2': {
-      title: 'Floor 2 — Mezzanine, Skybridge, Director & Cleanrooms',
-      badge: '2 CR · 3 OFC · 3D',
-      note: 'Includes Dialyzer, IV Catheter, Office L2 A (Mezzanine), Office L2 B (Skybridge) & Director',
+      title: 'Floor 2 — DIALYZER',
+      badge: '1 Area · 3D',
+      note: 'DIALYZER · MONITORING_BB1',
       firstRoom: 'Dialyzer',
     },
     '1': {
-      title: 'Floor 1 — Ground Lobby, Office L1 & Blood Bag',
-      badge: '1 CR · 1 OFC · 3D',
-      note: 'Ground Floor 3D sample layout (Lobby, Office L1 & Blood Bag) · Drag to orbit 360°',
+      title: 'Floor 1 — BB1, BB2, BB3, UB',
+      badge: '4 Area · 3D',
+      note: 'Ground Floor sample layout · UB position provisional',
       firstRoom: 'Blood_Bag',
     },
     'ahu': {
       title: 'Live HVAC & AHU Process — Blower, Coil & Compressor',
-      badge: '6 Cleanroom AHUs',
+      badge: '11 AHU Areas',
       note: 'Live equipment status integrated into main overview',
       firstRoom: 'Dialyzer',
     },
@@ -1166,7 +1171,7 @@
 
     const r = d.rooms.find((x) => x.id === twinSelectedTrendRoom) || d.rooms[0];
     const nowLbl = document.getElementById('twin-trend-now');
-    if (nowLbl && r) setFlashText(nowLbl, `${r.temp != null ? r.temp.toFixed(1) : '--'}°C · ${r.rh != null ? r.rh.toFixed(0) : '--'}%RH`);
+    if (nowLbl && r) setFlashText(nowLbl, `${r.temp != null ? r.temp.toFixed(1) : '--'}°C · ${r.rh != null ? r.rh.toFixed(1) : '--'}%RH`);
 
     const isLight = document.body.classList.contains('theme-light');
     const txtCol = isLight ? '#475569' : '#94a3b8';
@@ -1174,22 +1179,21 @@
 
     // 1. ALIVE DUAL-AXIS SMOOTH AREA WAVE — TEMP (°C Left) & HUMIDITY (%RH Right)
     const c = prepStageCanvas('canvas-twin-trend');
-    if (c && r && r.spark24 && r.spark24.length > 1) {
+    if (c && r && r.spark24 && r.spark24.filter(v=>v!=null).length > 1) {
       const { ctx, w, h } = c;
       const pts = r.spark24;
-      const rhPts = (r.sparkRh && r.sparkRh.length > 1) ? r.sparkRh : pts.map((_, idx) => (r.rh ?? 50) + Math.sin(idx * 0.6) * 0.8);
+      const rhPts = r.sparkRh || [];
       const pad = { top: 10, right: 30, bottom: 18, left: 32 };
       const pw = w - pad.left - pad.right, ph = h - pad.top - pad.bottom;
 
       // Dynamic tight zoom around actual thermal swing so curve is visibly alive (never a flat line!)
-      const pMin = Math.min(...pts), pMax = Math.max(...pts);
+      const real=pts.filter(v=>v!=null); const pMin=Math.min(...real),pMax=Math.max(...real);
       const spanMin = Math.max(1.2, (pMax - pMin) * 2.2);
       const midT = (pMin + pMax) / 2;
       const minY = Math.min(midT - spanMin / 2, r.temp_sp - 0.8);
       const maxY = Math.max(midT + spanMin / 2, r.temp_sp + 0.8);
 
-      const rhMin = Math.max(20, Math.min(...rhPts) - 4);
-      const rhMax = Math.min(85, Math.max(...rhPts) + 4);
+      const realRh=rhPts.filter(v=>v!=null); const rhMin=realRh.length?Math.max(0,Math.min(...realRh)-4):0; const rhMax=realRh.length?Math.min(100,Math.max(...realRh)+4):100;
       const xOf = (i, len) => pad.left + (i / Math.max(1, len - 1)) * pw;
       const yOf = (v) => pad.top + ph - ((v - minY) / Math.max(0.4, maxY - minY)) * ph;
       const yRh = (v) => pad.top + ph - ((v - rhMin) / Math.max(4, rhMax - rhMin)) * ph;
@@ -1216,20 +1220,10 @@
         ctx.fillText(`${rhTick}%`, pad.left + pw + 4, y + 3);
       }
 
-      // Helper: smooth cubic spline path
-      function traceSmooth(vals, yFn) {
-        ctx.beginPath();
-        vals.forEach((v, i) => {
-          const x = xOf(i, vals.length), y = yFn(v);
-          if (i === 0) ctx.moveTo(x, y);
-          else {
-            const px = xOf(i - 1, vals.length), py = yFn(vals[i - 1]);
-            const cx = (px + x) / 2;
-            ctx.bezierCurveTo(cx, py, cx, y, x, y);
-          }
-        });
+      function traceSmooth(vals,yFn) {
+        ctx.beginPath();let pen=false;
+        vals.forEach((v,i)=>{if(v==null){pen=false;return;} const x=xOf(i,vals.length),y=yFn(v);if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);pen=true;});
       }
-
       // Secondary RH% Dashed Curve — Crisp High-Contrast Teal #2DD4BF (80% opacity, 1.5px)
       ctx.save();
       traceSmooth(rhPts, yRh);
@@ -1239,18 +1233,7 @@
       ctx.stroke();
       ctx.restore();
 
-      // Primary Temperature Area Fill — Grafana/Datadog Vertical Gradient (0.25 -> 0.0)
-      const lineCol = r.status === 'ALARM' ? '#EF4444' : '#38BDF8';
-      const areaGrad = ctx.createLinearGradient(0, pad.top, 0, pad.top + ph);
-      areaGrad.addColorStop(0, r.status === 'ALARM' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(56, 189, 248, 0.25)');
-      areaGrad.addColorStop(1, 'rgba(56, 189, 248, 0.0)');
-      traceSmooth(pts, yOf);
-      ctx.lineTo(xOf(pts.length - 1, pts.length), pad.top + ph);
-      ctx.lineTo(xOf(0, pts.length), pad.top + ph);
-      ctx.closePath();
-      ctx.fillStyle = areaGrad;
-      ctx.fill();
-
+      const lineCol=r.status==='ALARM'?'#EF4444':'#38BDF8';
       // Primary Temperature Stroke
       traceSmooth(pts, yOf);
       ctx.strokeStyle = lineCol;
@@ -1258,7 +1241,7 @@
       ctx.stroke();
 
       // Live Pulsing "Now" Endpoint Dot
-      const lx = xOf(pts.length - 1, pts.length), ly = yOf(pts[pts.length - 1]);
+      const lx = xOf(pts.length - 1, pts.length), ly = (pts[pts.length-1]==null?-100:yOf(pts[pts.length-1]));
       const pulseR = 5.5 + Math.sin(Date.now() / 380) * 2.2;
       ctx.fillStyle = r.status === 'ALARM' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(56, 189, 248, 0.28)';
       ctx.beginPath(); ctx.arc(lx, ly, pulseR, 0, Math.PI * 2); ctx.fill();
@@ -1326,7 +1309,8 @@
         ctx.fillRect(loX, by, Math.max(2, hiX - loX), barH);
 
         // Dimensional Single-Hue Gradient Bar (#0284C7 -> #38BDF8, strictly no purple!)
-        const curX = xVal(rm.temp ?? rm.temp_sp);
+        if(rm.temp==null){ctx.fillStyle=txtCol;ctx.fillText('--',w-valW+4,by+barH-1);return;}
+        const curX = xVal(rm.temp);
         const bw = Math.max(6, curX - lblW);
         const grad = ctx.createLinearGradient(lblW, by, lblW + bw, by);
         if (isAl) { grad.addColorStop(0, '#B91C1C'); grad.addColorStop(1, '#EF4444'); }
@@ -1370,12 +1354,12 @@
             <span class="twin-ev-dot" style="background:${col};"></span>
             <div style="min-width:0;">
               <div style="font-weight:600;color:var(--gf-text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev.room_name || ev.room.replaceAll('_', ' ')} — ${ev.type}</div>
-              <div class="mono" style="font-size:9.5px;color:var(--gf-text-muted);">${ts} · ${ev.value} (${isAct ? 'ACTIVE' : 'Cleared'})</div>
+              <div class="mono" style="font-size:9.5px;color:var(--gf-text-muted);">${ts} · ${ev.value} (${ev.observed ? 'OBSERVED' : isAct ? 'ACTIVE' : 'Cleared'})</div>
             </div>
           </div>`;
         }).join('');
       } else {
-        html += `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#22c55e;"></span><div><strong style="color:var(--gf-text-strong);">All 10 Zones In-Spec</strong><div style="color:var(--gf-text-muted);font-size:9.5px;">Zero active excursions across Floors 1–3</div></div></div>`;
+        html += `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#22c55e;"></span><div><strong style="color:var(--gf-text-strong);">No current critical conditions</strong><div style="color:var(--gf-text-muted);font-size:9.5px;">Based on received samples; not alarm history</div></div></div>`;
       }
       if (calItems.length) {
         html += calItems.map((c) => `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#f59e0b;"></span><div><strong style="color:var(--gf-text-strong);">Calibration Due: ${c.name}</strong><div class="mono" style="color:var(--gf-text-muted);font-size:9.5px;">${c.daysLeft} days left · Calibration schedule</div></div></div>`).join('');
@@ -1391,8 +1375,11 @@
     const hwAhu = document.getElementById('twin-hw-ahu');
     const hwSens = document.getElementById('twin-hw-sensors');
     const hwComp = document.getElementById('twin-hw-comp');
-    if (hwAhu) { hwAhu.textContent = `${ahuOnCount}/${crTotal} Running`; hwAhu.style.color = ahuOnCount === crTotal ? '#22c55e' : '#f59e0b'; }
-    if (hwSens) { hwSens.textContent = `${onlineSensors}/${totalZones} Online`; hwSens.style.color = onlineSensors === totalZones ? '#22c55e' : '#ef4444'; }
+    if (hwAhu) { hwAhu.textContent = `${d.onlineCount}/${crTotal} DB fresh`; hwAhu.style.color = d.onlineCount === crTotal ? '#22c55e' : '#f59e0b'; }
+    if(hwSens){hwSens.textContent='Not mapped';hwSens.style.color='#94a3b8';}
+    const coord=document.getElementById('twin-hw-coord');if(coord){coord.textContent='Not verified';coord.style.color='#94a3b8';}
+    const db=document.getElementById('twin-hw-mqtt');if(db){db.textContent=d.sourceConnected?'DB Connected':'DB Offline';}
+
     if (hwComp) { hwComp.textContent = nAlarm > 0 ? `${nAlarm} Alarm` : `${nOk}/${totalZones} In-Spec`; hwComp.style.color = nAlarm > 0 ? '#ef4444' : '#22c55e'; }
   }
 

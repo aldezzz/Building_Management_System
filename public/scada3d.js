@@ -470,9 +470,12 @@ class EnergyTwin3D {
     const maxKwh = Math.max(1, ...groups.filter((g) => g.group >= 2).map((g) => g.month_kwh || 0));
 
     // Scale 3D glowing height bars on EM 2..8 proportional to real kWh load!
+    Object.values(this.groupBars).forEach(bar=>{bar.visible=false;});
+    Object.values(this.groupBeacons).forEach(beacon=>{beacon.visible=false;});
     groups.forEach((g) => {
       const bar = this.groupBars[g.group];
       if (bar) {
+        bar.visible=g.month_kwh!=null;
         const h = Math.max(0.35, Math.min(3.0, 0.4 + ((g.month_kwh || 0) / maxKwh) * 2.5));
         bar.scale.y = h;
         bar.position.y = 0.75 + h / 2;
@@ -487,22 +490,25 @@ class EnergyTwin3D {
     this.streams.cub1.active = (byId.LVMDP1?.last_hourly_kw || 0) > 0;
     this.streams.cub2.active = (byId.LVMDP2?.last_hourly_kw || 0) > 0;
     this.streams.plts.active = (byId.PLTS?.last_hourly_kw || 0) > 0;
+    this.streams.spine.active = this.streams.cub1.active || this.streams.cub2.active;
+    this.streams.row2.active = this.streams.spine.active;
 
     if (this.pinsEl) {
-      const f = (v) => Number(v || 0).toLocaleString('id-ID', { maximumFractionDigits: 0 });
+      const f = (v) => v==null?'--':Number(v).toLocaleString('id-ID',{maximumFractionDigits:0});
       this.pinsEl.innerHTML = this.anchors.map((a) => {
         if (a.id === 'CUBICAL') {
           const m = byId.CUBICAL || {};
+          const c=d.cubical?.status!=='OFFLINE'?d.cubical:null;
           return `<div class="scada3d-pin pin-on" data-pin-id="CUBICAL" data-en-g="1">
             <div class="p-head"><span>⚡ CUBICAL 20kV</span><span class="p-dot on">PLN</span></div>
-            <div class="p-val">${f(m.last_hourly_kw)} <small>kW</small></div>
-            <div class="p-sub">EM019 · ${f(m.last_reading_kwh)} kWh</div>
+            <div class="p-val">${f(c ? c.last_raw : m.cubical_raw)} <small>RAW</small></div>
+            <div class="p-sub">Bln: ${f(c?.billing?.kwh ?? c?.month_kwh)} kWh* · Estimasi</div>
           </div>`;
         }
         if (a.id === 'PLTS') {
           const m = byId.PLTS || {};
           return `<div class="scada3d-pin pin-solar" data-pin-id="PLTS" data-en-g="1">
-            <div class="p-head"><span>☀ PLTS SOLAR</span><span class="p-dot solar">${d.summary?.solar_pct ?? 0}%</span></div>
+            <div class="p-head"><span>☀ PLTS SOLAR</span><span class="p-dot solar">${d.summary?.solar_pct==null?"--":d.summary.solar_pct.toFixed(2)}%</span></div>
             <div class="p-val">${f(m.last_hourly_kw)} <small>kW</small></div>
             <div class="p-sub">Bln: ${f(d.summary?.plts_kwh)} kWh</div>
           </div>`;
@@ -517,11 +523,11 @@ class EnergyTwin3D {
         }
         const g = groups.find((x) => `EM_${x.group}` === a.id);
         if (!g) return '';
-        const gKw = meters.filter((m) => Number(m.em_group) === g.group).reduce((s, m) => s + (m.last_hourly_kw || 0), 0);
+        const gm=meters.filter(m=>Number(m.em_group)===g.group);const gKw=gm.length&&gm.every(m=>m.last_hourly_kw!=null)?gm.reduce((s,m)=>s+m.last_hourly_kw,0):null;
         return `<div class="scada3d-pin ${g.maintenance > 0 ? 'pin-warn' : 'pin-on'}" data-pin-id="${a.id}" data-en-g="${g.group}" style="cursor:pointer;">
-          <div class="p-head"><span>${g.code} · ${g.name}</span><span class="p-dot ${g.maintenance > 0 ? 'warn' : 'on'}">${g.maintenance > 0 ? `${g.maintenance} M` : `${g.total} O`}</span></div>
-          <div class="p-val">${gKw > 0 ? `${f(gKw)} <small>kW</small>` : `${f(g.month_kwh)} <small>kWh</small>`}</div>
-          <div class="p-sub">${g.month_kwh > 0 ? `Bln: ${f(g.month_kwh)} kWh` : 'Siap BMS_ENERGY'}</div>
+          <div class="p-head"><span>${g.code} · ${g.name}</span><span class="p-dot ${g.maintenance > 0 ? 'warn' : 'on'}">${g.maintenance > 0 ? `${g.maintenance} M` : `${g.operational} O`}</span></div>
+          <div class="p-val">${gKw != null ? `${f(gKw)} <small>kW</small>` : `${f(g.month_kwh)} <small>kWh</small>`}</div>
+          <div class="p-sub">${g.month_kwh != null ? `Bln: ${f(g.month_kwh)} kWh${g.partial?' · Parsial':''}` : 'Belum ada data'}</div>
         </div>`;
       }).join('');
     }

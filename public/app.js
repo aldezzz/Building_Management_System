@@ -16,14 +16,7 @@ const STATE = {
   cleanroomFilter: 'all',
   waterHours: 24,
   trendHours: 24,
-  selectedTrendRooms: new Set([
-    'Assembly_Syringe_Phase_1',
-    'Assembly_Syringe_Phase_2',
-    'Assembly_Needle',
-    'IV_Catheter',
-    'Dialyzer',
-    'Blood_Bag',
-  ]),
+  selectedTrendRooms: new Set(),
   alarmFilter: 'all',
   ackTargetId: null,
 };
@@ -94,7 +87,7 @@ function fmtNum(v, d = 1) {
 function fmtTime(ts) {
   if (!ts) return '--';
   return new Date(ts).toLocaleString('en-GB', {
-    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+    day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone:'Asia/Jakarta',
   });
 }
 
@@ -136,7 +129,7 @@ function applyTheme(theme) {
   }
   if (STATE.currentView === 'overview') loadOverviewCharts();
   if (STATE.currentView === 'water') loadWaterView();
-  if (STATE.currentView === 'trend') loadTrendView();
+  if (STATE.currentView === 'trend') redrawTrendView();
 }
 
 $('btn-toggle-theme')?.addEventListener('click', () => {
@@ -239,11 +232,15 @@ function switchView(view) {
 
   if (view === 'overview') {
     setTimeout(loadOverviewCharts, 60);
+    void pollEnergyOverview();
   }
   if (view === 'ahu' && STATE.overview && typeof window.renderAhuMimic === 'function') {
     window.renderAhuMimic(STATE.overview);
   }
-  if (view === 'cleanroom' && STATE.overview) renderCleanroomView(STATE.overview);
+  if (view === 'cleanroom') {
+    renderCleanroomView(STATE.overview);
+    void pollOverview();
+  }
   if (view === 'water') loadWaterView();
   if (view === 'energy') loadEnergyView();
   if (view === 'trend') loadTrendView();
@@ -341,7 +338,9 @@ function alarmTypeTagHTML(type) {
 function statusTagHTML(room) {
   if (room.status === 'OFFLINE') return '<span class="state-tag state-bad">OFFLINE</span>';
   if (room.status === 'ALARM') return `<span class="state-tag state-bad">OUT OF SPEC</span>`;
-  if (room.status === 'WARNING') return '<span class="state-tag state-warn">LOW BATTERY</span>';
+  if (room.status === 'WARNING') return room.source === 'MONITORING_BB1'
+    ? '<span class="state-tag state-warn">WARNING</span>'
+    : '<span class="state-tag state-warn">LOW BATTERY</span>';
   if (room.pendingAlarms && room.pendingAlarms.length) {
     const p = room.pendingAlarms[0];
     return `<span class="state-tag state-warn">DRIFT (${p.elapsed_s}/${p.delay_s}s)</span>`;
@@ -389,7 +388,7 @@ function renderSparkline(svgId, values, color) {
 function renderOverviewTables(d) {
   const activeCount = d.active.length;
   const onlineCount = d.rooms.filter((r) => r.status !== 'OFFLINE').length;
-  $('overview-room-summary').textContent = `${onlineCount}/10 Online · ${activeCount} Active`;
+  $('overview-room-summary').textContent = `${onlineCount}/${d.rooms.length} Online · ${activeCount} Active`;
 
   const visibleRooms = d.rooms.filter((r) => STATE.overviewZoneFilter === 'all' || r.area === STATE.overviewZoneFilter);
   const focusedChartRoom = $('overview-chart-room') ? $('overview-chart-room').value : '';
@@ -417,7 +416,7 @@ function renderOverviewTables(d) {
         <div>${fmtNum(r.rh, 1)}%</div>
         <div style="font-size:9.5px;color:var(--gf-text-dim);">DP ${r.dewPoint ?? '--'}°</div>
       </td>
-      <td class="it-only-cell mono" style="font-size:11px;color:${r.battery < 20 ? '#f2495c' : '#73bf69'};">${r.battery ?? '--'}%</td>
+      <td class="it-only-cell mono" style="font-size:11px;color:${r.battery != null && r.battery < 20 ? '#f2495c' : '#73bf69'};">${r.battery ?? '--'}%</td>
       <td>${statusTagHTML(r)}</td>
       <td class="it-only-cell" onclick="event.stopPropagation()">
         <div style="display:flex;gap:3px;">
@@ -438,34 +437,46 @@ document.querySelectorAll('#ov-zone-tabs .mini-tab').forEach((tab) => {
   });
 });
 
-// Quick Room Inspector Modal
+// Quick Room Inspector Modal (MONITORING_BB1)
+let INSPECT_SEQ=0;
+function renderBb1Inspector(r,readError=false) {
+  $('inspect-room-title').textContent=`Zone Telemetry Inspector — ${r.name}`;
+  $('inspect-room-tags').innerHTML=`<div style="display:flex;gap:6px;align-items:center;">${zoneTagHTML(r.area)} ${crStatus(r,readError)}</div>
+    <span class="mono" style="font-size:11px;color:var(--gf-text-muted);">MONITORING_BB1 · ${wuEsc(r.source_table||'--')}</span>`;
+  $('inspect-temp').textContent=crValue(r.temp,' °C');
+  $('inspect-temp-spec').textContent=`PLC SV: ${crValue(r.ahuLive?.suhuSv,' °C')} · Spec: ${crValue(r.temp_low)}–${crValue(r.temp_high,' °C')}`;
+  $('inspect-rh').textContent=crValue(r.rh,' %RH');
+  $('inspect-rh-spec').textContent=`PLC SV: ${crValue(r.ahuLive?.rhSv,' %RH')} · Spec: ${crValue(r.rh_min)}–${crValue(r.rh_max,' %RH')} · DP: ${crValue(r.dewPoint,' °C')}`;
+  $('inspect-cal').textContent=r.calibrated_until||'--';
+  const calNote=$('inspect-cal').nextElementSibling;
+  if(calNote)calNote.textContent='Master ruangan (bukan pembacaan sensor)';
+  $('inspect-age').textContent=crWib(r.ts);
+  $('inspect-signal').textContent=readError?'API gagal · data terakhir':r.fresh===true?'Data DB aktual':'OFFLINE / data belum aktual';
+  const historyLabel=$('canvas-inspect-trend')?.parentElement?.previousElementSibling;
+  if(historyLabel)historyLabel.textContent='24h Trend — histori MONITORING_BB1 (WIB)';
+}
 window.openRoomInspector = async (roomId) => {
-  if (!STATE.overview) return;
-  const r = STATE.overview.rooms.find((x) => x.id === roomId);
-  if (!r) return;
-  STATE.inspectRoomId = roomId;
-  const lo = r.temp_sp - r.temp_tol, hi = r.temp_sp + r.temp_tol;
-  $('inspect-room-title').textContent = `Zone Telemetry Inspector — ${r.name}`;
-  $('inspect-room-tags').innerHTML = `<div style="display:flex;gap:6px;align-items:center;">${zoneTagHTML(r.area)} ${statusTagHTML(r)}</div>
-    <span class="mono" style="font-size:11px;color:var(--gf-text-muted);">Node ID: ${r.id}</span>`;
-  $('inspect-temp').textContent = `${fmtNum(r.temp, 1)} °C`;
-  $('inspect-temp-spec').textContent = `Setpoint: ${r.temp_sp} ± ${r.temp_tol} °C (${lo}–${hi} °C) · MKT: ${r.mkt24 ?? '--'}°C`;
-  $('inspect-rh').textContent = `${fmtNum(r.rh, 1)} %RH`;
-  $('inspect-rh-spec').textContent = `Spec: ${r.rh_min}–${r.rh_max} %RH · Dew Point: ${r.dewPoint ?? '--'}°C`;
-  $('inspect-cal').textContent = r.calibrated_until || 'Standard Area';
-  $('inspect-age').textContent = r.age_s != null ? `${r.age_s}s ago` : 'Live';
-  $('inspect-signal').textContent = r.status === 'OFFLINE' ? 'Connection: Offline' : `Guidance: ${r.recommendedAction}`;
+  const r=crRooms(STATE.overview).find(x=>x.id===roomId);
+  if(!r)return;
+  const seq=++INSPECT_SEQ;
+  STATE.inspectRoomId=roomId;
+  renderBb1Inspector(r,Boolean(STATE.cleanroomReadError));
   $('modal-room-inspect').classList.remove('hidden');
-
+  const canvas=$('canvas-inspect-trend');
+  if(canvas){
+    const {ctx,w,h}=setupCanvas(canvas);ctx.clearRect(0,0,w,h);ctx.fillStyle='#64748b';ctx.fillText('Memuat histori...',12,20);
+  }
   try {
-    const tr = await api(`/api/trend?hours=24&rooms=${roomId}`);
-    const isLight = STATE.theme === 'light';
-    drawDualAxisChart('canvas-inspect-trend',
-      tr.rows.map((x) => ({ t: x.t, v: x.temp })),
-      tr.rows.map((x) => ({ t: x.t, v: x.rh })),
-      { lo, hi, rhMin: r.rh_min, rhMax: r.rh_max, isLight }
-    );
-  } catch (e) { console.warn(e); }
+    const tr=await api('/api/trend?hours=24&rooms='+encodeURIComponent(roomId),{cache:'no-store'});
+    if(seq!==INSPECT_SEQ||STATE.inspectRoomId!==roomId)return;
+    if(tr.source!=='MONITORING_BB1'||!Array.isArray(tr.rows))throw new Error('Invalid history source');
+    const rows=tr.rows.filter(x=>x.room===roomId);
+    drawDualAxisChart('canvas-inspect-trend', rows.map(x=>({t:x.t,v:x.temp})), rows.map(x=>({t:x.t,v:x.rh})),
+      {lo:r.temp_low,hi:r.temp_high,rhMin:r.rh_min,rhMax:r.rh_max,bucketMs:tr.bucketMs,isLight:STATE.theme==='light',wib:true});
+  } catch(e) {
+    if(seq===INSPECT_SEQ && canvas){const {ctx,w,h}=setupCanvas(canvas);ctx.clearRect(0,0,w,h);ctx.fillStyle='#dc2626';ctx.fillText('Histori MONITORING_BB1 tidak tersedia',12,20);}
+    console.warn(e);
+  }
 };
 
 $('btn-close-inspect')?.addEventListener('click', () => $('modal-room-inspect').classList.add('hidden'));
@@ -495,16 +506,144 @@ async function loadExecRecentAlarms() {
   }
 }
 
+// Overview energy/PLTS savings keep their original source; billing uses EM019.
+let ENERGY_OV_IN_FLIGHT = false;
+let OV_CUBICAL = null, OV_CUBICAL_IN_FLIGHT = false, OV_CUBICAL_NEXT = 0, OV_COST_LAST = null;
+function ovBillingMonth() {
+  const parts=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));
+  return parts.year+'-'+parts.month;
+}
+
+function renderEnergyOverview(d) {
+  const el = $('twin-hw-energy-val');
+  const title = $('twin-hw-energy-name');
+  const card = $('twin-hw-energy');
+  const stateEl = $('twin-hw-energy-state');
+  const cost = d?.month_cost;
+  const summary = cost?.energy_summary || {};
+  const format = (v, decimals = 2) => typeof v === 'number' && Number.isFinite(v)
+    ? v.toLocaleString('id-ID', {minimumFractionDigits: decimals, maximumFractionDigits: decimals}) : '--';
+  const status = cost?.status === 'OK' ? '' : cost?.status === 'PARTIAL' ? ' · Parsial' : cost?.status === 'ESTIMATE' ? ' · Estimasi' : ' · Belum tersedia';
+  const month = cost?.month_start ? cost.month_start.slice(0,7) : 'Bulan berjalan';
+  const available = typeof summary.grand_total_kwh === 'number' && Number.isFinite(summary.grand_total_kwh);
+  if (el && card) {
+    if (title) title.textContent = 'Energy & PLTS';
+    el.textContent = available
+      ? format(summary.grand_total_kwh) + ' kWh · ' + format(summary.solar_pct) + '% PLTS'
+      : '-- kWh · --% PLTS';
+    if (stateEl) stateEl.textContent = month + status + (cost?.uses_hourly_csv ? ' · DB + CSV' : '');
+    el.style.color = available && cost?.status === 'OK' ? '#0284c7' : '#b45309';
+    const names = {EM002:'LVMDP1', EM003:'LVMDP2', EM050:'PLTS'};
+    card.title = [
+      'BMS_ENERGY · Akumulasi kWh bulan berjalan (bukan kW rata-rata)',
+      cost?.cutoff_wib ? 'Periode: ' + cost.month_start + ' 00:00:00 sampai ' + cost.cutoff_wib + ' WIB' : 'Data belum tersedia',
+      ...Object.entries(cost?.meters || {}).map(([id,m]) =>
+        (names[id] || id) + ': ' + format(m.kwh) + ' kWh · cakupan ' + (m.coverage_pct ?? '--') + '%'),
+      'Total PLN 1: ' + format(summary.pln1_kwh) + ' kWh',
+      'Total PLN 2 (LVMDP2 + PLTS): ' + format(summary.pln2_kwh) + ' kWh',
+      'Grand Total: ' + format(summary.grand_total_kwh) + ' kWh',
+      'Kontribusi PLTS: ' + format(summary.solar_pct) + '%',
+      cost?.uses_hourly_csv ? 'DB 10 menit + histori CSV kandidat per jam; tidak dihitung ganda.' : '',
+      cost?.status === 'PARTIAL' ? 'Parsial: cakupan meter dapat berbeda. Persentase hanya atas data tersedia, bukan hasil bulan penuh.' : '',
+      'Klik untuk halaman Energy (modul detail belum diintegrasikan).'
+    ].join('\n');
+  }
+  renderOverviewCost(cost);
+}
+
+function renderOverviewCost(cost) {
+  OV_COST_LAST=cost;
+  const card = $('twin-hw-cost');
+  const val = $('twin-hw-cost-val');
+  const saving = $('twin-hw-cost-saving');
+  const period = $('twin-hw-cost-period');
+  if (!card || !val || !saving || !period) return;
+  const month=ovBillingMonth();
+  const c=OV_CUBICAL?.month===month?OV_CUBICAL:null;
+  const bill=c?.billing;
+  const rupiah = v => typeof v === 'number' && Number.isFinite(v)
+    ? 'Rp ' + Math.round(v).toLocaleString('id-ID') : 'Rp --';
+  // Do not silently substitute the old LVMDP energy-only cost if CUBICAL fails.
+  val.textContent=rupiah(bill?.payment_rp);
+  saving.textContent='Hemat PLTS: '+rupiah(cost?.month_start?.slice(0,7)===month?cost.estimated_plts_saving_rp:null);
+  const status=bill?.mode==='STAND_ESTIMATE'?' · Estimasi celah'
+    : bill?.mode==='COVERED_ONLY'?' · Parsial'
+    : bill?.mode==='FULL'?' · Estimasi'
+    : c?.status==='OFFLINE'?' · DB offline':' · Belum tersedia';
+  period.textContent=month+' · CUBICAL'+status;
+  card.title=[
+    'EM019 CUBICAL - estimasi total pembayaran PLN berjalan (bukan tagihan final)',
+    c?.cutoff_wib?'Cutoff CUBICAL: '+c.cutoff_wib+' WIB':'Belum ada data CUBICAL',
+    'Tarif WBP/LWBP database; PBJT 2%, meterai Rp10.000, kVArh Rp0 asumsi (belum terukur), biaya lain belum dihitung.',
+    bill?.mode==='STAND_ESTIMATE'?'Estimasi kWh celah: '+bill.gap_estimated_kwh.toLocaleString('id-ID')+'; proporsi WBP dari tagihan November.':'',
+    bill?.mode==='COVERED_ONLY'?'Data parsial; hanya data tercakup yang dihitung.':'',
+    'Hemat PLTS tetap dari perhitungan BMS_ENERGY sebelumnya, tidak dikurangi lagi.',
+    cost?.cutoff_wib?'Cutoff PLTS: '+cost.cutoff_wib+' WIB':'Data hemat PLTS belum tersedia.'
+  ].join('\n');
+}
+async function pollCubicalOverview() {
+  if(OV_CUBICAL_IN_FLIGHT||STATE.currentView!=='overview'||!STATE.me?.authenticated)return;
+  if(STATE.me.role!=='it_eng'&&!(STATE.me.permissions||[]).includes('overview'))return;
+  const month=ovBillingMonth();
+  if(OV_CUBICAL?.month===month && Date.now()<OV_CUBICAL_NEXT)return;
+  OV_CUBICAL_IN_FLIGHT=true;
+  const abort=new AbortController(), timer=setTimeout(()=>abort.abort(),130000);
+  try{
+    const d=await api('/api/energy/cubical?month='+encodeURIComponent(month),{cache:'no-store',signal:abort.signal});
+    if(d.month!==month||d.device_id!=='EM019'||!d.billing)throw new Error('Invalid billing payload');
+    OV_CUBICAL=d;
+    OV_CUBICAL_NEXT=Date.now()+120000;
+  }catch{
+    OV_CUBICAL={month,status:'OFFLINE'};
+    OV_CUBICAL_NEXT=Date.now()+60000;
+  }finally{
+    clearTimeout(timer);OV_CUBICAL_IN_FLIGHT=false;
+    if(STATE.currentView==='overview')renderOverviewCost(OV_COST_LAST);
+  }
+}
+
+async function pollEnergyOverview() {
+  if (ENERGY_OV_IN_FLIGHT || STATE.currentView !== 'overview' || !STATE.me?.authenticated) return;
+  if (STATE.me.role !== 'it_eng' && !(STATE.me.permissions || []).includes('overview')) return;
+  ENERGY_OV_IN_FLIGHT = true;
+  const abort = new AbortController();
+  const timeout = setTimeout(() => abort.abort(), 12000);
+  try {
+    const d = await api('/api/energy/overview', {cache: 'no-store', signal: abort.signal});
+    renderEnergyOverview(d);
+  } catch {
+    renderEnergyOverview(null);
+  } finally {
+    clearTimeout(timeout);
+    ENERGY_OV_IN_FLIGHT = false;
+    void pollCubicalOverview();
+  }
+}
+
 let POLL_IN_FLIGHT = false;
 async function pollOverview(force = false) {
   if (POLL_IN_FLIGHT) return;
   const needsOv = ['overview', 'cleanroom', 'diagnostics'].includes(STATE.currentView);
   if (!force && !needsOv) return;
-  if (STATE.me && STATE.me.role !== 'it_eng' && !(STATE.me.permissions || []).includes('overview')) return;
+  const perms = STATE.me?.permissions || [];
+  const canOverview = STATE.me?.role === 'it_eng' || perms.includes('overview');
+  const canCleanroom = STATE.me?.role === 'it_eng' || perms.includes('cleanroom');
+  if (!STATE.me?.authenticated || (!canOverview && !(STATE.currentView === 'cleanroom' && canCleanroom))) return;
   POLL_IN_FLIGHT = true;
+  let sourceRead = false;
   try {
-    const d = await api('/api/overview');
+    const d = await api('/api/overview', {cache:'no-store'});
+    if (d.source !== 'MONITORING_BB1' || !Array.isArray(d.rooms)) throw new Error('Invalid MONITORING_BB1 source');
+    sourceRead = true;
+    STATE.cleanroomReadError = false;
+    d.water = d.water || {};
     STATE.overview = d;
+    if (STATE.currentView === 'cleanroom') {
+      renderCleanroomView(d);
+      refreshCleanroomInspector(d);
+    }
+    // Cleanroom-only users must not trigger Overview rendering or its auxiliary APIs.
+    if (!canOverview) return;
 
     // Populate room selects once
     const simSel = $('sim-room-select');
@@ -520,8 +659,8 @@ async function pollOverview(force = false) {
     }
 
     // Sidebar MQTT indicator
-    $('sb-mqtt-dot').className = `status-dot ${d.mqtt ? '' : 'bad'}`;
-    $('sb-mqtt-txt').textContent = d.mqtt ? 'Live' : 'Disconnected';
+    $('sb-mqtt-dot').className = `status-dot ${d.sourceConnected ? '' : 'bad'}`;
+    $('sb-mqtt-txt').textContent = d.sourceConnected ? 'DB Live' : 'DB Disconnected';
     if ($('diag-mqtt-state')) $('diag-mqtt-state').textContent = d.mqtt ? 'CONNECTED' : 'OFFLINE';
 
     // Water KPIs & Overview Water Card
@@ -568,7 +707,7 @@ async function pollOverview(force = false) {
       $('banner-alarm-title').textContent = `${d.active.length} Active ${d.active.length === 1 ? 'Excursion' : 'Excursions'} — ${a.name}: ${ALARM_LABELS[a.type] || a.type} (${a.value}, limit ${a.lim})`;
       $('banner-alarm-desc').textContent = a.ack_ts
         ? `Acknowledged by ${a.ack_by}: "${a.ack_note}"`
-        : `Started ${fmtTime(a.start_ts)} · Automated alert dispatched to Facility Engineering.`;
+        : `Observed ${fmtTime(a.start_ts)} · No automatic notification.`;
     } else {
       banner.classList.add('hidden');
     }
@@ -578,71 +717,127 @@ async function pollOverview(force = false) {
       window.renderMultiPlatformOverview(d);
     }
 
-    if (STATE.currentView === 'cleanroom') renderCleanroomView(d);
     if (STATE.currentView === 'diagnostics') renderDiagnostics(d);
   } catch (err) {
+    if (!sourceRead) {
+      STATE.cleanroomReadError = true;
+      if (STATE.currentView === 'cleanroom') {
+        renderCleanroomView(STATE.overview);
+        refreshCleanroomInspector(STATE.overview);
+      }
+    }
     console.warn('Poll error:', err.message);
+    if($('sb-mqtt-txt')) $('sb-mqtt-txt').textContent='DB read failed';
+    if($('sb-mqtt-dot')) $('sb-mqtt-dot').className='status-dot bad';
   } finally {
     POLL_IN_FLIGHT = false;
   }
 }
 
 // ---------------------------------------------------------------- Cleanroom Floor Plan & Detail Table
-const TOP_ROW_IDS = ['Assembly_Syringe_Phase_1', 'Assembly_Syringe_Phase_2', 'Assembly_Needle', 'IV_Catheter'];
-const BOTTOM_ROW_IDS = ['Dialyzer', 'Blood_Bag', 'Office_Lt2_A', 'Ruang_Director', 'Office_Lt1', 'Office_Lt2_B'];
+const TOP_ROW_IDS = ['Assembly_Syringe_Phase_1','Injection_Phase_1','Assembly_Needle','Assembly_Syringe_Phase_2','BCT_Phase_2','Injection_Phase_2'];
+const BOTTOM_ROW_IDS = ['Dialyzer','Blood_Bag','Blood_Bag_2','Blood_Bag_3','IV_Catheter'];
 
-function renderFPCell(r) {
+function crWib(ts) {
+  return ts == null || !Number.isFinite(Number(ts)) || Number(ts)<=0 ? '--'
+    : new Date(Number(ts)).toLocaleString('id-ID', {timeZone:'Asia/Jakarta', day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'})+' WIB';
+}
+function crValue(v,unit='',digits=1) {
+  return v == null || !Number.isFinite(Number(v)) ? '--' : fmtNum(v,digits)+unit;
+}
+function crStatus(r,readError=false) {
+  return readError ? '<span class="state-tag state-bad">DATA LAMA</span>' : statusTagHTML(r);
+}
+function crRooms(d) {
+  return d?.source==='MONITORING_BB1' && Array.isArray(d.rooms)
+    ? d.rooms.filter(r=>r.source==='MONITORING_BB1' && [...TOP_ROW_IDS,...BOTTOM_ROW_IDS].includes(r.id)) : [];
+}
+function renderFPCell(r,readError=false) {
   if (!r) return '';
-  const hi = r.temp_sp + r.temp_tol, lo = r.temp_sp - r.temp_tol;
-  return `<div class="fp-cell zone-${r.area} st-${r.status}" onclick="onSelectRoom('${r.id}')">
-    <div class="fp-cell-name">
-      <span>${r.name}</span>
-      ${zoneTagHTML(r.area)}
-    </div>
+  const lo=r.temp_low, hi=r.temp_high;
+  const stale=readError || r.status==='OFFLINE' || r.fresh===false;
+  return `<div class="fp-cell zone-${wuEsc(r.area)} st-${stale?'OFFLINE':wuEsc(r.status)}" onclick="onSelectRoom('${r.id}')">
+    <div class="fp-cell-name"><span>${wuEsc(r.name)} · Lt. ${wuEsc(r.floor)}</span>${zoneTagHTML(r.area)}</div>
     <div class="fp-cell-vals">
-      <span class="fp-cell-temp mono">${fmtNum(r.temp, 1)} °C</span>
-      <span class="fp-cell-rh mono">${fmtNum(r.rh, 1)}% RH</span>
+      <span class="fp-cell-temp mono">${crValue(r.temp,' °C')}</span>
+      <span class="fp-cell-rh mono">${crValue(r.rh,'% RH')}</span>
     </div>
-    <div class="fp-cell-foot mono">
-      <span>Spec ${lo}–${hi}°C</span>
-      <span>${r.status}</span>
-    </div>
+    <div style="font-size:10px;color:var(--gf-text-muted);">PLC SV: ${crValue(r.ahuLive?.suhuSv,' °C')} · ${crValue(r.ahuLive?.rhSv,'% RH')}</div>
+    <div class="fp-cell-foot mono"><span>Spec ${crValue(lo,'',1)}–${crValue(hi,'°C',1)}</span><span>${readError?'DATA LAMA':wuEsc(r.status)}</span></div>
+    <div style="font-size:10px;color:var(--gf-text-muted);">${crWib(r.ts)}${stale&&r.ts!=null?' · Data terakhir':''}</div>
   </div>`;
 }
 
 window.onSelectRoom = (roomId) => {
-  if (STATE.pov === 'admin' || STATE.pov === 'engineer') {
-    $('sim-room-select').value = roomId;
-    toast(`Zone "${roomId.replaceAll('_', ' ')}" selected in Fault Simulator`, 'info');
-  } else {
-    $('overview-chart-room').value = roomId;
-    switchView('trend');
-  }
+  if (crRooms(STATE.overview).some(r=>r.id===roomId)) window.openRoomInspector(roomId);
 };
 
 function renderCleanroomView(d) {
-  const byId = Object.fromEntries(d.rooms.map((r) => [r.id, r]));
-  $('fp-top-row').innerHTML = TOP_ROW_IDS.map((id) => renderFPCell(byId[id])).join('');
-  $('fp-bottom-row').innerHTML = BOTTOM_ROW_IDS.map((id) => renderFPCell(byId[id])).join('');
+  const root=$('view-cleanroom');
+  if (!root) return;
+  const rooms=crRooms(d);
+  const readError=Boolean(STATE.cleanroomReadError);
+  const byId=Object.fromEntries(rooms.map(r=>[r.id,r]));
+  const titles=root.querySelectorAll('.gf-panel-title');
+  if(titles[0])titles[0].textContent='Facility Spatial Map — Temperature & RH';
+  if(titles[1])titles[1].textContent='Zone Parameters — PV, PLC SV, Spec & 24h History';
+  const labels=root.querySelectorAll('.fp-zone-label');
+  if(labels[0])labels[0].textContent='Lantai 3 — Production Areas';
+  if(labels[1])labels[1].textContent='Lantai 2 & 1 — Production Areas';
+  const corridor=root.querySelector('.fp-corridor');
+  if(corridor)corridor.textContent='Distribusi area berdasarkan mapping MONITORING_BB1';
+  let info=$('cr-bb1-source');
+  if(!info){
+    info=document.createElement('div'); info.id='cr-bb1-source';
+    info.style.cssText='font-size:11px;padding:8px 12px;color:var(--gf-text-muted);';
+    root.querySelector('.floorplan-frame')?.before(info);
+  }
+  if(info) {
+    const fresh=rooms.filter(r=>r.fresh===true&&r.status!=='OFFLINE').length;
+    info.textContent=readError?'MONITORING_BB1 · API gagal dibaca · '+(rooms.length?'menampilkan data terakhir, bukan live':'data belum tersedia'):
+      !rooms.length?'MONITORING_BB1 · menunggu data':
+      `MONITORING_BB1 · ${d.sourceConnected?'DB terhubung':'DB terputus'} · ${fresh}/${rooms.length} area online · Historian ${d.historyConnected?'tersedia':'belum tersedia'} · auto refresh 5 detik`;
+    info.style.color=readError||(rooms.length&&!d.sourceConnected)?'#dc2626':'var(--gf-text-muted)';
+  }
+  $('fp-top-row').innerHTML=TOP_ROW_IDS.map(id=>renderFPCell(byId[id],readError)).join('');
+  $('fp-bottom-row').innerHTML=BOTTOM_ROW_IDS.map(id=>renderFPCell(byId[id],readError)).join('');
 
-  const filtered = d.rooms.filter((r) => STATE.cleanroomFilter === 'all' || r.area === STATE.cleanroomFilter);
-  $('cleanroom-detail-tbody').innerHTML = filtered.map((r) => {
-    const hi = r.temp_sp + r.temp_tol, lo = r.temp_sp - r.temp_tol;
-    const tempOut = r.temp > hi || r.temp < lo;
-    const rhOut = r.rh > r.rh_max || r.rh < r.rh_min;
-    return `<tr class="zone-${r.area} ${r.status === 'ALARM' ? 'is-alarm' : ''}">
-      <td style="font-weight:600;color:#f4f5f5;">${r.name}</td>
+  // Existing metadata filters; counts come from the actual API payload, not hardcoded demo counts.
+  root.querySelectorAll('.cr-filter-btn').forEach(btn=>{
+    const area=btn.dataset.area, n=rooms.filter(r=>area==='all'||r.area===area).length;
+    btn.textContent=(area==='all'?'All':area==='cleanroom'?'Cleanrooms':'Offices')+' ('+n+')';
+  });
+  const headers=root.querySelectorAll('.gf-table thead th');
+  if(headers.length===10){
+    const names=['Zone / Source','Area','Temp PV (°C)','PLC Temp SV / Spec','RH PV (%)','PLC RH SV / Spec','Calibration (Master)','Dew Point (°C)','Last Update (WIB)','Status'];
+    headers.forEach((h,i)=>{h.textContent=names[i];if(i===7||i===8)h.classList.remove('it-only-cell');});
+  }
+  const filtered=rooms.filter(r=>STATE.cleanroomFilter==='all'||r.area===STATE.cleanroomFilter);
+  $('cleanroom-detail-tbody').innerHTML=filtered.length?filtered.map(r=>{
+    const lo=r.temp_low,hi=r.temp_high;
+    const tempOut=r.temp!=null&&lo!=null&&hi!=null&&(r.temp<lo||r.temp>hi);
+    const rhOut=r.rh!=null&&r.rh_min!=null&&r.rh_max!=null&&(r.rh<r.rh_min||r.rh>r.rh_max);
+    const stale=readError||r.status==='OFFLINE'||r.fresh===false;
+    return `<tr class="clickable-row zone-${wuEsc(r.area)} ${stale||r.status==='ALARM'?'is-alarm':''}" onclick="onSelectRoom('${r.id}')">
+      <td style="font-weight:600;">${wuEsc(r.name)} · Lt. ${wuEsc(r.floor)}<div class="mono" style="font-size:10px;color:var(--gf-text-muted);">public.${wuEsc(r.source_table||'--')}</div></td>
       <td>${zoneTagHTML(r.area)}</td>
-      <td class="mono" style="font-weight:600;color:${tempOut ? '#f2495c' : '#f4f5f5'};">${fmtNum(r.temp, 1)} °C</td>
-      <td class="mono" style="color:#8e9299;">${r.temp_sp} ± ${r.temp_tol} °C (${lo}–${hi})</td>
-      <td class="mono" style="color:${rhOut ? '#f2495c' : '#5794f2'};">${fmtNum(r.rh, 1)} %</td>
-      <td class="mono" style="color:#8e9299;">${r.rh_min} – ${r.rh_max} %</td>
-      <td class="mono" style="color:#d8d9da;">${r.calibrated_until || '—'}</td>
-      <td class="it-only-cell mono" style="color:${r.battery < 20 ? '#f2495c' : '#73bf69'};">${r.battery ?? '--'}%</td>
-      <td class="it-only-cell mono" style="color:#8e9299;">LQI ${r.lq ?? '--'} · ${r.age_s ?? 0}s</td>
-      <td>${statusTagHTML(r)}</td>
+      <td class="mono" style="font-weight:600;color:${tempOut?'#f2495c':'var(--gf-text)'};">${crValue(r.temp,' °C')}<div style="font-size:10px;color:var(--gf-text-muted);">24h: ${crValue(r.tmin24)}–${crValue(r.tmax24,'°C')}</div></td>
+      <td class="mono"><strong>${crValue(r.ahuLive?.suhuSv,' °C')}</strong><div style="font-size:10px;color:var(--gf-text-muted);">Spec: ${crValue(lo)}–${crValue(hi,'°C')}</div></td>
+      <td class="mono" style="color:${rhOut?'#f2495c':'#5794f2'};">${crValue(r.rh,'%')}<div style="font-size:10px;color:var(--gf-text-muted);">24h: ${crValue(r.hmin24)}–${crValue(r.hmax24,'%')}</div></td>
+      <td class="mono"><strong>${crValue(r.ahuLive?.rhSv,'%')}</strong><div style="font-size:10px;color:var(--gf-text-muted);">Spec: ${crValue(r.rh_min)}–${crValue(r.rh_max,'%')}</div></td>
+      <td class="mono">${wuEsc(r.calibrated_until||'--')}</td>
+      <td class="mono">${crValue(r.dewPoint,' °C')}</td>
+      <td class="mono" style="font-size:11px;">${crWib(r.ts)}${stale&&r.ts!=null?'<div style="color:#b45309;">Data terakhir</div>':''}</td>
+      <td>${crStatus(r,readError)}</td>
     </tr>`;
-  }).join('');
+  }).join(''):'<tr><td colspan="10" style="text-align:center;padding:18px;">'+(readError?'Data MONITORING_BB1 tidak dapat dibaca':rooms.length?'Tidak ada area pada filter ini':'Menunggu data MONITORING_BB1')+'</td></tr>';
+}
+
+// Update the existing inspector when Cleanroom receives a new snapshot, without polling history every 5 seconds.
+function refreshCleanroomInspector(d) {
+  if (STATE.currentView!=='cleanroom'||$('modal-room-inspect')?.classList.contains('hidden')) return;
+  const r=crRooms(d).find(r=>r.id===STATE.inspectRoomId);
+  if(r)renderBb1Inspector(r,Boolean(STATE.cleanroomReadError));
 }
 
 document.querySelectorAll('.cr-filter-btn').forEach((btn) => {
@@ -665,7 +860,7 @@ function renderDiagnostics(d) {
   const nodesHtml = d.rooms.map((r) => `<tr>
     <td class="mono" style="color:#5794f2;">zigbee2mqtt/${r.id}</td>
     <td>SONOFF SNZB-02P</td>
-    <td class="mono" style="color:${r.battery < 20 ? '#f2495c' : '#73bf69'};">${r.battery ?? '--'}%</td>
+    <td class="mono" style="color:${r.battery != null && r.battery < 20 ? '#f2495c' : '#73bf69'};">${r.battery ?? '--'}%</td>
     <td class="mono">${r.lq ?? '--'} / 255</td>
     <td class="mono">${r.age_s != null ? `${r.age_s}s ago` : '--'}</td>
     <td><span class="state-tag ${r.simMode === 'normal' ? 'state-ok' : 'state-warn'}">${(r.simMode || 'normal').toUpperCase()}</span></td>
@@ -706,18 +901,18 @@ function drawTimeSeries(canvasId, seriesList, opts = {}) {
   const pw = w - pad.left - pad.right;
   const ph = h - pad.top - pad.bottom;
 
-  const allPts = seriesList.flatMap((s) => s.data);
+  const allPts=seriesList.flatMap(s=>s.data).filter(p=>p.v!=null&&Number.isFinite(p.v)&&Number.isFinite(p.t));
   if (!allPts.length) {
     ctx.fillStyle = '#6c727a';
     ctx.font = '12px Inter, sans-serif';
-    ctx.fillText('No data in selected time range', w / 2 - 80, h / 2);
+    ctx.fillText(opts.emptyMessage||'No data in selected time range', 16, h / 2);
     return;
   }
 
-  const minT = Math.min(...allPts.map((p) => p.t));
-  const maxT = Math.max(...allPts.map((p) => p.t));
-  let minY = opts.minY ?? Math.min(...allPts.map((p) => p.v));
-  let maxY = opts.maxY ?? Math.max(...allPts.map((p) => p.v));
+  const minT = Math.min(opts.from??Infinity,...allPts.map(p=>p.t));
+  const maxT = Math.max(opts.to??-Infinity,...allPts.map(p=>p.t));
+  let minY=Math.min(opts.minY??Infinity,...allPts.map(p=>p.v));
+  let maxY=Math.max(opts.maxY??-Infinity,...allPts.map(p=>p.v));
   if (maxY - minY < 1) { minY -= 1; maxY += 1; }
 
   const xOf = (t) => pad.left + ((t - minT) / Math.max(1, maxT - minT)) * pw;
@@ -756,8 +951,8 @@ function drawTimeSeries(canvasId, seriesList, opts = {}) {
 
     const d = new Date(t);
     const lbl = (maxT - minT) > 36 * 3600000
-      ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short' })
-      : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', timeZone:'Asia/Jakarta' })
+      : d.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', timeZone:'Asia/Jakarta',hourCycle:'h23' });
     ctx.fillStyle = axisTxt;
     ctx.fillText(lbl, Math.min(w - 38, Math.max(pad.left, x - 16)), h - 6);
   }
@@ -786,13 +981,18 @@ function drawTimeSeries(canvasId, seriesList, opts = {}) {
     ctx.strokeStyle = s.color;
     ctx.lineWidth = s.width || 1.6;
     ctx.beginPath();
-    s.data.forEach((pt, idx) => {
-      const x = xOf(pt.t), y = yOf(pt.v);
-      if (idx === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    });
+    let last=null;s.data.forEach(pt=>{if(pt.v==null){last=null;return;}const x=xOf(pt.t),y=yOf(pt.v);if(last==null||(opts.bucketMs&&pt.t-last>opts.bucketMs*1.5))ctx.moveTo(x,y);else ctx.lineTo(x,y);last=pt.t;});
     ctx.stroke();
 
+    if (opts.markIsolated) {
+      for (let i=0;i<s.data.length;i++){
+        const p=s.data[i];if(p.v==null)continue;
+        const prev=s.data[i-1],next=s.data[i+1];
+        if((!prev||prev.v==null||p.t-prev.t>opts.bucketMs*1.5)&&(!next||next.v==null||next.t-p.t>opts.bucketMs*1.5)){
+          ctx.fillStyle=s.color;ctx.beginPath();ctx.arc(xOf(p.t),yOf(p.v),2.5,0,2*Math.PI);ctx.fill();
+        }
+      }
+    }
     if (s.fill) {
       ctx.lineTo(xOf(s.data[s.data.length - 1].t), pad.top + ph);
       ctx.lineTo(xOf(s.data[0].t), pad.top + ph);
@@ -858,17 +1058,17 @@ function drawDualAxisChart(canvasId, tempPts, rhPts, opts = {}) {
   const pw = w - pad.left - pad.right;
   const ph = h - pad.top - pad.bottom;
 
-  if (!tempPts || !tempPts.length) return;
+  if(!tempPts||(!tempPts.some(p=>p.v!=null)&&(!opts.wib||!(rhPts||[]).some(p=>p.v!=null)))){ctx.fillText('No source readings',12,20);return;}
   const isLight = opts.isLight ?? (STATE.theme === 'light');
   const lo = opts.lo ?? 20, hi = opts.hi ?? 24;
 
   const minT = Math.min(...tempPts.map((p) => p.t));
   const maxT = Math.max(...tempPts.map((p) => p.t));
   // Auto-zoom Temp Y-Axis so 0.1°C fluctuations and safe band are crystal clear!
-  const tVals = tempPts.map((p) => p.v);
+  const tVals=tempPts.map(p=>p.v).filter(v=>v!=null);
   const minY1 = Math.min(lo - 1.2, Math.min(...tVals) - 0.5);
   const maxY1 = Math.max(hi + 1.2, Math.max(...tVals) + 0.5);
-  const minY2 = 25, maxY2 = 75;
+  const rhValues=(rhPts||[]).map(p=>p.v).filter(v=>v!=null);const minY2=Math.min(25,...rhValues),maxY2=Math.max(75,...rhValues);
 
   const xOf = (t) => pad.left + ((t - minT) / Math.max(1, maxT - minT)) * pw;
   const y1Of = (v) => pad.top + ph - ((v - minY1) / Math.max(0.5, maxY1 - minY1)) * ph;
@@ -900,7 +1100,7 @@ function drawDualAxisChart(canvasId, tempPts, rhPts, opts = {}) {
   for (let i = 0; i <= 5; i++) {
     const t = minT + ((maxT - minT) * i) / 5;
     const x = xOf(t);
-    const lbl = new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+    const lbl = new Date(t).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', ...(opts.wib?{timeZone:'Asia/Jakarta'}:{}) });
     ctx.fillText(lbl, Math.min(w - 44, Math.max(pad.left, x - 14)), h - 6);
   }
 
@@ -920,7 +1120,7 @@ function drawDualAxisChart(canvasId, tempPts, rhPts, opts = {}) {
     ctx.strokeStyle = isLight ? '#0284c7' : '#38bdf8';
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    rhPts.forEach((pt, i) => { const x = xOf(pt.t), y = y2Of(pt.v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+    let last=null;rhPts.forEach(pt=>{if(pt.v==null){last=null;return;}const x=xOf(pt.t),y=y2Of(pt.v);if(last==null||pt.t-last>(opts.bucketMs||300000)*1.5)ctx.moveTo(x,y);else ctx.lineTo(x,y);last=pt.t;});
     ctx.stroke();
     ctx.restore();
   }
@@ -930,7 +1130,7 @@ function drawDualAxisChart(canvasId, tempPts, rhPts, opts = {}) {
   ctx.strokeStyle = isLight ? '#d97706' : '#facc15';
   ctx.lineWidth = 2.2;
   ctx.beginPath();
-  tempPts.forEach((pt, i) => { const x = xOf(pt.t), y = y1Of(pt.v); if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y); });
+  let last=null;tempPts.forEach(pt=>{if(pt.v==null){last=null;return;}const x=xOf(pt.t),y=y1Of(pt.v);if(last==null||pt.t-last>(opts.bucketMs||300000)*1.5)ctx.moveTo(x,y);else ctx.lineTo(x,y);last=pt.t;});
   ctx.stroke();
   ctx.restore();
 }
@@ -940,19 +1140,16 @@ async function loadOverviewCharts() {
   try {
     const sel = $('overview-chart-room');
     const room = sel ? sel.value : 'Assembly_Syringe_Phase_1';
-    const [env, wtr] = await Promise.all([
-      api(`/api/trend?hours=24&rooms=${room}`),
-      api('/api/water/trend?hours=24'),
-    ]);
+    const env=await api('/api/trend?hours=24&rooms='+room);const wtr=[];
     const byT = new Map();
     env.rows.forEach((r) => {
       if (!byT.has(r.t)) byT.set(r.t, { temps: [], rhs: [] });
-      byT.get(r.t).temps.push(r.temp);
-      byT.get(r.t).rhs.push(r.rh);
+      if(r.temp!=null) byT.get(r.t).temps.push(r.temp);
+      if(r.rh!=null) byT.get(r.t).rhs.push(r.rh);
     });
     const times = Array.from(byT.keys()).sort((a, b) => a - b);
-    const tempSeries = times.map((t) => ({ t, v: byT.get(t).temps.reduce((a, b) => a + b, 0) / byT.get(t).temps.length }));
-    const rhSeries = times.map((t) => ({ t, v: byT.get(t).rhs.reduce((a, b) => a + b, 0) / byT.get(t).rhs.length }));
+    const tempSeries = times.map((t) => ({ t, v: byT.get(t).temps.length ? byT.get(t).temps.reduce((a, b) => a + b, 0) / byT.get(t).temps.length : null }));
+    const rhSeries = times.map((t) => ({ t, v: byT.get(t).rhs.length ? byT.get(t).rhs.reduce((a, b) => a + b, 0) / byT.get(t).rhs.length : null }));
 
     const isLight = STATE.theme === 'light';
     const waterPts = wtr.map((w) => ({ t: w.t, v: w.flow }));
@@ -1863,98 +2060,174 @@ document.addEventListener('click', async (e) => {
   }
 });
 
-// ---------------------------------------------------------------- Trend & Historis
+// ---------------------------------------------------------------- Trend & Historian: actual BB1 datalog + shared Overview metadata
+const TREND = {rooms:[],data:null,busy:false,pending:false,seq:0,error:'',snapshot:null,snapshotRead:false};
+const TREND_COLORS=['#2563eb','#059669','#ca8a04','#7c3aed','#dc2626','#0891b2','#db2777','#ea580c','#0d9488','#64748b','#4338ca'];
+function trendColor(id) {const n=TREND.rooms.findIndex(r=>r.id===id);return TREND_COLORS[Math.max(0,n)%TREND_COLORS.length];}
+function trendNum(v){return typeof v==='number'&&Number.isFinite(v)?v:null;}
+function trendSelected(){return TREND.rooms.filter(r=>STATE.selectedTrendRooms.has(r.id));}
+function trendKey(){return STATE.trendHours+'|'+[...STATE.selectedTrendRooms].sort().join(',');}
+function trendStatus(text,bad=false){
+  const root=$('view-trend');
+  if(!root)return;
+  let node=$('trend-bb1-status');
+  if(!node){
+    node=document.createElement('div');node.id='trend-bb1-status';
+    node.style.cssText='font-size:11px;color:var(--gf-text-muted);padding:7px 0;line-height:1.5;';
+    $('trend-room-chips')?.parentElement?.after(node);
+  }
+  node.textContent=text;node.style.color=bad?'#dc2626':'var(--gf-text-muted)';
+}
 function renderTrendChips(rooms) {
-  const box = $('trend-room-chips');
-  box.innerHTML = rooms.map((r, i) => {
-    const active = STATE.selectedTrendRooms.has(r.id);
-    const color = PALETTE[i % PALETTE.length];
-    return `<span class="chip ${active ? 'active' : ''}" data-room="${r.id}" style="border-left:3px solid ${color};">${r.name}</span>`;
+  const box=$('trend-room-chips');if(!box)return;
+  // The actual source allows the same 11 mapped IDs as Cleanroom. Do not use demo IDs.
+  const clean=crRooms({source:'MONITORING_BB1',rooms});
+  if(clean.length){
+    TREND.rooms=clean;
+    const ids=new Set(clean.map(r=>r.id));
+    STATE.selectedTrendRooms=new Set([...STATE.selectedTrendRooms].filter(id=>ids.has(id)));
+    if(!STATE.selectedTrendRooms.size)STATE.selectedTrendRooms=new Set(ids);
+  } else if(!TREND.rooms.length) {
+    box.textContent='Menunggu daftar ruangan MONITORING_BB1';return;
+  }
+  box.innerHTML=TREND.rooms.map(r=>{
+    const active=STATE.selectedTrendRooms.has(r.id);
+    return `<button type="button" class="chip ${active?'active':''}" aria-pressed="${active}" data-room="${wuEsc(r.id)}" style="border-left:4px solid ${trendColor(r.id)};" title="Lantai ${wuEsc(r.floor)}">${wuEsc(r.name)}</button>`;
   }).join('');
-  box.querySelectorAll('.chip').forEach((c) => {
-    c.addEventListener('click', () => {
-      const id = c.dataset.room;
-      if (STATE.selectedTrendRooms.has(id) && STATE.selectedTrendRooms.size > 1) STATE.selectedTrendRooms.delete(id);
-      else STATE.selectedTrendRooms.add(id);
-      renderTrendChips(rooms);
-      loadTrendView();
-    });
+  box.querySelectorAll('[data-room]').forEach(c=>c.addEventListener('click',()=>{
+    const id=c.dataset.room;
+    if(STATE.selectedTrendRooms.has(id)){
+      if(STATE.selectedTrendRooms.size===1)return;
+      STATE.selectedTrendRooms.delete(id);
+    }else STATE.selectedTrendRooms.add(id);
+    renderTrendChips(TREND.rooms);void loadTrendView();
+  }));
+  [['trend-select-cleanrooms','Cleanrooms','cleanroom'],['trend-select-offices','Offices','office'],['trend-select-all','All','all']].forEach(([id,label,area])=>{
+    const el=$(id);if(!el)return;
+    const n=TREND.rooms.filter(r=>area==='all'||r.area===area).length;
+    el.textContent=label+' ('+n+')';el.style.display=n?'':'none';
   });
 }
+function trendSelectArea(area){
+  const ids=TREND.rooms.filter(r=>area==='all'||r.area===area).map(r=>r.id);
+  if(!ids.length)return;
+  STATE.selectedTrendRooms=new Set(ids);
+  renderTrendChips(TREND.rooms);void loadTrendView();
+}
+$('trend-select-cleanrooms')?.addEventListener('click',e=>{e.preventDefault();trendSelectArea('cleanroom');});
+$('trend-select-offices')?.addEventListener('click',e=>{e.preventDefault();trendSelectArea('office');});
+$('trend-select-all')?.addEventListener('click',e=>{e.preventDefault();trendSelectArea('all');});
+document.querySelectorAll('.trend-range-btn').forEach(btn=>btn.addEventListener('click',()=>{
+  const h=Number(btn.dataset.hours);if(![1,6,24,168].includes(h))return;
+  document.querySelectorAll('.trend-range-btn').forEach(b=>b.classList.toggle('btn-primary',b===btn));
+  STATE.trendHours=h;void loadTrendView();
+}));
 
-$('trend-select-cleanrooms')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  if (!STATE.overview) return;
-  STATE.selectedTrendRooms = new Set(STATE.overview.rooms.filter((r) => r.area === 'cleanroom').map((r) => r.id));
-  renderTrendChips(STATE.overview.rooms);
-  loadTrendView();
-});
-$('trend-select-offices')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  if (!STATE.overview) return;
-  STATE.selectedTrendRooms = new Set(STATE.overview.rooms.filter((r) => r.area === 'office').map((r) => r.id));
-  renderTrendChips(STATE.overview.rooms);
-  loadTrendView();
-});
-$('trend-select-all')?.addEventListener('click', (e) => {
-  e.preventDefault();
-  if (!STATE.overview) return;
-  STATE.selectedTrendRooms = new Set(STATE.overview.rooms.map((r) => r.id));
-  renderTrendChips(STATE.overview.rooms);
-  loadTrendView();
-});
-document.querySelectorAll('.trend-range-btn').forEach((btn) => {
-  btn.addEventListener('click', () => {
-    document.querySelectorAll('.trend-range-btn').forEach((b) => b.classList.remove('btn-primary'));
-    btn.classList.add('btn-primary');
-    STATE.trendHours = Number(btn.dataset.hours);
-    loadTrendView();
-  });
-});
+function trendLimits(rooms,low,high){
+  if(!rooms.length)return [];
+  const ranges=rooms.map(r=>[trendNum(r[low]),trendNum(r[high])]);
+  const [lo,hi]=ranges[0];
+  // Show common lines only if EVERY selected area has identical, actual configured limits.
+  if(lo===null||hi===null||lo>hi||!ranges.every(([l,h])=>l===lo&&h===hi))return [];
+  return [{v:lo,color:'rgba(220,38,38,0.75)'},{v:hi,color:'rgba(220,38,38,0.75)'}];
+}
+function trendChartHint(canvasId,text){
+  const panel=$(canvasId)?.closest('.gf-panel');
+  const sub=panel?.querySelector('.gf-panel-subtitle');if(sub)sub.textContent=text;
+}
+function trendRender(d,rooms){
+  const ids=new Set(rooms.map(r=>r.id));
+  const byRoom=new Map(rooms.map(r=>[r.id,[]]));
+  for(const x of d.rows){
+    if(!ids.has(x.room))continue;
+    const t=trendNum(x.t);if(t===null)continue;
+    // Retain the first partial bucket, whose timestamp is its opening time.
+    if(t<d.from-d.bucketMs||t>d.to)continue;
+    byRoom.get(x.room).push({t,temp:trendNum(x.temp),rh:trendNum(x.rh)});
+  }
+  for(const rows of byRoom.values())rows.sort((a,b)=>a.t-b.t);
+  const makeSeries=field=>rooms.map(r=>({color:trendColor(r.id),width:1.7,data:byRoom.get(r.id).map(x=>({t:x.t,v:x[field]}))}));
+  const tl=trendLimits(rooms,'temp_low','temp_high'),hl=trendLimits(rooms,'rh_min','rh_max');
+  const axis=(limits,decimals)=>({from:d.from,to:d.to,decimals,bucketMs:d.bucketMs,markIsolated:true,
+    thresholds:limits,...(limits.length?{minY:limits[0].v,maxY:limits[1].v}:{})});
+  drawTimeSeries('canvas-trend-temp',makeSeries('temp'),axis(tl,1));
+  drawTimeSeries('canvas-trend-rh',makeSeries('rh'),axis(hl,1));
+  trendChartHint('canvas-trend-temp','PV actual · WIB · '+(tl.length?'Spec sama: '+tl[0].v+'–'+tl[1].v+' °C':'Spec tiap area (lihat tabel)'));
+  trendChartHint('canvas-trend-rh','PV actual · WIB · '+(hl.length?'Spec sama: '+hl[0].v+'–'+hl[1].v+'%':'Spec tiap area (lihat tabel)'));
 
-async function loadTrendView() {
-  const roomsArr = Array.from(STATE.selectedTrendRooms);
-  const d = await api(`/api/trend?hours=${STATE.trendHours}&rooms=${roomsArr.join(',')}`);
-  const nameMap = Object.fromEntries((STATE.overview?.rooms || []).map((r) => [r.id, r.name]));
-
-  const tempSeries = [];
-  const rhSeries = [];
-  roomsArr.forEach((rId, idx) => {
-    const color = PALETTE[idx % PALETTE.length];
-    const pts = d.rows.filter((x) => x.room === rId);
-    tempSeries.push({ color, width: 1.5, data: pts.map((x) => ({ t: x.t, v: x.temp })) });
-    rhSeries.push({ color, width: 1.5, data: pts.map((x) => ({ t: x.t, v: x.rh })) });
-  });
-
-  drawTimeSeries('canvas-trend-temp', tempSeries, {
-    minY: 18, maxY: 27, decimals: 1,
-    thresholds: [{ v: 24, color: 'rgba(242,73,92,0.7)' }, { v: 20, color: 'rgba(242,73,92,0.7)' }],
-  });
-  drawTimeSeries('canvas-trend-rh', rhSeries, {
-    minY: 32, maxY: 68, decimals: 0,
-    thresholds: [{ v: 60, color: 'rgba(242,73,92,0.7)' }, { v: 40, color: 'rgba(242,73,92,0.7)' }],
-  });
-
-  $('trend-stats-tbody').innerHTML = d.stats.map((s) => {
-    const col = s.inspec >= 98 ? '#73bf69' : s.inspec >= 90 ? '#ff9830' : '#f2495c';
+  const stats=new Map(d.stats.filter(x=>ids.has(x.room)).map(x=>[x.room,x]));
+  $('trend-stats-tbody').innerHTML=rooms.map(r=>{
+    const st=stats.get(r.id)||{}, n=trendNum(st.n)??0, valid=trendNum(st.valid);
+    const pct=trendNum(st.inspec);
+    const rate=pct!==null&&pct>=0&&pct<=100?pct:null;
+    const col=rate===null?'var(--gf-text-muted)':rate>=98?'#16a34a':rate>=90?'#ca8a04':'#dc2626';
+    const src=typeof r.source_table==='string'&&r.source_table.startsWith('live_')?'public.datalog_'+r.source_table.slice(5):'--';
+    const liveLabel=TREND.snapshotRead&&r.fresh===true&&TREND.snapshot?.sourceConnected?'Live PV/SV':'PV/SV terakhir';
+    const muted='font-size:10px;color:var(--gf-text-muted);';
     return `<tr>
-      <td style="font-weight:600;color:#f4f5f5;">${nameMap[s.room] || s.room}</td>
-      <td class="mono">${fmtNum(s.tmin, 1)} °C</td>
-      <td class="mono">${fmtNum(s.tmax, 1)} °C</td>
-      <td class="mono" style="color:#fade2a;">${fmtNum(s.tavg, 2)} °C</td>
-      <td class="mono">${fmtNum(s.hmin, 1)} %</td>
-      <td class="mono">${fmtNum(s.hmax, 1)} %</td>
-      <td class="mono" style="color:#5794f2;">${fmtNum(s.havg, 2)} %</td>
-      <td class="mono" style="color:#8e9299;">${s.n}</td>
-      <td>
-        <div style="display:flex;align-items:center;gap:8px;">
-          <span class="mono" style="color:${col};min-width:46px;font-weight:600;">${fmtNum(s.inspec, 1)}%</span>
-          <div class="bar-track" style="flex:1;"><div class="bar-fill" style="width:${s.inspec}%;background:${col};"></div></div>
-        </div>
-      </td>
+      <td style="font-weight:600;"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${trendColor(r.id)};margin-right:7px;"></span>${wuEsc(r.name)} · Lt. ${wuEsc(r.floor)}
+        <div class="mono" style="${muted}">${wuEsc(src)}</div>
+        <div style="${muted}">${liveLabel} T: ${crValue(r.temp,'°C')}/${crValue(r.ahuLive?.suhuSv,'°C')} · RH: ${crValue(r.rh,'%')}/${crValue(r.ahuLive?.rhSv,'%')}</div>
+        <div style="${muted}">${crWib(r.ts)}</div>
+        <div style="${muted}">Spec: ${crValue(r.temp_low)}–${crValue(r.temp_high,'°C')} · ${crValue(r.rh_min)}–${crValue(r.rh_max,'% RH')}</div></td>
+      <td class="mono">${crValue(st.tmin,' °C')}</td><td class="mono">${crValue(st.tmax,' °C')}</td><td class="mono">${crValue(st.tavg,' °C',2)}</td>
+      <td class="mono">${crValue(st.hmin,' %')}</td><td class="mono">${crValue(st.hmax,' %')}</td><td class="mono">${crValue(st.havg,' %',2)}</td>
+      <td class="mono">${fmtNum(n,0)}<div style="${muted}">Valid PV & RH: ${valid===null?'--':fmtNum(valid,0)}</div></td>
+      <td>${rate===null?'--':`<div style="display:flex;align-items:center;gap:8px;"><strong class="mono" style="color:${col};min-width:46px;">${fmtNum(rate,1)}%</strong><div class="bar-track" style="flex:1;"><div class="bar-fill" style="width:${rate}%;background:${col};"></div></div></div>`}</td>
     </tr>`;
   }).join('');
+  const count=rooms.filter(r=>byRoom.get(r.id).some(x=>x.temp!==null||x.rh!==null)).length;
+  const info=`MONITORING_BB1 · ${count}/${rooms.length} area dengan histori · ${crWib(d.from)} – ${crWib(d.to)} · grafik rata-rata ${d.bucketMs/60000} menit · statistik sampel asli · Live PV/SV dari Overview · auto refresh 60 detik`;
+  trendStatus(TREND.error?'Data histori terakhir (gagal memperbarui) · '+info:info,Boolean(TREND.error));
 }
+function trendEmpty(message){
+  drawTimeSeries('canvas-trend-temp',[],{emptyMessage:message});
+  drawTimeSeries('canvas-trend-rh',[],{emptyMessage:message});
+  trendChartHint('canvas-trend-temp','PV actual · WIB');trendChartHint('canvas-trend-rh','PV actual · WIB');
+  if($('trend-stats-tbody'))$('trend-stats-tbody').innerHTML='<tr><td colspan="9" style="padding:18px;text-align:center;">'+wuEsc(message)+'</td></tr>';
+}
+function redrawTrendView(){
+  if(STATE.currentView!=='trend')return;
+  if(TREND.data?.key===trendKey())trendRender(TREND.data.payload,trendSelected());
+  else trendEmpty(TREND.error||'Menunggu histori MONITORING_BB1...');
+}
+async function loadTrendView(){
+  if(STATE.currentView!=='trend'||!STATE.me?.authenticated||!(STATE.me.role==='it_eng'||['overview','cleanroom','trends','datalog'].some(p=>(STATE.me.permissions||[]).includes(p))))return;
+  const seq=++TREND.seq;
+  if(TREND.data?.key!==trendKey())trendEmpty('Memuat histori MONITORING_BB1...');
+  trendStatus('MONITORING_BB1 · memuat data...');
+  if(TREND.busy){TREND.pending=true;return;}
+  TREND.busy=true;TREND.error='';TREND.snapshotRead=false;
+  try{
+    // Fetch source metadata and current PV/SV via exactly the same Overview API.
+    const snap=await api('/api/overview',{cache:'no-store'});
+    if(seq!==TREND.seq||STATE.currentView!=='trend')return;
+    const rooms=crRooms(snap);if(!rooms.length)throw Error('Daftar ruangan MONITORING_BB1 tidak tersedia');
+    TREND.snapshot=snap;TREND.snapshotRead=true;renderTrendChips(rooms);
+    // Update common room metadata, with no calls to Overview/energy rendering.
+    snap.water=snap.water||{};STATE.overview=snap;
+    const selected=trendSelected(), hours=STATE.trendHours;
+    if(!selected.length||![1,6,24,168].includes(hours))throw Error('Pilih area dan rentang yang valid');
+    const key=trendKey();
+    const query=new URLSearchParams({hours:String(hours),rooms:selected.map(r=>r.id).join(',')});
+    const d=await api('/api/trend?'+query.toString(),{cache:'no-store'});
+    if(seq!==TREND.seq||STATE.currentView!=='trend'||key!==trendKey())return;
+    if(d.source!=='MONITORING_BB1'||!Array.isArray(d.rows)||!Array.isArray(d.stats)||trendNum(d.from)===null||trendNum(d.to)===null||d.to<=d.from||trendNum(d.bucketMs)===null||d.bucketMs<=0)throw Error('Histori MONITORING_BB1 tidak valid');
+    TREND.data={key,payload:d};TREND.error='';trendRender(d,selected);
+  }catch(e){
+    if(seq===TREND.seq&&STATE.currentView==='trend'){
+      TREND.error='Histori MONITORING_BB1 tidak tersedia';
+      redrawTrendView();
+      if(TREND.data?.key!==trendKey())trendStatus(TREND.error,true);
+      console.warn('Trend:',e.message);
+    }
+  }finally{
+    TREND.busy=false;
+    const queued=TREND.pending;TREND.pending=false;
+    if(queued&&STATE.currentView==='trend')void loadTrendView();
+  }
+}
+setInterval(()=>{if(STATE.currentView==='trend'&&!TREND.busy&&!document.hidden)void loadTrendView();},60000);
 
 // ---------------------------------------------------------------- Live Data Log + Alarms & Event Log
 async function loadDataLogTable() {
@@ -2010,7 +2283,7 @@ async function loadAlarmsView() {
     const isAct = a.status === 'ACTIVE';
     const sevCls = a.severity === 'HIGH' ? 'state-bad' : a.severity === 'MEDIUM' ? 'state-warn' : 'state-neutral';
     return `<tr class="${isAct ? 'is-alarm' : ''}">
-      <td class="mono">#${a.id}</td>
+      <td class="mono">${a.observed?'LIVE':'#'+a.id}</td>
       <td>${isAct ? '<span class="state-tag state-bad">ACTIVE</span>' : '<span class="state-tag state-ok">CLEARED</span>'}</td>
       <td style="font-weight:600;color:#f4f5f5;">${a.name}</td>
       <td>${alarmTypeTagHTML(a.type)}</td>
@@ -2022,10 +2295,10 @@ async function loadAlarmsView() {
         ${a.ack_ts
           ? `<div style="color:#73bf69;font-size:11.5px;font-weight:600;">ACK by ${a.ack_by} (${fmtTime(a.ack_ts)})</div>
              <div style="color:#d8d9da;font-size:12px;">${a.ack_note}</div>`
-          : `<span style="color:#ff9830;font-size:11.5px;">Pending Acknowledgement</span>`}
+          : `<span style="color:#ff9830;font-size:11.5px;">Current observation / no persisted ACK</span>`}
       </td>
       <td class="it-only-cell">
-        ${!a.ack_ts ? `<button class="btn btn-xs btn-primary" onclick="openAckModal(${a.id},'${a.name}','${ALARM_LABELS[a.type] || a.type}','${a.value}')">ACK</button>` : '--'}
+        ${!a.observed && !a.ack_ts ? `<button class="btn btn-xs btn-primary" onclick="openAckModal(${a.id},'${a.name}','${ALARM_LABELS[a.type] || a.type}','${a.value}')">ACK</button>` : '--'}
       </td>
     </tr>`;
   }).join('') || '<tr><td colspan="10" style="text-align:center;color:#8e9299;padding:18px;">No alarm records found.</td></tr>';
@@ -2509,7 +2782,7 @@ if ($('btn-rbac-save')) {
 window.addEventListener('resize', () => {
   if (STATE.currentView === 'overview') loadOverviewCharts();
   if (STATE.currentView === 'water') loadWaterView();
-  if (STATE.currentView === 'trend') loadTrendView();
+  if (STATE.currentView === 'trend') redrawTrendView();
 });
 
 (async function init() {
@@ -2552,13 +2825,18 @@ window.addEventListener('resize', () => {
     return;
   }
   const canOv = STATE.me?.role === 'it_eng' || (STATE.me?.permissions || []).includes('overview');
+  const canCr = STATE.me?.role === 'it_eng' || (STATE.me?.permissions || []).includes('cleanroom');
+  if (canOv || canCr) {
+    POLL_TIMER_1 = setInterval(() => pollOverview(false), 5000);
+  }
   if (canOv) {
     pollOverview(true);
     if (STATE.currentView === 'overview') {
       loadOverviewCharts();
       loadExecRecentAlarms();
     }
-    POLL_TIMER_1 = setInterval(() => pollOverview(false), 5000);
+    void pollEnergyOverview();
+    setInterval(pollEnergyOverview, 5000);
     POLL_TIMER_2 = setInterval(() => {
       if (STATE.currentView === 'overview') {
         loadOverviewCharts();
@@ -2570,41 +2848,96 @@ window.addEventListener('resize', () => {
 
 
 // ---------------------------------------------------------------- Energy & PLTS (kWh) SCADA Module
-const EN = { data: null, month: '2026-12', cache: {}, group: 0, search: '' };
-
+const wibMonth=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month;};
+const EN = { data: null, month: wibMonth(), cache: {}, group: 0, search: '', inFlight: false, cubical: null, cubicalFlight: null, cubicalSeq: 0 };
+if ($('en-month')) $('en-month').value = EN.month;
 async function loadEnergyView() {
-  if ($('en-month') && $('en-month').value) EN.month = $('en-month').value;
-  if (EN.cache[EN.month]) renderEnergyView(EN.cache[EN.month]);
+  if ($('en-month')?.value) EN.month = $('en-month').value;
+  if (EN.inFlight) return;
+  const month=EN.month;
+  EN.inFlight=true;
+  if (EN.cache[month]) renderEnergyView(EN.cache[month]);
+  else renderEnergyView({summary:{},meters:[],daily:[],em_groups:[],status:'LOADING',month_label:month});
+  const abort=new AbortController(); const timer=setTimeout(()=>abort.abort(),150000);
   try {
-    const d = await api(`/api/energy/dashboard?month=${encodeURIComponent(EN.month)}`);
-    EN.data = d;
-    EN.cache[EN.month] = d;
-    renderEnergyView(d);
-  } catch (err) {
-    if (!EN.cache[EN.month]) toast(`Energy: ${err.message}`, 'bad');
+    const d=await api(`/api/energy/dashboard?month=${encodeURIComponent(month)}`,{signal:abort.signal,cache:'no-store'});
+    if (EN.month!==month) return;
+    EN.cache[month]=d;renderEnergyView(d);
+    void loadCubicalView(month);
+  } catch(err) {
+    if (EN.month===month) {
+      delete EN.cache[month];renderEnergyView({summary:{},meters:[],daily:[],em_groups:[],status:'OFFLINE'});
+      toast('Energy BMS_ENERGY: data tidak tersedia. '+err.message,'bad');
+    }
+  } finally {clearTimeout(timer);EN.inFlight=false;if (EN.month!==month && STATE.currentView==='energy') void loadEnergyView();}
+}
+setInterval(()=>{if(STATE.currentView==='energy')void loadEnergyView();},60000);
+const enRp=v=>v==null?'Rp --':'Rp '+Math.round(v).toLocaleString('id-ID');
+function enCubicalData() {
+  return EN.cubical?.month===EN.month && EN.data?.month===EN.month ? EN.cubical : null;
+}
+function renderEnergyBillingCost() {
+  const el=$('en-k-cost');
+  if(!el)return;
+  const bill=enCubicalData()?.billing;
+  el.textContent=typeof bill?.payment_rp==='number' && Number.isFinite(bill.payment_rp) ? enRp(bill.payment_rp) : 'Rp --';
+  el.title='EM019 CUBICAL - estimasi total pembayaran PLN berjalan (bukan tagihan final)';
+}
+function renderCubicalQuality() {
+  const c=enCubicalData(), el=$('en-cubical-quality');
+  if(!el)return;
+  if(!c){el.textContent='Menunggu datalog CUBICAL';return;}
+  if(c.status==='OFFLINE'){el.textContent='Sumber tidak tersedia; tidak ada estimasi baru';return;}
+  const state=c.status==='PARTIAL'?'Data parsial':c.status==='ESTIMATE'?'Data tercakup, estimasi':'Belum ada data';
+  const cost=c.covered_minutes!==c.rated_minutes?' · Tarif sebagian tidak tersedia':'';
+  el.textContent=state+' · '+c.cutoff_wib+' WIB · cakupan '+wuNum(c.coverage_pct,1)+'% · DB '+c.db_blocks+' blok 10m + CSV '+c.csv_hours+' jam'+cost;
+}
+async function loadCubicalView(month) {
+  if(EN.cubicalFlight===month)return;
+  EN.cubicalFlight=month;
+  const seq=++EN.cubicalSeq;
+  const ctrl=new AbortController(), timer=setTimeout(()=>ctrl.abort(),130000);
+  try {
+    const c=await api('/api/energy/cubical?month='+encodeURIComponent(month),{signal:ctrl.signal,cache:'no-store'});
+    if(c.month!==month||c.device_id!=='EM019'||c.scale_verified!==false)throw new Error('Invalid CUBICAL payload');
+    if(EN.month===month && seq===EN.cubicalSeq)EN.cubical=c;
+  } catch(e) {
+    if(EN.month===month && seq===EN.cubicalSeq)EN.cubical={month,status:'OFFLINE'};
+  } finally {
+    clearTimeout(timer);
+    if(seq===EN.cubicalSeq)EN.cubicalFlight=null;
+    if(seq===EN.cubicalSeq && EN.month===month && EN.data?.month===month) {
+      renderCubicalQuality();renderEnergyBillingCost();renderEnergyTable();
+      if(typeof window.updateEnergy3D==='function'&&STATE.currentView==='energy')window.updateEnergy3D({...EN.data,cubical:enCubicalData()});
+    }
   }
 }
 
+const enState=d=>d.status==='OK'?'Lengkap':d.status==='ESTIMATE'?'Estimasi':d.status==='PARTIAL'?'Parsial':d.status==='OFFLINE'?'DB Offline':d.status==='LOADING'?'Memuat DB':'Belum ada data';
+
 function renderEnergyView(d) {
+  EN.data=d;
+  renderCubicalQuality();
   const s = d.summary || {};
   $('en-k-grid').textContent = wuNum(s.grid_kwh, 0);
-  $('en-k-grid-sub').textContent = `Total Plant: ${wuNum(s.total_plant_kwh, 0)} kWh`;
+  $('en-k-grid-sub').textContent = `Total Plant: ${wuNum(s.total_plant_kwh, 2)} kWh`;
+  $('en-k-grid-sub').title='PLN1: '+wuNum(s.pln1_kwh,2)+' kWh · PLN2 (LVMDP2 + PLTS): '+wuNum(s.pln2_kwh,2)+' kWh · '+enState(d);
   $('en-k-plts').textContent = wuNum(s.plts_kwh, 0);
   $('en-k-solar-pct').textContent = `${wuNum(s.solar_pct, 1)}% dari total energi pabrik`;
   $('en-k-peak').textContent = wuNum(s.peak_kw, 0);
   $('en-k-days').textContent = `${s.days_logged || 0} hari tercatat`;
-  $('en-k-cost').textContent = 'Rp ' + Math.round(s.est_pln_cost_rp || 0).toLocaleString('id-ID');
-  $('en-k-save').textContent = 'Hemat PLTS: Rp ' + Math.round(s.est_plts_saving_rp || 0).toLocaleString('id-ID');
+  renderEnergyBillingCost();
+  $('en-k-save').textContent = 'Hemat PLTS: '+enRp(s.est_plts_saving_rp);
   $('en-chart-title').textContent = `Pemakaian Listrik Harian (${d.month_label || EN.month}) — PLN Grid vs PLTS`;
-  $('en-latest-dt').textContent = d.latest_date ? `Data s/d ${d.latest_date}` : '--';
+  $('en-latest-dt').textContent = d.cutoff_wib ? `${enState(d)} · ${d.cutoff_wib} WIB` : enState(d);
 
   // Top Consumers Horizontal Bar Ranking
-  const top = d.top_consumers || [];
+  const top = (d.top_consumers || []).filter(m => String(m.em_code || '').trim().toUpperCase() !== 'EM005');
   const maxC = Math.max(1, ...top.map((x) => x.month_kwh || 0));
   $('en-top-list').innerHTML = top.map((m) => {
     const pct = Math.min(100, Math.max(2, ((m.month_kwh || 0) / maxC) * 100));
     return `<div class="en-rank-row">
-      <div style="font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${wuEsc(m.name)}">${wuEsc(m.name)}</div>
+      <div style="font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" title="${wuEsc(m.name)} · cakupan ${wuNum(m.coverage_pct,1)}%">${wuEsc(m.name)}</div>
       <div class="en-rank-track"><div class="en-rank-fill" style="width:${pct.toFixed(1)}%;"></div></div>
       <div style="text-align:right;font-family:'JetBrains Mono',monospace;font-weight:700;color:#0369a1;">${wuNum(m.month_kwh, 0)}</div>
     </div>`;
@@ -2612,7 +2945,7 @@ function renderEnergyView(d) {
 
   // Header badge (62 meters, 54 O, 8 M)
   if ($('en-src-badge')) {
-    $('en-src-badge').textContent = `PG62 · ${d.total_meters || 62} Meter (${d.operational_count || 54} O · ${d.maintenance_count || 8} M)`;
+    $('en-src-badge').textContent = `BMS_ENERGY · ${d.total_meters ?? '--'} Meter (${d.operational_count ?? '--'} O · ${d.maintenance_count ?? '--'} M) · ${enState(d)}`;
   }
 
   // EM 1–EM 8 Filter Pills
@@ -2620,7 +2953,7 @@ function renderEnergyView(d) {
   if (gp) {
     const groups = d.em_groups || [];
     const pills = [
-      `<button type="button" class="en-gpill ${EN.group === 0 ? 'active' : ''}" data-engroup="0">Semua (${d.total_meters || 62})</button>`,
+      `<button type="button" class="en-gpill ${EN.group === 0 ? 'active' : ''}" data-engroup="0">Semua (${d.total_meters ?? '--'})</button>`,
       ...groups.map((g) => `<button type="button" class="en-gpill ${EN.group === g.group ? 'active' : ''}" data-engroup="${g.group}">${wuEsc(g.code)} ${wuEsc(g.name)} (${g.total})${g.maintenance > 0 ? `<span class="m-tag">${g.maintenance} M</span>` : ''}</button>`),
     ];
     gp.innerHTML = pills.join('');
@@ -2628,7 +2961,7 @@ function renderEnergyView(d) {
 
   renderEnergySld(d);
   renderEnergyTable();
-  if (typeof window.updateEnergy3D === 'function') setTimeout(() => window.updateEnergy3D(d), 40);
+  if (typeof window.updateEnergy3D === 'function') setTimeout(() => {if(EN.data===d)window.updateEnergy3D({...d,cubical:enCubicalData()});}, 40);
 
   enDrawDaily(d.daily || []);
 }
@@ -2683,7 +3016,8 @@ function enDrawDaily(rows, hoverIdx = -1) {
   }
   rows.forEach((r, i) => {
     const x = pad.l + step * i + (step - bw) / 2;
-    const g = r.grid_kwh || 0, p = r.plts_kwh || 0;
+    const g = r.grid_kwh ?? 0, p = r.plts_kwh ?? 0;
+    if (r.grid_kwh == null || r.plts_kwh == null) {ctx.strokeStyle='#b45309';ctx.strokeRect(x,y(0)-5,bw,5);}
     const gradG = ctx.createLinearGradient(0, y(g), 0, y(0));
     gradG.addColorStop(0, '#0ea5e9'); gradG.addColorStop(1, '#0369a1');
     ctx.fillStyle = gradG;
@@ -2717,7 +3051,7 @@ function enDrawDaily(rows, hoverIdx = -1) {
         tip.innerHTML = `<div style="font-weight:700;color:#6ee7b7;margin-bottom:3px;">${wuEsc(r.date)}</div>
           <div>PLN Grid: <strong>${wuNum(r.grid_kwh, 0)} kWh</strong></div>
           <div>PLTS Solar: <strong style="color:#34d399;">${wuNum(r.plts_kwh, 0)} kWh</strong></div>
-          <div>Total: <strong>${wuNum((r.grid_kwh || 0) + (r.plts_kwh || 0), 0)} kWh</strong></div>`;
+          <div>Total: <strong>${wuNum(r.grid_kwh==null||r.plts_kwh==null?null:r.grid_kwh+r.plts_kwh, 0)} kWh</strong></div>`;
         tip.style.display = 'block';
         tip.style.left = `${Math.min(rect.width - 165, Math.max(8, mx + 12))}px`;
         tip.style.top = '28px';
@@ -2730,8 +3064,8 @@ function enDrawDaily(rows, hoverIdx = -1) {
   }
 }
 
-$('en-month')?.addEventListener('change', (e) => { EN.month = e.target.value || '2026-12'; loadEnergyView(); });
-$('en-export')?.addEventListener('click', () => { window.location.href = `/api/energy/export?month=${encodeURIComponent(EN.month || '2026-12')}`; });
+$('en-month')?.addEventListener('change', (e) => { EN.month = e.target.value || wibMonth(); loadEnergyView(); });
+$('en-export')?.addEventListener('click', () => { window.location.href = `/api/energy/export?month=${encodeURIComponent(EN.month || wibMonth())}`; });
 window.addEventListener('resize', () => { if (STATE.currentView === 'energy' && EN.data?.daily) enDrawDaily(EN.data.daily); });
 
 
@@ -2749,22 +3083,50 @@ function renderEnergyTable() {
     return;
   }
   $('en-meters-tb').innerHTML = rows.map((m) => {
+    if(m.em_code==='EM019') {
+      const c=enCubicalData(), ok=c && c.status!=='OFFLINE';
+      const raw=ok?c.last_raw:m.cubical_raw;
+      const bill=ok?c.billing:null;
+      const kw=ok?c.last_kw:null, month=ok?(bill?.kwh??c.month_kwh):null;
+      const active=ok?c.last_raw!=null:m.energy_status==='CONNECT';
+      const dt=ok?(c.last_stamp?c.last_stamp+' WIB':'--'):m.last_recorded_at;
+      const est=(n,d=0)=>n==null?'--':wuNum(n,d)+'*';
+      const rp=v=>typeof v==='number' && Number.isFinite(v)?enRp(v):'Rp --';
+      return `<tr>
+        <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:#0369a1;">EM019</td>
+        <td><span class="en-cat main">EM 1 · Suplai</span></td>
+        <td><strong>${wuEsc(m.name)}</strong> <span style="color:#64748b;font-size:11px;">(CUBICAL)</span><div style="font-size:10px;color:#92400e;">Skala belum diverifikasi</div></td>
+        <td class="num" style="color:#64748b;">${m.unit_id ?? '--'}</td>
+        <td class="num">${wuNum(raw,0)} RAW</td>
+        <td class="num" style="font-weight:700;color:#0369a1;">${est(kw,1)} kW</td>
+        <td class="num" style="color:#64748b;">--</td>
+        <td class="num">
+          <strong style="color:#0369a1;">${est(month,2)} kWh</strong>
+          <div style="font-size:10px;color:#047857;font-weight:700;" title="Estimasi Total Pembayaran Berjalan">${rp(bill?.payment_rp)}</div>
+        </td>
+        <td><span class="en-pill ${active?'on':'off'}">${active?'● CONNECT':'○ DATA TIDAK AKTUAL'}</span></td>
+        <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b;">${wuEsc(dt||'--')}</td>
+      </tr>`;
+    }
     const isMaint = m.op_status === 'M';
     const pill = isMaint
       ? '<span class="en-pill maint">🔧 PERAWATAN (M)</span>'
-      : (m.active ? '<span class="en-pill on">● OPERASIONAL</span>' : '<span class="en-pill off">○ OPERASIONAL</span>');
-    const rst = (m.current_r != null || m.current_s != null || m.current_t != null)
-      ? `<span class="rst-bars"><span class="rst-chip rst-r">R ${wuNum(m.current_r ?? 0, 0)}</span><span class="rst-chip rst-s">S ${wuNum(m.current_s ?? 0, 0)}</span><span class="rst-chip rst-t">T ${wuNum(m.current_t ?? 0, 0)}</span></span>`
+      : (m.op_status==='U' ? '<span class="en-pill off">STATUS --</span>' : (m.active ? '<span class="en-pill on">● OPERASIONAL</span>' : '<span class="en-pill off">○ '+wuEsc(m.energy_status || 'NO DATA')+'</span>'));
+    const last = m.table_last_valid || {};
+    const value = k => m[k] ?? last[k]?.value ?? null;
+    const tip = k => last[k] ? ` title="Data terakhir valid: ${wuEsc(last[k].stamp)}"` : "";
+    const rst = (value('current_r') != null || value('current_s') != null || value('current_t') != null)
+      ? `<span class="rst-bars"><span class="rst-chip rst-r"${tip('current_r')}>R ${wuNum(value('current_r'), 0)}</span><span class="rst-chip rst-s"${tip('current_s')}>S ${wuNum(value('current_s'), 0)}</span><span class="rst-chip rst-t"${tip('current_t')}>T ${wuNum(value('current_t'), 0)}</span></span>`
       : '<span class="rst-bars" style="opacity:.55;"><span class="rst-chip rst-r">R --</span><span class="rst-chip rst-s">S --</span><span class="rst-chip rst-t">T --</span></span>';
     return `<tr${isMaint ? ' style="background:#fffbeb;"' : ''}>
       <td style="font-family:'JetBrains Mono',monospace;font-weight:700;color:${isMaint ? '#b45309' : '#0369a1'};">${wuEsc(m.em_code)}</td>
       <td><span class="en-cat ${wuEsc(m.category)}">EM ${m.em_group} · ${wuEsc(m.em_group_name)}</span></td>
       <td><strong>${wuEsc(m.name)}</strong> <span style="color:#64748b;font-size:11px;">(${wuEsc(m.id)})</span></td>
       <td class="num" style="color:#64748b;">${m.unit_id ?? '--'}</td>
-      <td class="num">${m.last_reading_kwh > 0 ? wuNum(m.last_reading_kwh, 0) : '<span style="color:#94a3b8;">--</span>'}</td>
-      <td class="num" style="color:${m.active ? '#0284c7' : '#94a3b8'};font-weight:700;">${m.last_hourly_kw > 0 ? `${wuNum(m.last_hourly_kw, 0)} kW` : '--'}</td>
+      <td class="num"${tip('last_reading_kwh')}>${m.profile==='cub' ? wuNum(m.cubical_raw,0)+' RAW' : wuNum(value('last_reading_kwh'), 2)}</td>
+      <td class="num"${tip('last_hourly_kw')} style="color:${m.active ? '#0284c7' : '#94a3b8'};font-weight:700;">${value('last_hourly_kw')!=null ? `${wuNum(value('last_hourly_kw'), 1)} kW` : '--'}</td>
       <td class="num" style="font-size:11.5px;">${rst}</td>
-      <td class="num"><strong>${m.month_kwh > 0 ? wuNum(m.month_kwh, 0) : '--'}</strong></td>
+      <td class="num"><strong title="DB ${m.db_blocks} blok; CSV ${m.csv_hours} jam; tanpa pembanding ${m.unverified_csv_hours} jam">${wuNum(m.month_kwh, 2)}</strong><div style="font-size:10px;color:#64748b;">${m.coverage_pct==null?'--':wuNum(m.coverage_pct,1)+'% cakupan'}</div></td>
       <td>${pill}</td>
       <td style="font-family:'JetBrains Mono',monospace;font-size:11px;color:#64748b;">${wuEsc(m.last_recorded_at)}</td>
     </tr>`;
@@ -2789,21 +3151,16 @@ function renderEnergySld(d) {
   const lv1 = byId.LVMDP1 || {};
   const lv2 = byId.LVMDP2 || {};
 
-  if ($('sld-cub-kw')) $('sld-cub-kw').textContent = `${wuNum(cub.last_hourly_kw || 0, 0)} kW`;
-  if ($('sld-cub-kwh')) $('sld-cub-kwh').textContent = `Stand: ${wuNum(cub.last_reading_kwh || 0, 0)} kWh`;
-  if ($('sld-plts-kw')) $('sld-plts-kw').textContent = `${wuNum(plts.last_hourly_kw || 0, 0)} kW`;
-  if ($('sld-plts-sub')) $('sld-plts-sub').textContent = `Bln: ${wuNum(d.summary?.plts_kwh || 0, 0)} kWh (${wuNum(d.summary?.solar_pct || 0, 1)}%)`;
-  if ($('sld-lv1-kw')) $('sld-lv1-kw').textContent = `${wuNum(lv1.last_hourly_kw || 0, 0)} kW`;
-  if ($('sld-lv1-kwh')) $('sld-lv1-kwh').textContent = `Bln: ${wuNum(lv1.month_kwh || 0, 0)} kWh`;
-  if ($('sld-lv2-kw')) $('sld-lv2-kw').textContent = `${wuNum(lv2.last_hourly_kw || 0, 0)} kW`;
-  if ($('sld-lv2-kwh')) $('sld-lv2-kwh').textContent = `Bln: ${wuNum(lv2.month_kwh || 0, 0)} kWh`;
+  if ($('sld-cub-kw')) $('sld-cub-kw').textContent = `${wuNum(cub.last_hourly_kw, 0)} kW`;
+  if ($('sld-cub-kwh')) $('sld-cub-kwh').textContent = `RAW: ${wuNum(cub.cubical_raw, 0)}`;
+  if ($('sld-plts-kw')) $('sld-plts-kw').textContent = `${wuNum(plts.last_hourly_kw, 0)} kW`;
+  if ($('sld-plts-sub')) $('sld-plts-sub').textContent = `Bln: ${wuNum(d.summary?.plts_kwh, 0)} kWh (${wuNum(d.summary?.solar_pct, 1)}%)`;
+  if ($('sld-lv1-kw')) $('sld-lv1-kw').textContent = `${wuNum(lv1.last_hourly_kw, 0)} kW`;
+  if ($('sld-lv1-kwh')) $('sld-lv1-kwh').textContent = `Bln: ${wuNum(lv1.month_kwh, 0)} kWh`;
+  if ($('sld-lv2-kw')) $('sld-lv2-kw').textContent = `${wuNum(lv2.last_hourly_kw, 0)} kW`;
+  if ($('sld-lv2-kwh')) $('sld-lv2-kwh').textContent = `Bln: ${wuNum(lv2.month_kwh, 0)} kWh`;
 
-  // Update Overview bottom bar live card too!
-  const ovEn = $('twin-hw-energy-val');
-  if (ovEn) {
-    const totKw = (lv1.last_hourly_kw || 0) + (lv2.last_hourly_kw || 0);
-    ovEn.textContent = `${wuNum(totKw, 0)} kW · ${wuNum(d.summary?.solar_pct || 0, 1)}% PLTS`;
-  }
+  // Overview energy is independent of the legacy monthly Energy page.
 
   // State-driven wire animation (auto-pauses when load = 0 kW!)
   const wire = (id, on) => { const el = $(id); if (el) el.classList.toggle('paused', !on); };
@@ -2824,14 +3181,14 @@ function renderEnergySld(d) {
   host.innerHTML = groups.map((g) => {
     const yy = yPos[g.group] ?? 9;
     const gMeters = meters.filter((m) => Number(m.em_group) === g.group);
-    const liveKw = gMeters.reduce((a, m) => a + (m.last_hourly_kw || 0), 0);
+    const liveKw = gMeters.every(m=>m.last_hourly_kw!=null) ? gMeters.reduce((a,m)=>a+m.last_hourly_kw,0) : null;
     const pct = Math.min(100, Math.max(4, ((g.month_kwh || 0) / maxKwh) * 100));
     const col = grpColors[g.group] || '#0284c7';
-    wire(`ew-g${g.group}`, liveKw > 0 || (g.month_kwh || 0) > 0);
+    wire(`ew-g${g.group}`, liveKw > 0);
     const selCls = EN.group === g.group ? ' selected' : '';
     const mBadge = g.maintenance > 0
       ? `<rect x="388" y="8" width="38" height="17" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/><text x="407" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#b45309">${g.maintenance} M</text>`
-      : `<rect x="388" y="8" width="38" height="17" rx="8" fill="#dcfce7"/><text x="407" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">${g.total} O</text>`;
+      : `<rect x="388" y="8" width="38" height="17" rx="8" fill="#dcfce7"/><text x="407" y="20" text-anchor="middle" font-size="9.5" font-weight="700" fill="#15803d">${g.operational} O</text>`;
     return `<g class="en-node${selCls}" data-sldgroup="${g.group}" transform="translate(650, ${yy})">
       <rect class="en-nbox" width="440" height="34" rx="6" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.3"/>
       <rect width="5" height="34" rx="2.5" fill="${col}"/>
@@ -2840,8 +3197,8 @@ function renderEnergySld(d) {
       <!-- Mini load share bar -->
       <rect x="175" y="12" width="105" height="8" rx="4" fill="#e2e8f0"/>
       <rect x="175" y="12" width="${(105 * pct / 100).toFixed(1)}" height="8" rx="4" fill="${col}"/>
-      <text x="292" y="15" font-size="11" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">${liveKw > 0 ? `${wuNum(liveKw, 0)} kW` : 'Ready'}</text>
-      <text x="292" y="27" font-size="9.5" fill="#475569" font-family="JetBrains Mono,monospace">${g.month_kwh > 0 ? `${wuNum(g.month_kwh, 0)} kWh/bln` : 'Menunggu DB'}</text>
+      <text x="292" y="15" font-size="11" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">${liveKw!=null ? `${wuNum(liveKw, 0)} kW` : '-- kW'}</text>
+      <text x="292" y="27" font-size="9.5" fill="#475569" font-family="JetBrains Mono,monospace">${g.month_kwh != null ? `${wuNum(g.month_kwh, 0)} kWh/bln${g.partial?' *':''}` : '--'}</text>
       ${mBadge}
     </g>`;
   }).join('');
@@ -2903,3 +3260,44 @@ $('pins-energy-3d')?.addEventListener('click', (e) => {
   document.querySelectorAll('#en-group-pills .en-gpill').forEach((x) => x.classList.toggle('active', Number(x.dataset.engroup) === EN.group));
   renderEnergyTable();
 });
+
+// V5.6: detect published releases and app.js changes (HTTP LAN compatible).
+(() => {
+  let busy = false, pending = false;
+  const version = new URL(document.currentScript.src).searchParams.get('v');
+  async function check() {
+    if (busy || !STATE.me?.authenticated) return;
+    busy = true;
+    try {
+      const get = async path => {
+        const r = await fetch(path + '?bms_check=' + Date.now(), {cache:'no-store', credentials:'same-origin'});
+        if (!r.ok) throw new Error('Update check failed');
+        return r.text();
+      };
+      const marker = JSON.parse(await get('/bms-version.json'));
+      const r = await fetch('/app.js?bms_check=' + Date.now(), {cache:'no-store'});
+      if (!r.ok) return;
+      const bytes = new Uint8Array(await r.arrayBuffer());
+      let h = 2166136261;
+      for (const b of bytes) h = Math.imul(h ^ b, 16777619);
+      const hash = (h >>> 0).toString(16).padStart(8,'0');
+      if (typeof marker.version !== 'string' || !version) return;
+      if (marker.version + '-' + hash !== version) pending = true;
+      // Never interrupt water input, editing, or administrative forms.
+      if (!pending || !['overview','energy','ahu','cleanroom','trend','diagnostics'].includes(STATE.currentView)) return;
+      if (document.querySelector('dialog[open], .modal:not(.hidden)') || document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return;
+      const key = 'bms-update-attempt';
+      const last = Number(sessionStorage.getItem(key) || 0);
+      if (Date.now()-last < 120000) return;
+      sessionStorage.setItem(key, String(Date.now()));
+      const url = new URL(location.href);
+      url.searchParams.set('_bms_update', String(Date.now()));
+      location.replace(url.href);
+    } catch (e) { console.warn('BMS update check:', e.message); }
+    finally { busy = false; }
+  }
+  setInterval(check, 60000);
+  window.addEventListener('focus', check);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setTimeout(check, 5000);
+})();

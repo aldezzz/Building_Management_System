@@ -73,21 +73,17 @@ class OnejectTwin3D {
         { id: 'Assembly_Syringe_Phase_1', label: 'Syringe P1',    pos: new THREE.Vector3(-5.4, 2.2, 5.0) },
         // Phase 2 (Right Side)
         { id: 'Injection_Phase_2',        label: 'Injection P2',  pos: new THREE.Vector3(5.6, 2.2, -7.6) },
-        { id: 'BCT_Phase_2',              label: 'ASSY WEGO',     pos: new THREE.Vector3(5.2, 2.2, -1.0) },
+        { id: 'BCT_Phase_2',              label: 'BCT (ASSY WEGO)',     pos: new THREE.Vector3(5.2, 2.2, -1.0) },
         { id: 'Assembly_Syringe_Phase_2', label: 'Syringe P2',    pos: new THREE.Vector3(5.4, 2.2, 5.0) },
       ],
       2: [
-        { id: 'Dialyzer',       label: 'Dialyzer',        pos: new THREE.Vector3(-6.2, 2.4, -4.4) },
-        { id: 'IV_Catheter',    label: 'UB / HD',         pos: new THREE.Vector3(6.4, 2.4, -4.4) },
-        { id: 'Office_Lt2_A',   label: 'L2-A Mezzanine',  pos: new THREE.Vector3(-9.2, 2.1, 5.4) },
-        { id: 'Ruang_Director', label: 'Director Office', pos: new THREE.Vector3(0.2, 3.0, 5.4) },
-        { id: 'Office_Lt2_B',   label: 'L2-B Skybridge',  pos: new THREE.Vector3(9.4, 2.1, 5.4) },
+        { id: 'Dialyzer', label: 'DIALYZER', pos: new THREE.Vector3(-6.2, 2.4, -4.4) },
       ],
       1: [
-        { id: 'Blood_Bag',   label: 'BB1 (ASSY/QC)',    pos: new THREE.Vector3(-7.4, 2.4, -3.8) },
-        { id: 'Blood_Bag_2', label: 'BB2 (Steril/Alu)', pos: new THREE.Vector3(0.4, 2.4, -3.8) },
-        { id: 'Blood_Bag_3', label: 'BB3 (Mix/Fill)',   pos: new THREE.Vector3(8.0, 2.4, -3.8) },
-        { id: 'Office_Lt1',  label: 'Office Level 1',   pos: new THREE.Vector3(7.2, 2.2, 4.8) },
+        { id: 'Blood_Bag', label: 'BB1', pos: new THREE.Vector3(-7.4, 2.4, -3.8) },
+        { id: 'Blood_Bag_2', label: 'BB2', pos: new THREE.Vector3(0.4, 2.4, -3.8) },
+        { id: 'Blood_Bag_3', label: 'BB3', pos: new THREE.Vector3(8.0, 2.4, -3.8) },
+        { id: 'IV_Catheter', label: 'UB', pos: new THREE.Vector3(7.2, 2.2, 4.8) },
       ],
     };
 
@@ -662,7 +658,7 @@ class OnejectTwin3D {
     this.addAirflowStream(g2, new THREE.Vector3(-12.5, 1.7, -4.2), new THREE.Vector3(11.5, 1.7, -4.2), 16);
 
     this.addAlarmFloorOverlay(g2, 'Dialyzer', -5.2, -4.2, 10.2, 8.6);
-    this.addAlarmFloorOverlay(g2, 'IV_Catheter', 6.8, -4.2, 12.8, 8.6);
+    // IVD mapped to 1F; 2F geometry retained.
     this.addAlarmFloorOverlay(g2, 'Office_Lt2_A', -8.4, 5.6, 10.0, 5.8);
     this.addAlarmFloorOverlay(g2, 'Ruang_Director', 0.2, 5.6, 6.4, 5.8);
     this.addAlarmFloorOverlay(g2, 'Office_Lt2_B', 8.6, 5.6, 9.6, 5.8);
@@ -719,7 +715,7 @@ class OnejectTwin3D {
     this.addAirflowStream(g1, new THREE.Vector3(-12.5, 1.7, -3.8), new THREE.Vector3(11.5, 1.7, -3.8), 16);
 
     this.addAlarmFloorOverlay(g1, 'Blood_Bag', 2.0, -3.8, 22.0, 9.2);
-    this.addAlarmFloorOverlay(g1, 'Office_Lt1', 6.8, 4.9, 13.0, 7.0);
+    this.addAlarmFloorOverlay(g1, 'IV_Catheter', 6.8, 4.9, 13.0, 7.0);
 
     this.floorGroups[1] = g1;
     this.scene.add(g1);
@@ -1248,14 +1244,14 @@ class OnejectTwin3D {
       const span = Math.max(1, r.temp_high - r.temp_low);
       const posPct = r.temp == null ? 50 : Math.min(96, Math.max(4, ((r.temp - r.temp_low) / span) * 100));
 
-      const fanHz = r.ahuLive && r.ahuLive.fanHz != null ? Number(r.ahuLive.fanHz) : null;
-      const ahuRunning = isCR ? (r.ahuLive ? (r.ahuLive.power && (fanHz === null || fanHz > 0)) : true) : false;
+      const inv = r.ahuLive?.inverterRaw;
+      const ahuRunning = isCR && r.fresh && inv != null && Number(inv)>0;
       const ahuMiniHtml = isCR ? `<div class="twin-pin-ahu ${ahuRunning ? 'ahu-on' : 'ahu-off'}">
           <svg class="twin-fan-ico" viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2.2">
             <circle cx="12" cy="12" r="2.2"/>
             <path d="M12 10c0-3 2-5 3.5-4s.5 4-3.5 4zm2 2c3 0 5 2 4 3.5s-4 .5-4-3.5zm-2 2c0 3-2 5-3.5 4s-.5-4 3.5-4zm-2-2c-3 0-5-2-4-3.5s4-.5 4 3.5z"/>
           </svg>
-          <span>${ahuRunning ? `AHU ON · ${fanHz != null ? fanHz : 50}Hz` : 'AHU OFF · 0Hz'}</span>
+          <span>${!r.fresh ? 'DATA STALE / OFFLINE' : inv == null ? 'VFD -- · DB' : 'VFD '+inv+' · DB'}</span>
         </div>` : '';
 
       return `<div class="twin-pin ${pinCls}" data-room-id="${r.id}" onclick="openRoomInspector('${r.id}')" title="${r.name} · Spec ${r.temp_low}–${r.temp_high}°C · DP ${r.dewPoint ?? '--'}°C · ${r.ahu}">
@@ -1266,7 +1262,7 @@ class OnejectTwin3D {
           </div>
           <div class="twin-pin-vals">
             <span class="twin-pin-temp">${r.temp != null ? r.temp.toFixed(1) : '--'}°C</span>
-            <span class="twin-pin-rh">${r.rh != null ? r.rh.toFixed(0) : '--'}% RH</span>
+            <span class="twin-pin-rh">${r.rh != null ? r.rh.toFixed(1) : '--'}% RH</span>
           </div>
           ${ahuMiniHtml}
           <div class="twin-pin-bar-track">
@@ -1338,8 +1334,8 @@ class OnejectTwin3D {
       const floorCR = this.latestData
         ? this.latestData.rooms.filter((r) => r.area === 'cleanroom' && Number(r.floor) === Number(this.currentFloor))
         : [];
-      const runningCR = floorCR.filter((r) => !r.ahuLive || (r.ahuLive.power && (r.ahuLive.fanHz == null || r.ahuLive.fanHz > 0)));
-      const anyAhuOn = !this.latestData || floorCR.length === 0 || runningCR.length > 0;
+      const runningCR = floorCR.filter((r) => r.fresh && r.ahuLive?.inverterRaw > 0);
+      const anyAhuOn = runningCR.length > 0;
       const avgHz = runningCR.length > 0
         ? runningCR.reduce((s, r) => s + (r.ahuLive?.fanHz ?? 50), 0) / runningCR.length
         : 0;

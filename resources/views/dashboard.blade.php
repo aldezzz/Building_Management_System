@@ -15,6 +15,20 @@
     rel="stylesheet" />
   <link rel="stylesheet" href="/styles.css?v=20261218e" />
   <link rel="stylesheet" href="/platforms.css?v=20261218g" />
+  <style>
+    #twin-hw-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    #twin-hw-energy .twin-hw-info { min-width: 0; }
+    #twin-hw-energy .twin-hw-val { white-space: normal; overflow-wrap: anywhere; }
+    #twin-hw-cost { border-top: 3px solid #6366f1; }
+    #twin-hw-cost .twin-hw-info { min-width: 0; }
+    #twin-hw-cost .twin-hw-val { white-space: normal; overflow-wrap: anywhere; }
+    #twin-hw-cost-saving { font-size: 10px; color: #059669; font-weight: 600; white-space: normal; }
+    #twin-hw-cost-period { font-size: 9px; color: var(--gf-text-muted); white-space: normal; }
+    #twin-hw-energy-state { font-size: 9px; color: var(--gf-text-muted); white-space: normal; }
+    @media (max-width: 1180px) {
+      #twin-hw-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
 </head>
 
 <body class="pov-director theme-light">
@@ -178,7 +192,7 @@
           <span class="tb-divider hide-md"></span>
 
           <div class="topbar-util-group">
-            <button class="btn btn-xs btn-ghost-sim" id="btn-toggle-sim" data-perm="manage_users" title="Fault Simulator">Simulate</button>
+            <button class="btn btn-xs btn-ghost-sim" id="btn-toggle-sim" disabled title="Real source / read-only">DB Read-only</button>
             <button class="btn btn-xs btn-ghost" id="btn-fullscreen" data-perm="tv_mode" title="Fullscreen">Fullscreen</button>
             <button class="btn btn-xs btn-ghost" id="btn-tv-mode" data-perm="tv_mode" title="Wall TV Mode">TV Mode</button>
             <button class="btn btn-xs btn-ghost" id="btn-toggle-theme" title="Toggle Dark / Light Theme">
@@ -258,11 +272,11 @@
 
             <div class="action-kpi kpi-cleanroom">
               <div class="ak-head">
-                <span>24h Compliance</span>
-                <span class="mono" id="ak-comp-24h" style="color:var(--gf-green);font-weight:700;">100%</span>
+                <span>24h In-Spec Samples</span>
+                <span class="mono" id="ak-comp-24h" style="color:var(--gf-green);font-weight:700;">--</span>
               </div>
               <div class="ak-val mono" id="ak-zone-ratio">6/6 CR · 4/4 OFC</div>
-              <div class="ak-foot" id="ak-sensor-online">Zero active deviations · MKT active</div>
+              <div class="ak-foot" id="ak-sensor-online">Actual in-spec samples only · QA coverage not assessed</div>
             </div>
 
             <div class="action-kpi kpi-margin" id="ak-card-margin" style="cursor:pointer;"
@@ -293,10 +307,10 @@
             <div class="action-kpi kpi-fleet" id="ak-card-fleet">
               <div class="ak-head">
                 <span>Sensor Health</span>
-                <span class="state-tag state-ok" id="ak-fleet-badge">ONLINE</span>
+                <span class="state-tag state-ok" id="ak-fleet-badge">WAIT DB</span>
               </div>
-              <div class="ak-val mono" id="ak-fleet-val">11/11 Nodes</div>
-              <div class="ak-foot" id="ak-fleet-sub">Lowest battery: --</div>
+              <div class="ak-val mono" id="ak-fleet-val">-- / 11 DB Nodes</div>
+              <div class="ak-foot" id="ak-fleet-sub">MONITORING_BB1 · waiting for read</div>
             </div>
           </div>
 
@@ -404,7 +418,7 @@
                 <div class="twin-glass-card">
                   <div class="twin-glass-head">
                     <h3 class="gf-panel-title" style="font-size:11.5px;">All-Zone Temp vs. High Limit</h3>
-                    <span class="mono" style="font-size:9.5px;color:var(--gf-text-muted);">10 Zones · Live</span>
+                    <span class="mono" style="font-size:9.5px;color:var(--gf-text-muted);">11 Areas · DB</span>
                   </div>
                   <div style="padding:6px 8px 6px;">
                     <div class="twin-bars-canvas-wrap">
@@ -442,38 +456,7 @@
                     </div>
                     <div>
                       <div class="twin-hw-name">HVAC / AHU</div>
-                      <div class="twin-hw-val" id="twin-hw-ahu" style="color:#34D399;">6/6 Running</div>
-                    </div>
-                  </div>
-
-                  <div class="twin-hw-card" onclick="switchView('cleanroom')"
-                    title="SONOFF SNZB-02P Zigbee Temp & RH Sensors">
-                    <div class="twin-hw-icon" style="color:#22c55e;background:rgba(34,197,94,0.16);">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="2">
-                        <path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div class="twin-hw-name">SONOFF SNZB-02P</div>
-                      <div class="twin-hw-val" id="twin-hw-sensors" style="color:#22c55e;">10/10 Online</div>
-                    </div>
-                  </div>
-
-                  <div class="twin-hw-card" onclick="switchView('diagnostics')"
-                    title="SONOFF ZBDongle-P Zigbee 3.0 Coordinator">
-                    <div class="twin-hw-icon" style="color:#a855f7;background:rgba(168,85,247,0.16);">
-                      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
-                        stroke-width="2">
-                        <path d="M5 12.55a11 11 0 0 1 14.08 0" />
-                        <path d="M1.42 9a16 16 0 0 1 21.16 0" />
-                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0" />
-                        <circle cx="12" cy="20" r="1" />
-                      </svg>
-                    </div>
-                    <div>
-                      <div class="twin-hw-name">ZBDongle-P</div>
-                      <div class="twin-hw-val" id="twin-hw-coord" style="color:#22c55e;">Zigbee 3.0 OK</div>
+                      <div class="twin-hw-val" id="twin-hw-ahu" style="color:#34D399;">-- / 11 DB fresh</div>
                     </div>
                   </div>
 
@@ -489,18 +472,27 @@
                       </svg>
                     </div>
                     <div>
-                      <div class="twin-hw-name">MQTT Broker</div>
-                      <div class="twin-hw-val" style="color:#10B981;display:inline-flex;align-items:center;gap:5px;">
-                        <span class="live-pulse-dot" style="background:#10B981;"></span>Live · 2.5s
+                      <div class="twin-hw-name">PostgreSQL Source</div>
+                      <div class="twin-hw-val" id="twin-hw-mqtt" style="color:#10B981;display:inline-flex;align-items:center;gap:5px;">
+                        <span class="live-pulse-dot" style="background:#10B981;"></span>Awaiting DB
                       </div>
                     </div>
                   </div>
 
-                  <div class="twin-hw-card" id="twin-hw-energy" onclick="switchView('energy')" title="Energy & PLTS (62 kWh Meters)">
+                  <div class="twin-hw-card" id="twin-hw-energy" onclick="switchView('energy')" title="BMS_ENERGY · akumulasi kWh bulan berjalan · DB + CSV">
                     <div class="twin-hw-icon" style="color:#0284c7;background:rgba(2,132,199,0.16);font-size:15px;">⚡</div>
                     <div class="twin-hw-info">
-                      <div class="twin-hw-name">Energy &amp; PLTS</div>
-                      <div class="twin-hw-val" id="twin-hw-energy-val" style="color:#0284c7;">1,514 kW · 5% Solar</div>
+                      <div class="twin-hw-name" id="twin-hw-energy-name">Energy &amp; PLTS</div>
+                      <div class="twin-hw-val" id="twin-hw-energy-val" style="color:#94a3b8;" role="status">-- kWh · --% PLTS</div>
+                      <div id="twin-hw-energy-state">Bulan berjalan</div>
+                    </div>
+                  </div>
+                  <div class="twin-hw-card" id="twin-hw-cost" onclick="switchView('energy')" title="Estimasi total pembayaran PLN berjalan dari CUBICAL EM019">
+                    <div class="twin-hw-info">
+                      <div class="twin-hw-name">Estimasi Pembayaran PLN</div>
+                      <div class="twin-hw-val" id="twin-hw-cost-val" role="status">Rp --</div>
+                      <div id="twin-hw-cost-saving">Hemat PLTS: Rp --</div>
+                      <div id="twin-hw-cost-period">Bulan berjalan</div>
                     </div>
                   </div>
                   <div class="twin-hw-card" onclick="switchView('reports')" title="GMP Spec Compliance (All 3 Floors)">
@@ -719,8 +711,8 @@
             <div class="ahu-control-bar">
               <div class="ahu-ctrl-group">
                 <span class="sim-tag">BAS Remote Control (Phase 2 Preview)</span>
-                <button class="btn btn-xs btn-ok" id="btn-ahu-on">START AHU (ON)</button>
-                <button class="btn btn-xs btn-danger" id="btn-ahu-off">STOP AHU (OFF)</button>
+                <button class="btn btn-xs btn-ok" id="btn-ahu-on" disabled title="Real data mode: no PLC writes">START AHU (ON)</button>
+                <button class="btn btn-xs btn-danger" id="btn-ahu-off" disabled title="Real data mode: no PLC writes">STOP AHU (OFF)</button>
                 <span style="font-size:11.5px;color:var(--gf-text-muted);margin-left:6px;">Blower VFD:</span>
                 <input type="range" id="ahu-hz-slider" min="25" max="60" step="1" value="50"
                   style="width:95px;cursor:pointer;" />
@@ -728,12 +720,12 @@
                 <span style="font-size:11.5px;color:var(--gf-text-muted);margin-left:6px;">Temp SV:</span>
                 <input type="number" id="ahu-sv-input" step="0.5" min="16" max="28" value="22.5" class="input mono"
                   style="width:66px;height:26px;" />
-                <button class="btn btn-xs btn-primary" id="btn-ahu-apply-sv">Set SV</button>
+                <button class="btn btn-xs btn-primary" id="btn-ahu-apply-sv" disabled title="Real data mode: no PLC writes">Set SV</button>
               </div>
               <div class="ahu-ctrl-group">
-                <button class="btn btn-xs" id="btn-ahu-ou1">Toggle OU 1</button>
-                <button class="btn btn-xs" id="btn-ahu-ou2">Toggle OU 2</button>
-                <button class="btn btn-xs" id="btn-ahu-ou3">Toggle OU 3</button>
+                <button class="btn btn-xs" id="btn-ahu-ou1" disabled title="Real data mode: no PLC writes">Toggle OU 1</button>
+                <button class="btn btn-xs" id="btn-ahu-ou2" disabled title="Real data mode: no PLC writes">Toggle OU 2</button>
+                <button class="btn btn-xs" id="btn-ahu-ou3" disabled title="Real data mode: no PLC writes">Toggle OU 3</button>
                 <button class="btn btn-xs" id="btn-ahu-goto-log">Open Log Data</button>
               </div>
             </div>
@@ -1964,10 +1956,10 @@
             <h2>
               <span style="width:30px;height:30px;border-radius:7px;background:#e0f2fe;color:#0284c7;display:inline-flex;align-items:center;justify-content:center;">⚡</span>
               Energy &amp; PLTS Monitoring (kWh)
-              <span style="font-size:11px;font-weight:600;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;" id="en-src-badge">PG62 · 62 Meter (54 O · 8 M)</span>
+              <span style="font-size:11px;font-weight:600;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;" id="en-src-badge">BMS_ENERGY · Menunggu data</span>
             </h2>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input type="month" id="en-month" value="2026-12" style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12.5px;color:#0f172a;">
+              <input type="month" id="en-month" style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12.5px;color:#0f172a;">
               <button type="button" id="en-export" class="btn btn-xs">Export CSV</button>
             </div>
           </div>
@@ -1984,7 +1976,7 @@
               <div class="sub" id="en-k-solar-pct">--% bauran energi hijau</div>
             </div>
             <div class="en-kpi peak">
-              <div class="lbl">Peak Hourly Demand</div>
+              <div class="lbl">Peak Demand PLN (Datalog 10m)</div>
               <div class="val"><span id="en-k-peak">--</span><small>kW</small></div>
               <div class="sub" id="en-k-days">-- hari tercatat</div>
             </div>
@@ -1998,7 +1990,7 @@
           <!-- HERO 3D ELECTRICAL SUBSTATION & PLTS SOLAR DIGITAL TWIN (360° Interactive Three.js) -->
           <div class="scada3d-card">
             <div class="scada3d-head">
-              <h3>3D Plant Power Substation &amp; PLTS Solar — EM 1–8 <span class="scada3d-badge">3D Live · 62 Meter · Klik Pin EM 2–8</span></h3>
+              <h3>3D Plant Power Substation &amp; PLTS Solar — EM 1–8 <span class="scada3d-badge">3D Datalog · 62 Meter · Klik Pin EM 2–8</span></h3>
               <div class="scada3d-ctrls">
                 <span style="font-size:11px;color:#64748b;margin-right:4px;">Drag untuk putar · Scroll untuk zoom</span>
                 <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('iso')">Iso</button>
@@ -2042,15 +2034,19 @@
                 <span style="font-size:11.5px;color:#64748b;">DB Target: BMS_ENERGY / em62</span>
               </div>
             </div>
+            <div style="padding:9px 13px;border-top:1px solid #dbe4ee;color:#475569;font-size:11px;line-height:1.55;">
+              <strong style="color:#0369a1;">EM019 CUBICAL</strong> · <span id="en-cubical-quality">Menunggu datalog</span>
+              <div style="color:#92400e;">* EM019: 1 RAW = 1 kWh (cocok dengan tagihan November 0,145%; skala belum terverifikasi). Estimasi berjalan: kVArh Rp0 asumsi, PBJT 2%, meterai Rp10.000; biaya lainnya belum dihitung. Tidak dijumlahkan ke total PLN.</div>
+            </div>
             <div class="en-gpills" id="en-group-pills"></div>
             <div style="overflow-x:auto;max-height:460px;overflow-y:auto;">
               <table class="en-tbl">
                 <thead>
                   <tr>
                     <th>Kode</th><th>Grup</th><th>Panel</th><th class="num">Unit ID</th>
-                    <th class="num">Stand Akhir (kWh)</th><th class="num">Beban (kW)</th>
+                    <th class="num">Stand Akhir (kWh / RAW)</th><th class="num">Beban 10m (kW)</th>
                     <th class="num">Current R / S / T (A)</th><th class="num">Bulan (kWh)</th>
-                    <th>Status</th><th>Update</th>
+                    <th>Status</th><th>Update WIB</th>
                   </tr>
                 </thead>
                 <tbody id="en-meters-tb"></tbody>
@@ -2249,10 +2245,10 @@
   </div>
 
   <div class="toast-stack" id="toast-container"></div>
-  <script type="module" src="/twin3d.js?v=20261218g"></script>
-  <script type="module" src="/scada3d.js?v=20261222c"></script>
-  <script src="/app.js?v=20261222c"></script>
-  <script src="/platforms.js"></script>
+  <script type="module" src="/twin3d.js?v=monitoring-bb1-1"></script>
+  <script type="module" src="/scada3d.js?v=energy-detail-v53"></script>
+  <script src="/app.js?v={{ (json_decode(file_get_contents(public_path('bms-version.json')), true)['version'] ?? '5.6') . '-' . hash_file('fnv1a32', public_path('app.js')) }}"></script>
+  <script src="/platforms.js?v=monitoring-bb1-1"></script>
 </body>
 
 </html>

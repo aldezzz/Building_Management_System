@@ -20,6 +20,7 @@ Route::prefix('api')->group(function () {
     Route::get('/rooms', [BmsController::class, 'rooms']);
     Route::put('/rooms/{id}', [BmsController::class, 'updateRoom']);
     Route::get('/readings', [BmsController::class, 'readings']);
+    Route::get('/trend', [BmsController::class, 'readings']);
 
     Route::get('/alarms', [BmsController::class, 'alarms']);
     Route::post('/alarms/{id}/ack', [BmsController::class, 'ackAlarm']);
@@ -43,7 +44,9 @@ Route::prefix('api')->group(function () {
     Route::delete('/water-usage/logs/{id}', [WaterUsageController::class, 'destroy'])->whereNumber('id');
     Route::get('/water-usage/export', [WaterUsageController::class, 'export']);
 
+    Route::get('/energy/overview', [EnergyController::class, 'overview']);
     Route::get('/energy/dashboard', [EnergyController::class, 'dashboard']);
+    Route::get('/energy/cubical', [EnergyController::class, 'cubical']);
     Route::get('/energy/export', [EnergyController::class, 'export']);
 
     Route::get('/report', [BmsController::class, 'report']);
