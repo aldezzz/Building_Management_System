@@ -1306,10 +1306,28 @@ class OnejectTwin3D {
     const h = parent.clientHeight || 450;
     if (w < 10 || h < 10) return;
     this.camera.aspect = w / h;
-    // Shift optical center cleanly into the open canvas space (between left rail & right HUD)
-    // while keeping the 3D orbit pivot locked dead-center at (0, 0.4, 0)!
-    const offsetX = w > 1180 ? 115 : 0;
-    const offsetY = -28;
+    // Measure actual open 3D area (between left rail, top HUD bar, right chart column, and bottom edge)
+    // so the 3D building is pixel-symmetrical top/bottom and left/right at ANY resolution or zoom!
+    const stageRect = parent.getBoundingClientRect();
+    const rail = document.getElementById('twin-floor-rail');
+    const sideCol = document.querySelector('#view-overview .twin-side-col');
+    const hudTop = document.querySelector('#view-overview .twin-hud-top');
+
+    const leftEdge = (rail && rail.offsetWidth > 0)
+      ? Math.max(0, rail.getBoundingClientRect().right - stageRect.left + 8)
+      : 56;
+    const rightEdge = (sideCol && sideCol.offsetWidth > 0)
+      ? Math.min(w, sideCol.getBoundingClientRect().left - stageRect.left - 8)
+      : w - 12;
+    const topEdge = (hudTop && hudTop.offsetHeight > 0)
+      ? Math.max(0, hudTop.getBoundingClientRect().bottom - stageRect.top + 8)
+      : 148;
+    const bottomEdge = h - 12;
+
+    const openCenterX = (leftEdge + rightEdge) / 2;
+    const openCenterY = (topEdge + bottomEdge) / 2;
+    const offsetX = Math.round(w / 2 - openCenterX);
+    const offsetY = Math.round(h / 2 - openCenterY);
     this.camera.setViewOffset(w, h, offsetX, offsetY, w, h);
     this.camera.updateProjectionMatrix();
     this.renderer.setSize(w, h, false);
@@ -1371,6 +1389,7 @@ window.initOnejectTwin3D = function () {
   const pins = document.getElementById('twin-pins-layer');
   if (!canvas || !pins) return null;
   window.__twin3d = new OnejectTwin3D(canvas, pins);
+  setTimeout(() => { if (window.__twin3d) window.__twin3d.resize(); }, 150);
   return window.__twin3d;
 };
 

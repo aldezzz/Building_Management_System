@@ -13,8 +13,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261218e" />
-  <link rel="stylesheet" href="/platforms.css?v=20261218g" />
+  <link rel="stylesheet" href="/styles.css?v=20261230f" />
+  <link rel="stylesheet" href="/platforms.css?v=20261230f" />
   <style>
     #twin-hw-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     #twin-hw-energy .twin-hw-info { min-width: 0; }
@@ -314,6 +314,41 @@
             </div>
           </div>
 
+          <!-- NON-OVERLAPPING TOP HUD BAR (Stacked Naturally Below KPIs) -->
+          <div class="twin-hud-top">
+            <div class="twin-hud-unified-bar">
+              <div class="twin-hud-left-meta">
+                <h2 class="gf-panel-title" style="font-size:12px;white-space:nowrap;" id="twin-floor-title">Floor 3
+                  — Main Production 3D</h2>
+                <span class="state-tag cat-cleanroom" id="twin-floor-badge" style="white-space:nowrap;">3
+                  Cleanrooms</span>
+              </div>
+              <div class="twin-hud-right-ctrl">
+                <button class="btn btn-xs" id="twin-btn-autoplay"
+                  title="Toggle Auto-Cycle Between Slides (3F → 2F → 1F → AHU)">
+                  <span id="twin-autoplay-dot" class="live-pulse-dot" style="background:#10B981;"></span>
+                  <span id="twin-autoplay-lbl">Auto 12s</span>
+                </button>
+                <label class="twin-toggle"><input type="checkbox" id="twin-chk-airflow"
+                    checked /><span>Airflow</span></label>
+                <label class="twin-toggle"><input type="checkbox" id="twin-chk-mesh" /><span>Zigbee</span></label>
+                <div class="twin-cam-controls-inline" id="twin-cam-controls">
+                  <button class="twin-cam-btn" id="twin-cam-iso" title="3D Isometric View">Iso</button>
+                  <button class="twin-cam-btn" id="twin-cam-top" title="Top-Down CAD Plan">Top</button>
+                  <button class="twin-cam-btn" id="twin-cam-front" title="Front Elevation">Front</button>
+                  <button class="twin-cam-btn active" id="twin-btn-orbit"
+                    title="Toggle Smooth 360° Auto-Orbit">360°</button>
+                  <button class="twin-cam-btn" id="twin-btn-load-glb"
+                    title="Load & Preview a .GLB 3D Model on Current Floor (or place floor-1/2/3.glb in /public/models/)">Load .GLB</button>
+                  <input type="file" id="twin-glb-input" accept=".glb,.gltf" style="display:none;" />
+                </div>
+              </div>
+              <div class="twin-cycle-track">
+                <div class="twin-cycle-bar" id="twin-cycle-bar"></div>
+              </div>
+            </div>
+          </div>
+
           <!-- STYLE 1: FUXA WEB-SCADA (Archived) -->
           <div class="plat-stage" id="stage-fuxa" style="display:none;">
             <div class="fuxa-layout">
@@ -344,41 +379,6 @@
                   style="min-width:0;width:100%;height:100%;" xmlns="http://www.w3.org/2000/svg"></svg>
               </div>
 
-              <!-- FLOATING SINGLE-ROW TOP HUD BAR (Zero Wrap, Zero Overlap with 3D Pins!) -->
-              <div class="twin-hud-top">
-                <div class="twin-hud-unified-bar">
-                  <div class="twin-hud-left-meta">
-                    <h2 class="gf-panel-title" style="font-size:12px;white-space:nowrap;" id="twin-floor-title">Floor 3
-                      — Main Production 3D</h2>
-                    <span class="state-tag cat-cleanroom" id="twin-floor-badge" style="white-space:nowrap;">3
-                      Cleanrooms</span>
-                  </div>
-                  <div class="twin-hud-right-ctrl">
-                    <button class="btn btn-xs" id="twin-btn-autoplay"
-                      title="Toggle Auto-Cycle Between Slides (3F → 2F → 1F → AHU)">
-                      <span id="twin-autoplay-dot" class="live-pulse-dot" style="background:#10B981;"></span>
-                      <span id="twin-autoplay-lbl">Auto 12s</span>
-                    </button>
-                    <label class="twin-toggle"><input type="checkbox" id="twin-chk-airflow"
-                        checked /><span>Airflow</span></label>
-                    <label class="twin-toggle"><input type="checkbox" id="twin-chk-mesh" /><span>Zigbee</span></label>
-                    <div class="twin-cam-controls-inline" id="twin-cam-controls">
-                      <button class="twin-cam-btn" id="twin-cam-iso" title="3D Isometric View">Iso</button>
-                      <button class="twin-cam-btn" id="twin-cam-top" title="Top-Down CAD Plan">Top</button>
-                      <button class="twin-cam-btn" id="twin-cam-front" title="Front Elevation">Front</button>
-                      <button class="twin-cam-btn active" id="twin-btn-orbit"
-                        title="Toggle Smooth 360° Auto-Orbit">360°</button>
-                      <button class="twin-cam-btn" id="twin-btn-load-glb"
-                        title="Load & Preview a .GLB 3D Model on Current Floor (or place floor-1/2/3.glb in /public/models/)">Load .GLB</button>
-                      <input type="file" id="twin-glb-input" accept=".glb,.gltf" style="display:none;" />
-                    </div>
-                  </div>
-                  <div class="twin-cycle-track">
-                    <div class="twin-cycle-bar" id="twin-cycle-bar"></div>
-                  </div>
-                </div>
-              </div>
-
               <!-- FLOATING LEFT RAIL: Clean 3-Floor Selector (3F / 2F / 1F) -->
               <div class="twin-floor-rail" id="twin-floor-rail">
                 <button class="twin-fl-btn active" data-floor="3"
@@ -399,8 +399,16 @@
                 <div class="twin-glass-card">
                   <div class="twin-glass-head">
                     <h3 class="gf-panel-title" style="font-size:11.5px;">Temp &amp; RH Trend (24h)</h3>
-                    <select class="input" id="twin-trend-room"
-                      style="height:22px;font-size:10.5px;padding:0 6px;max-width:136px;"></select>
+                    <div style="display:inline-flex;align-items:center;gap:6px;">
+                      <button type="button" class="btn btn-xs" id="twin-btn-trend-auto"
+                        title="Klik untuk Pause / Lanjut ganti ruangan otomatis tiap 5 detik"
+                        style="display:inline-flex;align-items:center;gap:5px;white-space:nowrap;">
+                        <span id="twin-trend-auto-dot" class="live-pulse-dot" style="background:#10B981;"></span>
+                        <span id="twin-trend-auto-lbl">Auto 5s</span>
+                      </button>
+                      <select class="input" id="twin-trend-room"
+                        style="height:22px;font-size:10.5px;padding:0 6px;max-width:136px;"></select>
+                    </div>
                   </div>
                   <div style="padding:6px 8px 5px;">
                     <div class="twin-trend-canvas-wrap">
@@ -2245,10 +2253,10 @@
   </div>
 
   <div class="toast-stack" id="toast-container"></div>
-  <script type="module" src="/twin3d.js?v=monitoring-bb1-1"></script>
+  <script type="module" src="/twin3d.js?v=20261230f"></script>
   <script type="module" src="/scada3d.js?v=energy-detail-v53"></script>
   <script src="/app.js?v={{ (json_decode(file_get_contents(public_path('bms-version.json')), true)['version'] ?? '5.6') . '-' . hash_file('fnv1a32', public_path('app.js')) }}"></script>
-  <script src="/platforms.js?v=monitoring-bb1-1"></script>
+  <script src="/platforms.js?v=20261230e"></script>
 </body>
 
 </html>

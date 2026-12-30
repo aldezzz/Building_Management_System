@@ -194,6 +194,7 @@ final class MonitoringBb1
         $offlineMs=max(60,(int)($settings['offline_s']??600))*1000;
         $latest=[]; $buckets=[]; $liveConnected=false; $historyConnected=false;
         try { $latest=$this->latest(); $liveConnected=true; } catch (Throwable $e) { /* No simulated fallback. */ }
+        $now=(int)floor(microtime(true)*1000);
         try {
             // Cache only actual historical aggregates; never cache a failed connection.
             $limitKey=hash('sha256',json_encode(array_map(fn($r)=>[$r->temp_sp,$r->temp_tol,$r->rh_min,$r->rh_max],$meta)));
@@ -210,7 +211,7 @@ final class MonitoringBb1
             $ts=isset($l['ts'])?(int)$l['ts']:null;
             $age=$ts!==null?(int)floor(($now-$ts)/1000):null;
             $temp=self::number($l['temp']??null); $rh=self::number($l['rh']??null);
-            $fresh=$age!==null && $age>=-5 && $age*1000<=$offlineMs && $temp!==null && $rh!==null;
+            $fresh=$age!==null && $age>=-60 && $age*1000<=$offlineMs && $temp!==null && $rh!==null;
             $lo=(float)$r->temp_sp-(float)$r->temp_tol; $hi=(float)$r->temp_sp+(float)$r->temp_tol;
             $flags=[];
             if(!$fresh) $flags['OFFLINE']=[$ts===null?'No source data':"Last update {$age}s ago",'Fresh telemetry','HIGH'];

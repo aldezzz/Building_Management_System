@@ -1034,10 +1034,6 @@
     document.querySelectorAll('.twin-fl-btn').forEach((b) => {
       b.classList.toggle('active', String(b.dataset.floor) === twinSlide);
     });
-    const meta = SLIDE_META[twinSlide];
-    if (meta && !document.getElementById('twin-trend-room')?.dataset.userPicked) {
-      twinSelectedTrendRoom = meta.firstRoom;
-    }
     if (window.STATE && window.STATE.overview) renderDigitalTwin(window.STATE.overview);
   }
 
@@ -1104,13 +1100,46 @@
   }
 
   const trendSel = document.getElementById('twin-trend-room');
+  let twinTrendAutoPlay = true;
+  let twinTrendHoldUntil = 0;
+
+  const btnTrendAuto = document.getElementById('twin-btn-trend-auto');
+  if (btnTrendAuto) {
+    btnTrendAuto.addEventListener('click', () => {
+      twinTrendAutoPlay = !twinTrendAutoPlay;
+      twinTrendHoldUntil = 0;
+      const dot = document.getElementById('twin-trend-auto-dot');
+      const lbl = document.getElementById('twin-trend-auto-lbl');
+      if (dot) dot.style.background = twinTrendAutoPlay ? '#10B981' : '#f59e0b';
+      if (lbl) lbl.textContent = twinTrendAutoPlay ? 'Auto 5s' : 'Paused';
+    });
+  }
+
   if (trendSel) {
+    trendSel.addEventListener('focus', () => {
+      twinTrendHoldUntil = Date.now() + 15000;
+    });
     trendSel.addEventListener('change', () => {
       twinSelectedTrendRoom = trendSel.value;
-      trendSel.dataset.userPicked = '1';
+      twinTrendHoldUntil = Date.now() + 10000;
       if (window.STATE && window.STATE.overview) renderTwinSideAnalytics(window.STATE.overview);
     });
   }
+
+  // Auto-cycle Temp & RH Trend (24h) across ALL rooms every 5 seconds (pausable via Auto 5s button)
+  setInterval(() => {
+    if (!twinTrendAutoPlay || document.hidden || activePlat !== 'twin') return;
+    if (window.STATE && window.STATE.currentView !== 'overview') return;
+    if (Date.now() < twinTrendHoldUntil) return;
+    const sel = document.getElementById('twin-trend-room');
+    if (sel && document.activeElement === sel) return;
+    const rooms = window.STATE?.overview?.rooms;
+    if (!rooms || rooms.length < 2) return;
+    const curIdx = rooms.findIndex((r) => r.id === twinSelectedTrendRoom);
+    const nextIdx = curIdx >= 0 ? (curIdx + 1) % rooms.length : 0;
+    twinSelectedTrendRoom = rooms[nextIdx].id;
+    renderTwinSideAnalytics(window.STATE.overview);
+  }, 5000);
 
   // Smooth 250ms Auto-Slide Ticker: 3F -> 2F -> 1F -> 3F (pauses while dragging 3D!)
   const SLIDE_ORDER = ['3', '2', '1'];
@@ -1174,8 +1203,8 @@
     if (nowLbl && r) setFlashText(nowLbl, `${r.temp != null ? r.temp.toFixed(1) : '--'}°C · ${r.rh != null ? r.rh.toFixed(1) : '--'}%RH`);
 
     const isLight = document.body.classList.contains('theme-light');
-    const txtCol = isLight ? '#475569' : '#94a3b8';
-    const gridCol = isLight ? 'rgba(15,23,42,0.08)' : 'rgba(255,255,255,0.08)';
+    const txtCol = isLight ? '#1e293b' : '#cbd5e1';
+    const gridCol = isLight ? 'rgba(15,23,42,0.1)' : 'rgba(255,255,255,0.1)';
 
     // 1. ALIVE DUAL-AXIS SMOOTH AREA WAVE — TEMP (°C Left) & HUMIDITY (%RH Right)
     const c = prepStageCanvas('canvas-twin-trend');
@@ -1183,8 +1212,9 @@
       const { ctx, w, h } = c;
       const pts = r.spark24;
       const rhPts = r.sparkRh || [];
-      const pad = { top: 10, right: 30, bottom: 18, left: 32 };
-      const pw = w - pad.left - pad.right, ph = h - pad.top - pad.bottom;
+      const tFont = Math.max(9.5, Math.min(12.5, Math.round(h * 0.088 * 2) / 2));
+      const pad = { top: Math.max(8, Math.round(tFont)), right: Math.round(tFont * 3.5), bottom: Math.max(15, Math.round(tFont * 1.55)), left: Math.round(tFont * 3.9) };
+      const pw = Math.max(40, w - pad.left - pad.right), ph = Math.max(30, h - pad.top - pad.bottom);
 
       // Dynamic tight zoom around actual thermal swing so curve is visibly alive (never a flat line!)
       const real=pts.filter(v=>v!=null); const pMin=Math.min(...real),pMax=Math.max(...real);
@@ -1202,68 +1232,71 @@
       const yHi = Math.max(pad.top, Math.min(pad.top + ph, yOf(r.temp_high)));
       const yLo = Math.max(pad.top, Math.min(pad.top + ph, yOf(r.temp_low)));
       if (yLo > yHi) {
-        ctx.fillStyle = isLight ? 'rgba(16, 185, 129, 0.11)' : 'rgba(16, 185, 129, 0.12)';
+        ctx.fillStyle = isLight ? 'rgba(16, 185, 129, 0.12)' : 'rgba(16, 185, 129, 0.12)';
         ctx.fillRect(pad.left, yHi, pw, yLo - yHi);
       }
 
-      // Subtle Horizontal Grid + Dual Y-Axis Labels
-      ctx.font = '9px JetBrains Mono, monospace';
+      // Subtle Horizontal Grid + Dual Y-Axis Labels (Responsive Bold TV Readability)
+      ctx.font = `700 ${tFont}px JetBrains Mono, monospace`;
       for (let i = 0; i <= 3; i++) {
         const v = minY + ((maxY - minY) * i) / 3;
         const y = Math.round(yOf(v)) + 0.5;
         ctx.strokeStyle = gridCol;
         ctx.beginPath(); ctx.moveTo(pad.left, y); ctx.lineTo(pad.left + pw, y); ctx.stroke();
         ctx.fillStyle = txtCol;
-        ctx.fillText(`${v.toFixed(1)}°`, 2, y + 3);
+        ctx.fillText(`${v.toFixed(1)}°`, 2, y + tFont * 0.32);
         const rhTick = Math.round(rhMin + ((rhMax - rhMin) * i) / 3);
-        ctx.fillStyle = '#2DD4BF';
-        ctx.fillText(`${rhTick}%`, pad.left + pw + 4, y + 3);
+        ctx.fillStyle = isLight ? '#0F766E' : '#2DD4BF';
+        ctx.fillText(`${rhTick}%`, pad.left + pw + 5, y + tFont * 0.32);
       }
 
       function traceSmooth(vals,yFn) {
         ctx.beginPath();let pen=false;
         vals.forEach((v,i)=>{if(v==null){pen=false;return;} const x=xOf(i,vals.length),y=yFn(v);if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);pen=true;});
       }
-      // Secondary RH% Dashed Curve — Crisp High-Contrast Teal #2DD4BF (80% opacity, 1.5px)
+      // Secondary RH% Dashed Curve — Crisp High-Contrast Teal
       ctx.save();
       traceSmooth(rhPts, yRh);
-      ctx.strokeStyle = 'rgba(45, 212, 191, 0.85)';
-      ctx.setLineDash([4, 3]);
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = isLight ? 'rgba(13, 148, 136, 0.92)' : 'rgba(45, 212, 191, 0.9)';
+      ctx.setLineDash([5, 3]);
+      ctx.lineWidth = 2.1;
       ctx.stroke();
       ctx.restore();
 
-      const lineCol=r.status==='ALARM'?'#EF4444':'#38BDF8';
+      const lineCol=r.status==='ALARM'?'#EF4444':'#0284C7';
       // Primary Temperature Stroke
       traceSmooth(pts, yOf);
       ctx.strokeStyle = lineCol;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.6;
       ctx.stroke();
 
       // Live Pulsing "Now" Endpoint Dot
       const lx = xOf(pts.length - 1, pts.length), ly = (pts[pts.length-1]==null?-100:yOf(pts[pts.length-1]));
-      const pulseR = 5.5 + Math.sin(Date.now() / 380) * 2.2;
-      ctx.fillStyle = r.status === 'ALARM' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(56, 189, 248, 0.28)';
+      const pulseR = 6 + Math.sin(Date.now() / 380) * 2.2;
+      ctx.fillStyle = r.status === 'ALARM' ? 'rgba(239, 68, 68, 0.28)' : 'rgba(2, 132, 199, 0.28)';
       ctx.beginPath(); ctx.arc(lx, ly, pulseR, 0, Math.PI * 2); ctx.fill();
       ctx.fillStyle = lineCol;
-      ctx.beginPath(); ctx.arc(lx, ly, 3.2, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.arc(lx, ly, 4, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = '#ffffff';
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.5;
       ctx.stroke();
 
       ctx.fillStyle = txtCol;
-      ctx.fillText('-24h', pad.left, h - 4);
-      ctx.fillText('-12h', pad.left + pw / 2 - 10, h - 4);
-      ctx.fillText('Now', pad.left + pw - 18, h - 4);
+      ctx.fillText('-24h', pad.left, h - 3);
+      ctx.fillText('-12h', pad.left + pw / 2 - 14, h - 3);
+      ctx.fillText('Now', pad.left + pw - 24, h - 3);
     }
 
     // 2. ALL-ZONE DIMENSIONAL SINGLE-HUE GRADIENT BARS (#0284C7 -> #38BDF8) + HOVER ROW HIGHLIGHT
     const cb = prepStageCanvas('canvas-twin-bars');
     if (cb && d.rooms.length) {
       const { ctx, w, h } = cb;
-      const lblW = 64, valW = 36, padT = 2, padB = 4;
-      const barAreaW = Math.max(40, w - lblW - valW);
+      const padT = 2, padB = 2;
       const rowH = (h - padT - padB) / d.rooms.length;
+      const bFont = Math.max(9.5, Math.min(13, Math.round(rowH * 0.62 * 2) / 2));
+      const lblW = Math.min(156, Math.max(Math.round(bFont * 9.8), Math.round(w * 0.32)));
+      const valW = Math.max(40, Math.round(bFont * 4.3));
+      const barAreaW = Math.max(50, w - lblW - valW);
       const minT = 18, maxT = 28;
       const xVal = (v) => lblW + (Math.max(0, Math.min(1, (v - minT) / (maxT - minT)))) * barAreaW;
 
@@ -1278,10 +1311,13 @@
         ctx.closePath();
       }
 
-      ctx.font = '9.5px JetBrains Mono, monospace';
+      ctx.save();
+      ctx.font = `700 ${bFont}px JetBrains Mono, monospace`;
+      ctx.textBaseline = 'middle';
       d.rooms.forEach((rm, i) => {
         const y = padT + i * rowH;
-        const barH = Math.max(7, rowH - 5.5);
+        const midY = y + rowH / 2;
+        const barH = Math.min(16, Math.max(6, rowH - Math.max(4, rowH * 0.30)));
         const by = y + (rowH - barH) / 2;
         const isHover = i === twinBarHoverIdx;
         const isAl = rm.status === 'ALARM' || rm.status === 'OFFLINE' || (rm.temp != null && rm.temp > rm.temp_high);
@@ -1289,27 +1325,27 @@
 
         // Subtle Row Hover Background Highlight
         if (isHover) {
-          ctx.fillStyle = isLight ? 'rgba(14, 165, 233, 0.1)' : 'rgba(56, 189, 248, 0.12)';
-          roundPill(0, y, w, rowH, 3);
+          ctx.fillStyle = isLight ? 'rgba(14, 165, 233, 0.12)' : 'rgba(56, 189, 248, 0.14)';
+          roundPill(0, y, w, rowH, 4);
           ctx.fill();
         }
 
-        // Zone Label (brightens on hover)
-        ctx.fillStyle = isHover ? (isLight ? '#0f172a' : '#F8FAFC') : txtCol;
-        ctx.fillText(shortRoomLabel(rm.name).slice(0, 10), 3, by + barH - 1);
+        // Zone Label (full readable bold name for TV)
+        ctx.fillStyle = isLight ? '#0f172a' : '#F8FAFC';
+        ctx.fillText(shortRoomLabel(rm.name).slice(0, 16), 3, midY);
 
         // Track
-        ctx.fillStyle = isLight ? 'rgba(15,23,42,0.08)' : '#172030';
-        roundPill(lblW, by, barAreaW, barH, 3);
+        ctx.fillStyle = isLight ? 'rgba(15,23,42,0.09)' : '#172030';
+        roundPill(lblW, by, barAreaW, barH, 4);
         ctx.fill();
 
         // Subtle Safe Spec Bracket
         const loX = xVal(rm.temp_low), hiX = xVal(rm.temp_high);
-        ctx.fillStyle = 'rgba(16, 185, 129, 0.14)';
+        ctx.fillStyle = 'rgba(16, 185, 129, 0.17)';
         ctx.fillRect(loX, by, Math.max(2, hiX - loX), barH);
 
         // Dimensional Single-Hue Gradient Bar (#0284C7 -> #38BDF8, strictly no purple!)
-        if(rm.temp==null){ctx.fillStyle=txtCol;ctx.fillText('--',w-valW+4,by+barH-1);return;}
+        if(rm.temp==null){ctx.fillStyle=txtCol;ctx.fillText('--',w-valW+6,midY);return;}
         const curX = xVal(rm.temp);
         const bw = Math.max(6, curX - lblW);
         const grad = ctx.createLinearGradient(lblW, by, lblW + bw, by);
@@ -1317,23 +1353,24 @@
         else if (isNear) { grad.addColorStop(0, '#D97706'); grad.addColorStop(1, '#F59E0B'); }
         else { grad.addColorStop(0, '#0284C7'); grad.addColorStop(1, isHover ? '#7DD3FC' : '#38BDF8'); }
         ctx.fillStyle = grad;
-        roundPill(lblW, by, bw, barH, 3);
+        roundPill(lblW, by, bw, barH, 4);
         ctx.fill();
 
         // Subtle 1px Top Specular Highlight for Dimensionality
         ctx.fillStyle = isHover ? 'rgba(255,255,255,0.42)' : 'rgba(255,255,255,0.26)';
         ctx.fillRect(lblW + 2, by + 0.5, Math.max(2, bw - 4), 1);
 
-        // High-Contrast 2.5px Vertical High-Limit Threshold Marker
-        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.8)' : 'rgba(11,15,23,0.85)';
-        ctx.fillRect(hiX - 2, by - 2, 4.5, barH + 4);
-        ctx.fillStyle = '#EF4444';
-        ctx.fillRect(hiX - 1, by - 2, 2.5, barH + 4);
+        // High-Contrast 3px Vertical High-Limit Threshold Marker
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.88)' : 'rgba(11,15,23,0.85)';
+        ctx.fillRect(hiX - 2, by - 2.5, 5.5, barH + 5);
+        ctx.fillStyle = '#DC2626';
+        ctx.fillRect(hiX - 1, by - 2.5, 3, barH + 5);
 
-        // Live Tabular °C Readout (brightens on hover)
-        ctx.fillStyle = isAl ? '#EF4444' : isNear ? '#F59E0B' : (isHover ? '#38BDF8' : (isLight ? '#0f172a' : '#E2E8F0'));
-        ctx.fillText(rm.temp != null ? `${rm.temp.toFixed(1)}°` : '--', w - valW + 4, by + barH - 1);
+        // Live Tabular °C Readout (Bold TV Readability)
+        ctx.fillStyle = isAl ? '#DC2626' : isNear ? '#D97706' : (isHover ? '#0284C7' : (isLight ? '#0b1324' : '#F8FAFC'));
+        ctx.fillText(rm.temp != null ? `${rm.temp.toFixed(1)}°` : '--', w - valW + 6, midY);
       });
+      ctx.restore();
     }
 
     // 3. LIVE EVENTS & CALIBRATION WATCH FEED

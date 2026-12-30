@@ -727,12 +727,85 @@ class BmsController extends Controller
     {
         if ($deny = $this->authorizePermission($req, 'ai_summary')) return $deny;
 
-        $p = Cache::remember('monitoring_bb1_overview_v1', 3, fn() => (new MonitoringBb1())->overview());
-        $lines = [];
-        foreach ($p['rooms'] as $r) {
-            $lines[] = '- '.$r['floor'].'F '.$r['name'].': '.($r['temp'] ?? '--').' °C / '.($r['rh'] ?? '--').'% RH, '.$r['status'].', last update '.($r['age_s'] ?? '--').' s';
+        $question = trim((string) $req->input('prompt', 'Ringkas kondisi suhu, RH, air, dan energi plant PT Oneject hari ini untuk laporan manajemen.'));
+        if ($question === '') {
+            $question = 'Ringkas kondisi suhu, RH, air, dan energi plant PT Oneject hari ini untuk laporan manajemen.';
         }
-        return response()->json(['source'=>'local_analytics','model'=>'MONITORING_BB1 read-only','generated_at'=>now('Asia/Jakarta')->format('d M Y H:i:s').' WIB','summary'=>"### Current MONITORING_BB1 observations\nFresh telemetry: ".$p['onlineCount']."/11 areas.\n".implode("\n",$lines)."\n\nStatus is based on configured engineering limits; no persisted alarm history or QA certification."]);
+
+        // 1. Gather Temp & RH (live MONITORING_BB1 with safe fallback to local bms_readings)
+        $lines = [];
+        $onlineCount = 0;
+        $totalRooms = 0;
+        try {
+            $p = Cache::remember('monitoring_bb1_overview_v1', 3, fn() => (new MonitoringBb1())->overview());
+            $onlineCount = (int) ($p['onlineCount'] ?? 0);
+            if ($onlineCount === 0) throw new \RuntimeException('No live MONITORING_BB1 data');
+            $totalRooms = count($p['rooms'] ?? []);
+            foreach ($p['rooms'] ?? [] as $r) {
+                $lines[] = '- ' . $r['floor'] . 'F ' . $r['name'] . ': ' . ($r['temp'] ?? '--') . '°C / ' . ($r['rh'] ?? '--') . '% RH (' . $r['status'] . ')';
+            }
+        } catch (\Throwable $e) {
+            $rooms = DB::table('bms_rooms')->orderBy('sort_order')->get();
+            $latest = DB::select("SELECT DISTINCT ON (room_id) room_id, temp, rh FROM bms_readings ORDER BY room_id, ts DESC");
+            $lMap = [];
+            foreach ($latest as $lr) $lMap[$lr->room_id] = $lr;
+            $totalRooms = $rooms->count();
+            foreach ($rooms as $r) {
+                $L = $lMap[$r->id] ?? null;
+                if ($L) $onlineCount++;
+                $lines[] = '- ' . $r->floor . 'F ' . $r->name . ': ' . ($L ? "{$L->temp}°C / {$L->rh}% RH" : '--');
+            }
+        }
+
+        // 2. Gather Water Usage & Energy snapshots (read-only from local bms_oji)
+        $monthStart = now('Asia/Jakarta')->startOfMonth()->toDateString();
+        $waterInlet = round((float) DB::table('water_logs')->whereIn('meter_id', ['MTR-04', 'MTR-07'])->where('log_date', '>=', $monthStart)->sum('usage_m3'), 2);
+        $energyGrid = round((float) DB::table('energy_daily_logs')->whereIn('meter_id', ['LVMDP1', 'LVMDP2'])->where('log_date', '>=', $monthStart)->sum('usage_kwh'), 0);
+        $energyPlts = round((float) DB::table('energy_daily_logs')->where('meter_id', 'PLTS')->where('log_date', '>=', $monthStart)->sum('usage_kwh'), 0);
+
+        $context = "Waktu: " . now('Asia/Jakarta')->format('d M Y H:i') . " WIB\n"
+            . "Area Suhu & RH ({$onlineCount}/{$totalRooms} aktif):\n" . implode("\n", $lines) . "\n\n"
+            . "Water Usage Bulan Ini (Inlet Kawasan + OJI): {$waterInlet} m3\n"
+            . "Energy Bulan Ini: PLN Grid {$energyGrid} kWh | PLTS Solar {$energyPlts} kWh";
+
+        // 3. Call Gemini API via config/services.php (works cleanly with php artisan config:cache!)
+        $apiKey = trim((string) config('services.gemini.key', ''));
+        $model = trim((string) config('services.gemini.model', 'gemini-2.5-flash')) ?: 'gemini-2.5-flash';
+        if ($apiKey !== '') {
+            try {
+                $endpoint = "https://generativelanguage.googleapis.com/v1beta/models/{$model}:generateContent";
+                $sys = "Anda adalah asisten Engineering BMS PT Oneject Indonesia. Jawab dalam Bahasa Indonesia yang ringkas, terstruktur (bullet poin), akurat sesuai data, tanpa mengarang angka.";
+                $http = Http::timeout(25)
+                    ->withHeaders(['x-goog-api-key' => $apiKey, 'Content-Type' => 'application/json']);
+                $ca = 'C:/laragon/etc/ssl/cacert.pem';
+                if (is_file($ca)) $http = $http->withOptions(['verify' => $ca]);
+                $resp = $http->post($endpoint, [
+                    'contents' => [[
+                        'parts' => [['text' => "{$sys}\n\nDATA PLANT SAAT INI:\n{$context}\n\nPERTANYAAN USER:\n{$question}"]],
+                    ]],
+                ]);
+                if ($resp->successful()) {
+                    $text = data_get($resp->json(), 'candidates.0.content.parts.0.text');
+                    if (is_string($text) && trim($text) !== '') {
+                        return response()->json([
+                            'source' => 'gemini',
+                            'model' => $model,
+                            'generated_at' => now('Asia/Jakarta')->format('d M Y H:i:s') . ' WIB',
+                            'summary' => trim($text),
+                        ]);
+                    }
+                }
+            } catch (\Throwable $e) {
+                // Fall back cleanly to local analytics below
+            }
+        }
+
+        return response()->json([
+            'source' => 'local_analytics',
+            'model' => 'Local BMS Analytics (Gemini belum aktif / offline)',
+            'generated_at' => now('Asia/Jakarta')->format('d M Y H:i:s') . ' WIB',
+            'summary' => "### Ringkasan Plant PT Oneject\n{$context}\n\n*(Isi GEMINI_API_KEY di .env lalu jalankan `php artisan config:cache` untuk mengaktifkan analisis AI Gemini.)*",
+        ]);
     }
 
     public function report(Request $req)
