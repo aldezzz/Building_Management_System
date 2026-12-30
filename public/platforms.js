@@ -50,12 +50,20 @@
     </svg>`;
   }
 
-  // TV Mode Toggle (Fullscreen Kiosk)
+  // TV Mode Toggle (Persistent Fullscreen Kiosk — survives auto-refresh & browser reload!)
   const btnTv = document.getElementById('btn-tv-mode');
   if (btnTv) {
     btnTv.addEventListener('click', () => {
       const on = document.body.classList.toggle('tv-mode');
       btnTv.textContent = on ? 'Exit TV' : 'TV Mode';
+      try {
+        if (on) localStorage.setItem('bms_tv_mode', '1');
+        else localStorage.removeItem('bms_tv_mode');
+        const u = new URL(location.href);
+        if (on) u.searchParams.set('tv', '1');
+        else { u.searchParams.delete('tv'); u.searchParams.delete('view'); }
+        history.replaceState(null, '', u.pathname + u.search + u.hash);
+      } catch {}
       if (on && document.documentElement.requestFullscreen) {
         document.documentElement.requestFullscreen().catch(() => {});
       } else if (!on && document.fullscreenElement && document.exitFullscreen) {

@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 
 /**
@@ -230,6 +231,9 @@ class WaterUsageController extends Controller
         $canInput = $this->can($u, 'water_input');
         if (!$canView && !$canInput) return $this->deny($u, $req);
 
+        // Auto-pull from private Google Sheet (AppSheet) at most once every 2 minutes when configured
+        try { $this->pullFromGoogleSheet(false); } catch (\Throwable) {}
+
         $start = $this->parseMonth($req->query('month'));
         $end = $start->copy()->endOfMonth();
         $today = Carbon::now('Asia/Jakarta')->toDateString();
@@ -334,7 +338,7 @@ class WaterUsageController extends Controller
             for ($m = 1; $m <= 12; $m++) {
                 $dbKaw = $yrDb[$m]['MTR-04'] ?? null;
                 $dbOji = $yrDb[$m]['MTR-07'] ?? null;
-                if ($year === 2026 && isset(self::HISTORICAL_2026[$m]) && $dbKaw === null && $dbOji === null) {
+                if ($year === 2026 && isset(self::HISTORICAL_2026[$m])) {
                     $h = self::HISTORICAL_2026[$m];
                     $yearly[] = ['month' => $m, 'bulan' => $h['bulan'], 'kawasan' => $h['kawasan'], 'oji' => $h['oji'], 'total' => round($h['kawasan'] + $h['oji'], 2), 'note' => $h['note']];
                 } else {
@@ -369,7 +373,9 @@ class WaterUsageController extends Controller
                 $to = $ref->copy()->day(20);
                 $billingList[] = $this->calcBill($lbl, $from, $to, $sumRange($from->toDateString(), $to->toDateString()));
             }
-            $activeBillMonth = $start->copy()->addMonthNoOverflow();
+            $nowWib = Carbon::now('Asia/Jakarta');
+            $billOffset = ($start->isSameMonth($nowWib) && $nowWib->day >= 21) ? 2 : 1;
+            $activeBillMonth = $start->copy()->addMonthsNoOverflow($billOffset);
             $activeBillLabel = self::BULAN_SHORT[$activeBillMonth->month] . '-' . $activeBillMonth->year;
             $activeBilling = collect($billingList)->firstWhere('label', $activeBillLabel)
                 ?? $this->calcBill($activeBillLabel, $start->copy()->subMonthNoOverflow()->day(21), $start->copy()->day(20));
@@ -603,5 +609,180 @@ class WaterUsageController extends Controller
             'Content-Type' => 'text/csv; charset=UTF-8',
             'Content-Disposition' => "attachment; filename=\"{$fname}\"",
         ]);
+    }
+
+    private function upsertSheetRows(array $rows): array
+    {
+        $meters = DB::table('water_meters')->get();
+        $byId = $meters->keyBy('id');
+        $byName = [];
+        foreach ($meters as $m) {
+            $byName[strtolower(trim((string) $m->name))] = $m;
+        }
+
+        $upserted = 0;
+        $skipped = 0;
+        $nowWib = Carbon::now('Asia/Jakarta');
+
+        usort($rows, static function ($a, $b) {
+            $da = (string) ($a['log_date'] ?? $a['Tanggal'] ?? '');
+            $db = (string) ($b['log_date'] ?? $b['Tanggal'] ?? '');
+            return strcmp($da, $db);
+        });
+
+        foreach ($rows as $item) {
+            if (!is_array($item)) { $skipped++; continue; }
+            $rawMeter = trim((string) ($item['meter_id'] ?? $item['ID_Meteran'] ?? $item['lokasi'] ?? $item['Lokasi_Meteran'] ?? $item['Lokasi'] ?? ''));
+            $meter = $byId->get(strtoupper($rawMeter)) ?? ($byName[strtolower($rawMeter)] ?? null);
+            if (!$meter) { $skipped++; continue; }
+
+            $rawDate = trim((string) ($item['log_date'] ?? $item['Tanggal'] ?? ''));
+            if ($rawDate === '') { $skipped++; continue; }
+            try {
+                $logDate = Carbon::parse($rawDate, 'Asia/Jakarta')->toDateString();
+            } catch (\Throwable) {
+                $skipped++; continue;
+            }
+
+            $rawReading = str_replace([',', ' '], ['.', ''], (string) ($item['reading_m3'] ?? $item['Angka_Meteran'] ?? ''));
+            if ($rawReading === '' || !is_numeric($rawReading)) { $skipped++; continue; }
+
+            $dec = $this->decimalsFor($meter->id);
+            $rawPrev = str_replace([',', ' '], ['.', ''], (string) ($item['prev_reading_m3'] ?? $item['Angka_Sebelumnya'] ?? ''));
+            $rawUsage = str_replace([',', ' '], ['.', ''], (string) ($item['usage_m3'] ?? $item['Pemakaian_m3'] ?? ''));
+
+            if ($rawPrev !== '' && is_numeric($rawPrev)) {
+                $prev = round((float) $rawPrev, $dec);
+            } else {
+                $prevRow = DB::table('water_logs')
+                    ->where('meter_id', $meter->id)
+                    ->where('log_date', '<', $logDate)
+                    ->orderByDesc('log_date')
+                    ->orderByDesc('id')
+                    ->first();
+                $prev = $prevRow ? (float) $prevRow->reading_m3 : (float) ($meter->initial_reading ?? 0);
+            }
+
+            $val = (float) $rawReading;
+            if (method_exists($this, 'autoCorrectReading')) {
+                [$val] = $this->autoCorrectReading($rawReading, $prev, $dec);
+            }
+            $val = round($val, $dec);
+            $usage = ($rawUsage !== '' && is_numeric($rawUsage))
+                ? round((float) $rawUsage, $dec)
+                : round($val - $prev, $dec);
+            $limit = (float) ($meter->daily_limit_m3 ?? 250);
+            $status = $usage < 0 ? 'CEK: Angka Turun' : ($usage > $limit ? 'CEK: Lonjakan Tinggi' : 'OK');
+
+            $shift = trim((string) ($item['shift'] ?? $item['Shift'] ?? 'Shift 3')) ?: 'Shift 3';
+            $pic = mb_substr(trim((string) ($item['pic_name'] ?? $item['PIC'] ?? $item['Petugas'] ?? 'AppSheet')), 0, 80) ?: 'AppSheet';
+            $notes = mb_substr(trim((string) ($item['notes'] ?? $item['Catatan'] ?? 'Synced from AppSheet')), 0, 480);
+
+            $existing = DB::table('water_logs')
+                ->where('meter_id', $meter->id)
+                ->where('log_date', $logDate)
+                ->first();
+
+            if ($existing) {
+                if (
+                    abs((float) $existing->reading_m3 - $val) > 0.0001
+                    || abs((float) $existing->prev_reading_m3 - $prev) > 0.0001
+                    || abs((float) $existing->usage_m3 - $usage) > 0.0001
+                    || $existing->shift !== $shift
+                    || $existing->officer_name !== $pic
+                ) {
+                    DB::table('water_logs')->where('id', $existing->id)->update([
+                        'shift' => $shift,
+                        'reading_m3' => $val,
+                        'prev_reading_m3' => $prev,
+                        'usage_m3' => $usage,
+                        'validation_status' => $status,
+                        'officer_name' => $pic,
+                        'notes' => $notes,
+                    ]);
+                    $upserted++;
+                }
+            } else {
+                DB::table('water_logs')->insert([
+                    'log_code' => 'GS-' . strtoupper(Str::random(6)),
+                    'recorded_at' => $nowWib->format('Y-m-d H:i:sP'),
+                    'log_date' => $logDate,
+                    'shift' => $shift,
+                    'meter_id' => $meter->id,
+                    'reading_m3' => $val,
+                    'prev_reading_m3' => $prev,
+                    'usage_m3' => $usage,
+                    'validation_status' => $status,
+                    'officer_username' => 'appsheet_sync',
+                    'officer_name' => $pic,
+                    'notes' => $notes,
+                ]);
+                $upserted++;
+            }
+        }
+
+        if ($upserted > 0) {
+            Cache::increment('wu_ver');
+        }
+        return ['ok' => true, 'upserted' => $upserted, 'skipped' => $skipped];
+    }
+
+    private function pullFromGoogleSheet(bool $force = false): array
+    {
+        $url = trim((string) config('services.water_sync.url', ''));
+        $token = trim((string) config('services.water_sync.token', ''));
+        if ($url === '') {
+            return ['ok' => false, 'configured' => false, 'error' => 'BMS_WATER_SHEET_URL belum diisi di .env'];
+        }
+        $lastPull = (int) Cache::get('wu_sheet_last_pull', 0);
+        if (!$force && (time() - $lastPull) < 120) {
+            return ['ok' => true, 'cached' => true, 'upserted' => 0];
+        }
+        Cache::put('wu_sheet_last_pull', time(), 300);
+
+        $ca = 'C:/laragon/etc/ssl/cacert.pem';
+        $sep = str_contains($url, '?') ? '&' : '?';
+        $target = $token !== '' ? ($url . $sep . 'token=' . urlencode($token)) : $url;
+
+        $resp = Http::withOptions([
+            'verify' => is_file($ca) ? $ca : true,
+            'allow_redirects' => true,
+        ])->timeout(15)->get($target);
+
+        if (!$resp->successful()) {
+            return ['ok' => false, 'error' => 'HTTP ' . $resp->status() . ' dari Google Apps Script'];
+        }
+        $json = $resp->json();
+        if (!is_array($json) || !isset($json['rows']) || !is_array($json['rows'])) {
+            return ['ok' => false, 'error' => $json['error'] ?? 'Format JSON dari Apps Script tidak valid'];
+        }
+        $res = $this->upsertSheetRows($json['rows']);
+        $res['total_rows'] = count($json['rows']);
+        $res['synced_at'] = Carbon::now('Asia/Jakarta')->format('H:i:s') . ' WIB';
+        return $res;
+    }
+
+    public function syncSheets(Request $req)
+    {
+        $u = $this->user($req);
+        if (!$this->can($u, 'water_view') && !$this->can($u, 'water_input')) return $this->deny($u, $req);
+        try {
+            $res = $this->pullFromGoogleSheet(true);
+            return response()->json($res, ($res['ok'] ?? false) ? 200 : 422);
+        } catch (\Throwable $e) {
+            return response()->json(['ok' => false, 'error' => $e->getMessage()], 502);
+        }
+    }
+
+    public function sheetsWebhook(Request $req)
+    {
+        $expected = (string) config('services.water_sync.token', '');
+        $provided = (string) ($req->header('X-BMS-Sync-Token') ?: $req->input('token', ''));
+        if ($expected === '' || !hash_equals($expected, $provided)) {
+            return response()->json(['error' => 'Unauthorized sync token'], 401);
+        }
+        $payload = $req->all();
+        $rows = isset($payload['rows']) && is_array($payload['rows']) ? $payload['rows'] : [$payload];
+        return response()->json($this->upsertSheetRows($rows));
     }
 }

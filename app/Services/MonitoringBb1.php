@@ -186,6 +186,100 @@ final class MonitoringBb1
         return round(243.04*$g/(17.625-$g),1);
     }
 
+    private function alarmLogSince(int $now): int
+    {
+        $v = DB::table('bms_settings')->where('key', 'real_alarm_log_since_ts')->value('value');
+        if ($v !== null && is_numeric($v)) return (int) $v;
+        $since = $now - 60000;
+        DB::table('bms_settings')->updateOrInsert(
+            ['key' => 'real_alarm_log_since_ts'],
+            ['value' => (string) $since]
+        );
+        return $since;
+    }
+
+    /** Persist real observed excursions into local bms_alarms so history never disappears on recovery. */
+    private function persistObservedAlarms(array $active, int $now): array
+    {
+        $since = $this->alarmLogSince($now);
+        $validIds = array_keys(self::MAP);
+        $openRows = DB::table('bms_alarms')
+            ->where('status', 'ACTIVE')
+            ->where('start_ts', '>=', $since)
+            ->whereIn('room_id', $validIds)
+            ->get();
+
+        $openByKey = [];
+        foreach ($openRows as $row) {
+            $openByKey[$row->room_id . '|' . $row->type] = $row;
+        }
+
+        $seenKeys = [];
+        foreach ($active as $a) {
+            $key = $a['room_id'] . '|' . $a['type'];
+            $seenKeys[$key] = true;
+            if (isset($openByKey[$key])) {
+                DB::table('bms_alarms')->where('id', $openByKey[$key]->id)->update([
+                    'value' => $a['value'],
+                    'lim' => $a['lim'],
+                    'severity' => $a['severity'],
+                ]);
+            } else {
+                DB::table('bms_alarms')->insert([
+                    'room_id' => $a['room_id'],
+                    'type' => $a['type'],
+                    'severity' => $a['severity'],
+                    'value' => $a['value'],
+                    'lim' => $a['lim'],
+                    'status' => 'ACTIVE',
+                    'start_ts' => $a['start_ts'] ?: $now,
+                    'end_ts' => null,
+                    'ack_ts' => null,
+                    'ack_by' => null,
+                    'ack_note' => null,
+                ]);
+            }
+        }
+
+        foreach ($openByKey as $key => $row) {
+            if (!isset($seenKeys[$key])) {
+                DB::table('bms_alarms')->where('id', $row->id)->update([
+                    'status' => 'CLEARED',
+                    'end_ts' => $now,
+                ]);
+            }
+        }
+
+        $meta = self::MAP;
+        return DB::table('bms_alarms')
+            ->where('start_ts', '>=', $since)
+            ->whereIn('room_id', $validIds)
+            ->orderByDesc('start_ts')
+            ->limit(250)
+            ->get()
+            ->map(function ($row) use ($meta) {
+                $name = $meta[$row->room_id][0] ?? $row->room_id;
+                return [
+                    'id' => (int) $row->id,
+                    'name' => $name,
+                    'room_name' => $name,
+                    'room' => $row->room_id,
+                    'room_id' => $row->room_id,
+                    'type' => $row->type,
+                    'severity' => $row->severity,
+                    'value' => $row->value,
+                    'lim' => $row->lim,
+                    'status' => $row->status,
+                    'start_ts' => (int) $row->start_ts,
+                    'end_ts' => $row->end_ts ? (int) $row->end_ts : null,
+                    'ack_ts' => $row->ack_ts ? (int) $row->ack_ts : null,
+                    'ack_by' => $row->ack_by,
+                    'ack_note' => $row->ack_note,
+                ];
+            })
+            ->all();
+    }
+
     public function overview(): array
     {
         $now=(int)floor(microtime(true)*1000);
@@ -254,8 +348,11 @@ final class MonitoringBb1
             ];
         }
         usort($cal,fn($a,$b)=>$a['daysLeft']<=>$b['daysLeft']);
+        $persisted = $liveConnected ? $this->persistObservedAlarms($active, $now) : [];
+        $activePersisted = array_values(array_filter($persisted, fn($x) => $x['status'] === 'ACTIVE'));
+        $recentCleared = array_slice(array_values(array_filter($persisted, fn($x) => $x['status'] === 'CLEARED')), 0, 10);
         $good=array_sum(array_column($stats,'good'));$valid=array_sum(array_column($stats,'valid'));
-        return ['source'=>'MONITORING_BB1','now'=>$now,'sourceConnected'=>$liveConnected,'historyConnected'=>$historyConnected,'onlineCount'=>$online,'inverterPositiveCount'=>$running,'offlineThresholdSeconds'=>$offlineMs/1000,'rooms'=>$rooms,'active'=>$active,'recentAlarms'=>[],'calAlerts'=>$cal,'tightestRoom'=>$tight,'lowestBattRoom'=>null,'minDpGap'=>$minDp,'compliance24h'=>$valid?round(100*$good/$valid,1):null,'sampleCount24'=>$valid,'cleanroomSummary'=>['total'=>count($rooms),'normal'=>$normal],'officeSummary'=>['total'=>0,'normal'=>0],'mqtt'=>null,'alarmMode'=>'observed_only'];
+        return ['source'=>'MONITORING_BB1','now'=>$now,'sourceConnected'=>$liveConnected,'historyConnected'=>$historyConnected,'onlineCount'=>$online,'inverterPositiveCount'=>$running,'offlineThresholdSeconds'=>$offlineMs/1000,'rooms'=>$rooms,'active'=>$activePersisted ?: $active,'recentAlarms'=>$recentCleared,'allAlarms'=>$persisted,'calAlerts'=>$cal,'tightestRoom'=>$tight,'lowestBattRoom'=>null,'minDpGap'=>$minDp,'compliance24h'=>$valid?round(100*$good/$valid,1):null,'sampleCount24'=>$valid,'cleanroomSummary'=>['total'=>count($rooms),'normal'=>$normal],'officeSummary'=>['total'=>0,'normal'=>0],'mqtt'=>null,'alarmMode'=>'persisted_local'];
     }
 
     public function trend(int $hours,int $from,int $to,string $filter): array

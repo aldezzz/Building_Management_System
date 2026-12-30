@@ -36,4 +36,9 @@ return [
         'model' => env('GEMINI_MODEL', 'gemini-2.5-flash'),
     ],
 
+    'water_sync' => [
+        'url' => env('BMS_WATER_SHEET_URL', ''),
+        'token' => env('BMS_WATER_SYNC_TOKEN', ''),
+    ],
+
 ];

@@ -41,6 +41,8 @@ Route::prefix('api')->group(function () {
 
     Route::get('/water-usage/dashboard', [WaterUsageController::class, 'dashboard']);
     Route::post('/water-usage/logs', [WaterUsageController::class, 'store']);
+    Route::post('/water-usage/sync-sheets', [WaterUsageController::class, 'syncSheets']);
+    Route::post('/water-usage/sheets-webhook', [WaterUsageController::class, 'sheetsWebhook']);
     Route::put('/water-usage/logs/{id}', [WaterUsageController::class, 'update'])->whereNumber('id');
     Route::delete('/water-usage/logs/{id}', [WaterUsageController::class, 'destroy'])->whereNumber('id');
     Route::get('/water-usage/export', [WaterUsageController::class, 'export']);

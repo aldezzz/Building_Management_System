@@ -553,11 +553,16 @@ class BmsController extends Controller
     public function alarms(Request $req)
     {
         if ($deny = $this->authorizeAnyPermission($req, ['overview', 'datalog', 'ack_alarm'])) return $deny;
-        $status = $req->query('status', 'all');
-        // Earlier seeded/simulation alarm records are retained, not portrayed as real events.
+        $status = strtolower((string) $req->query('status', 'all'));
         if (!$req->boolean('legacy')) {
             $payload = Cache::remember('monitoring_bb1_overview_v1', 3, fn() => (new MonitoringBb1())->overview());
-            return response()->json(strtolower($status)==='cleared'?[]:$payload['active']);
+            $rows = $payload['allAlarms'] ?? $payload['active'] ?? [];
+            if ($status === 'active') {
+                $rows = array_values(array_filter($rows, fn($r) => ($r['status'] ?? '') === 'ACTIVE'));
+            } elseif ($status === 'cleared') {
+                $rows = array_values(array_filter($rows, fn($r) => ($r['status'] ?? '') === 'CLEARED'));
+            }
+            return response()->json($rows);
         }
         $q = DB::table('bms_alarms as a')
             ->join('bms_rooms as r', 'r.id', '=', 'a.room_id')
@@ -570,9 +575,8 @@ class BmsController extends Controller
 
     public function ackAlarm(Request $req, int $id)
     {
-        if ($deny = $this->authorizeRoles($req, ['admin', 'engineer', 'qa'])) return $deny;
+        if ($deny = $this->authorizeAnyPermission($req, ['ack_alarm', 'manage_users'])) return $deny;
 
-        if (!$req->boolean('legacy')) return response()->json(['error'=>'Current DB observations are read-only; persisted alarm workflow has not been commissioned.'], 409);
         $u = $this->currentUser($req);
         $note = mb_substr(trim((string) $req->input('note', 'Acknowledged')), 0, 255);
         DB::table('bms_alarms')->where('id', $id)->update([
@@ -580,6 +584,7 @@ class BmsController extends Controller
             'ack_by' => $u['name'],
             'ack_note' => $note,
         ]);
+        Cache::forget('monitoring_bb1_overview_v1');
         $this->audit($u['username'], 'ALARM_ACK', "ACK alarm #{$id} from {$req->ip()}");
         return response()->json(['ok' => true]);
     }

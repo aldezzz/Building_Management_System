@@ -33,6 +33,16 @@
 </head>
 
 <body class="pov-director theme-light">
+  <script>
+    (function () {
+      try {
+        var sp = new URLSearchParams(location.search);
+        if (sp.get('tv') === '1' || localStorage.getItem('bms_tv_mode') === '1') {
+          document.body.classList.add('tv-mode');
+        }
+      } catch (e) {}
+    })();
+  </script>
   <div class="app-shell">
     <div class="sidebar-overlay" id="sidebar-overlay"></div>
 
@@ -194,8 +204,7 @@
 
           <div class="topbar-util-group">
             <button class="btn btn-xs btn-ghost-sim" id="btn-toggle-sim" disabled title="Real source / read-only">DB Read-only</button>
-            <button class="btn btn-xs btn-ghost" id="btn-fullscreen" data-perm="tv_mode" title="Fullscreen">Fullscreen</button>
-            <button class="btn btn-xs btn-ghost" id="btn-tv-mode" data-perm="tv_mode" title="Wall TV Mode">TV Mode</button>
+            <button class="btn btn-xs btn-ghost" id="btn-tv-mode" data-perm="tv_mode" title="Wall TV Fullscreen Mode (Auto-Slide & Persistent)">TV Mode</button>
             <button class="btn btn-xs btn-ghost" id="btn-toggle-theme" title="Toggle Dark / Light Theme">
               <svg id="theme-icon-sun" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
               <svg id="theme-icon-moon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" style="display:none;"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
@@ -884,10 +893,10 @@
             @keyframes wuWaterFlow { from { stroke-dashoffset: 36; } to { stroke-dashoffset: 0; } }
             @keyframes wuPulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: .45; transform: scale(1.25); } }
             #view-water .wu-meter-strip {
-              display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-bottom: 12px;
+              display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; margin-bottom: 0; flex-shrink: 0;
             }
             #view-water .wu-mcard {
-              background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 8px 10px;
+              background: #fff; border: 1px solid #cbd5e1; border-radius: 7px; padding: 6px 8px;
               box-shadow: 0 1px 3px rgba(15,23,42,.05); position: relative; overflow: hidden;
             }
             #view-water .wu-mcard::before {
@@ -896,70 +905,87 @@
             }
             #view-water .wu-mcard.idle::before { background: #cbd5e1; }
             #view-water .wu-mcard.inlet::before { background: linear-gradient(90deg, #0369a1, #0ea5e9); }
-            #view-water .wu-mcard-top { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
-            #view-water .wu-mcard-name { font-size: 11px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+            #view-water .wu-mcard-top { display: flex; justify-content: space-between; align-items: center; gap: 3px; }
+            #view-water .wu-mcard-name { font-size: 10px; font-weight: 800; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
             #view-water .wu-flow-pill {
-              display: inline-flex; align-items: center; gap: 4px; font-size: 9px; font-weight: 700;
-              padding: 1.5px 5px; border-radius: 99px; letter-spacing: .3px;
+              display: inline-flex; align-items: center; gap: 3px; font-size: 8.5px; font-weight: 800;
+              padding: 1px 4px; border-radius: 99px; letter-spacing: .2px; flex-shrink: 0;
             }
             #view-water .wu-flow-pill.on { background: #e0f2fe; color: #0369a1; }
-            #view-water .wu-flow-pill.on i { width: 6px; height: 6px; border-radius: 50%; background: #0284c7; animation: wuPulseDot 1.3s ease-in-out infinite; display: inline-block; }
+            #view-water .wu-flow-pill.on i { width: 5px; height: 5px; border-radius: 50%; background: #0284c7; animation: wuPulseDot 1.3s ease-in-out infinite; display: inline-block; }
             #view-water .wu-flow-pill.off { background: #f1f5f9; color: #64748b; }
-            #view-water .wu-flow-pill.off i { width: 6px; height: 6px; border-radius: 50%; background: #94a3b8; display: inline-block; }
-            #view-water .wu-mcard-stand { font-family: 'JetBrains Mono', monospace; font-size: 13.5px; font-weight: 700; color: #0f172a; margin-top: 5px; }
-            #view-water .wu-mcard-sub { display: flex; justify-content: space-between; font-size: 10.5px; color: #64748b; margin-top: 3px; font-family: 'JetBrains Mono', monospace; }
-            #view-water .wu-schem-stage { position: relative; width: 100%; height: 245px; background: #fff; border-radius: 5px; overflow: hidden; }
-            #view-water .wu-schem-stage img { width: 100%; height: 100%; object-fit: contain; display: block; opacity: .94; }
-            #view-water .wu-schem-svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-            #view-water .wu-pipe-flow { fill: none; stroke: #0284c7; stroke-width: 5; stroke-dasharray: 12 6; stroke-linecap: round; opacity: .88; animation: wuWaterFlow .95s linear infinite; }
+            #view-water .wu-flow-pill.off i { width: 5px; height: 5px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+            #view-water .wu-mcard-stand { font-family: 'JetBrains Mono', monospace; font-size: 12.5px; font-weight: 800; color: #0b1324; margin-top: 3px; }
+            #view-water .wu-mcard-sub { display: flex; justify-content: space-between; font-size: 9.5px; color: #475569; margin-top: 2px; font-family: 'JetBrains Mono', monospace; font-weight: 600; }
+
+            /* 2D Vector Water Distribution SCADA Stage (Crisp SVG + Animated Pipes) */
+            @keyframes wuPumpSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+            #view-water .wu-schem-stage {
+              position: relative; width: 100%; flex: 1 1 0; min-height: 240px;
+              background-color: #f8fafc;
+              background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+              background-size: 16px 16px;
+              border-radius: 6px; overflow: hidden; display: flex; align-items: center; justify-content: center;
+            }
+            #view-water .wu-schem-svg { width: 100%; height: 100%; display: block; }
+            #view-water .wu-pipe-bg { fill: none; stroke: #cbd5e1; stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+            #view-water .wu-pipe-flow { fill: none; stroke: #0284c7; stroke-width: 4; stroke-dasharray: 10 8; stroke-linecap: round; stroke-linejoin: round; opacity: .95; animation: wuWaterFlow .9s linear infinite; }
+            #view-water .wu-pipe-flow.cyan { stroke: #0ea5e9; }
+            #view-water .wu-pipe-flow.teal { stroke: #0d9488; }
             #view-water .wu-pipe-flow.red { stroke: #ef4444; }
             #view-water .wu-pipe-flow.paused { stroke: #94a3b8; opacity: .35; animation: none !important; stroke-dasharray: 4 6; }
-            @media (max-width: 1280px) { #view-water .wu-meter-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
-            @media (max-width: 720px)  { #view-water .wu-meter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-                        /* Full-3D WebGL Digital Twin Stage & Floating Live Pins (Water 3D & Energy 3D) */
-            .scada3d-card { background: #ffffff; border: 1px solid #bdccdc; border-radius: 10px; margin-bottom: 12px; box-shadow: 0 3px 14px rgba(15, 23, 42, .07); overflow: hidden; }
-            .scada3d-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #fff; flex-wrap: wrap; }
-            .scada3d-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
-            .scada3d-badge { font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #e0f2fe; color: #0369a1; }
-            .scada3d-ctrls { display: flex; gap: 5px; align-items: center; }
-            .scada3d-ctrls button { border: 1px solid #cbd5e1; background: #f8fafc; color: #334155; font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 5px; cursor: pointer; }
-            .scada3d-ctrls button:hover { background: #0284c7; color: #fff; border-color: #0284c7; }
-            .scada3d-stage { position: relative; width: 100%; height: 375px; background: radial-gradient(circle at 50% 45%, #e2ebf5 0%, #cbd8e8 100%); overflow: hidden; }
-            .scada3d-stage canvas { width: 100%; height: 100%; display: block; cursor: grab; }
-            .scada3d-stage canvas:active { cursor: grabbing; }
-            .scada3d-pins { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
-            .scada3d-pin {
-              position: absolute; transform: translate(-50%, -100%); pointer-events: auto;
-              background: rgba(255, 255, 255, .95); border: 1.5px solid #0284c7; border-radius: 7px;
-              padding: 5px 8px; min-width: 112px; box-shadow: 0 5px 16px rgba(15, 23, 42, .18);
-              transition: opacity .15s, transform .15s; backdrop-filter: blur(4px);
+
+            /* Single-Page Viewport Fit on Desktop/TV (Zero Page Scroll) */
+            .dashboard-canvas:has(#view-water.active) { padding: 0 !important; }
+            #view-water.active {
+              height: calc(100vh - 48px); max-height: calc(100vh - 48px);
+              display: flex; flex-direction: column; padding: 10px 12px; border-radius: 0; overflow: hidden;
             }
-            .scada3d-pin:hover { transform: translate(-50%, -108%) scale(1.04); z-index: 25; }
-            .scada3d-pin.pin-solar { border-color: #10b981; background: rgba(240, 253, 244, .96); }
-            .scada3d-pin.pin-warn  { border-color: #f59e0b; background: rgba(255, 251, 235, .96); }
-            .scada3d-pin.pin-idle  { border-color: #94a3b8; opacity: .86; }
-            .scada3d-pin .p-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 9.5px; font-weight: 700; color: #334155; text-transform: uppercase; letter-spacing: .2px; white-space: nowrap; }
-            .scada3d-pin .p-dot { font-size: 8.5px; padding: 1px 5px; border-radius: 99px; font-weight: 700; }
-            .scada3d-pin .p-dot.on    { background: #e0f2fe; color: #0369a1; }
-            .scada3d-pin .p-dot.solar { background: #dcfce7; color: #15803d; }
-            .scada3d-pin .p-dot.warn  { background: #fef3c7; color: #b45309; }
-            .scada3d-pin .p-dot.off   { background: #f1f5f9; color: #64748b; }
-            .scada3d-pin .p-val { font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 800; color: #0f172a; margin-top: 2px; white-space: nowrap; }
-            .scada3d-pin .p-val small { font-size: 9.5px; color: #64748b; font-weight: 600; }
-            .scada3d-pin .p-sub { font-family: 'JetBrains Mono', monospace; font-size: 9.5px; color: #64748b; margin-top: 1px; white-space: nowrap; }
-            #view-water .wu-dash-top { display: grid; grid-template-columns: 1.25fr 1.15fr 0.85fr; gap: 12px; margin-bottom: 12px; }
-            #view-water .wu-dash-bot { display: grid; grid-template-columns: 1.25fr 1fr 0.95fr; gap: 12px; }
-            #view-water .wu-chart-box { height: 235px; position: relative; }
-            #view-water .wu-chart-box canvas { width: 100%; height: 100%; }
-            #view-water .wu-tbl-scroll { max-height: 255px; overflow-y: auto; overflow-x: auto; }
-            #view-water table.wu-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+            #view-water .wu-topbar { padding: 7px 12px; margin-bottom: 8px; flex-shrink: 0; }
+            #view-water .wu-kpi-strip { margin-bottom: 8px; gap: 8px; flex-shrink: 0; }
+            #view-water .wu-kpi { padding: 8px 12px; }
+            #view-water .wu-kpi .lbl { font-size: 10.5px; font-weight: 800; }
+            #view-water .wu-kpi .val { font-size: clamp(18px, 1.5vw, 22px); font-weight: 800; margin-top: 2px; }
+            #view-water #wu-pane-dash.active { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; }
+            #view-water #wu-pane-logs.active,
+            #view-water #wu-pane-input.active { flex: 1 1 0; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
+            #view-water .wu-onepage-grid {
+              flex: 1 1 0; min-height: 0; display: grid;
+              grid-template-columns: 1.42fr 1fr; gap: 10px;
+            }
+            #view-water .wu-col-left,
+            #view-water .wu-col-right { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+            #view-water .wu-card.flex-fill { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            #view-water .wu-card.flex-fill .wu-card-head { flex-shrink: 0; padding: 8px 12px; }
+            #view-water .wu-card.flex-fill .wu-card-body { flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; padding: 8px 10px; }
+            #view-water .wu-chart-box { flex: 1 1 0; min-height: 0; height: auto; position: relative; }
+            #view-water .wu-chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+            #view-water .wu-subtabs { display: inline-flex; gap: 4px; background: #f1f5f9; padding: 2px; border-radius: 6px; }
+            #view-water .wu-subtab {
+              border: 0; background: transparent; color: #475569; font-size: 11px; font-weight: 700;
+              padding: 4px 8px; border-radius: 4px; cursor: pointer; white-space: nowrap;
+            }
+            #view-water .wu-subtab.active { background: #0284c7; color: #fff; }
+            #view-water .wu-subpane { display: none; flex: 1 1 0; min-height: 0; overflow-y: auto; }
+            #view-water .wu-subpane.active { display: flex; flex-direction: column; }
+            #view-water .wu-tbl-scroll { flex: 1 1 0; min-height: 0; max-height: none; overflow-y: auto; overflow-x: auto; }
+            #view-water table.wu-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
             #view-water table.wu-tbl th {
-              position: sticky; top: 0; background: #f8fafc; text-align: left; font-size: 11px;
-              color: var(--wu-muted); font-weight: 700; padding: 8px 10px; border-bottom: 1px solid var(--wu-border); white-space: nowrap;
+              position: sticky; top: 0; background: #f8fafc; text-align: left; font-size: 10.5px;
+              color: var(--wu-muted); font-weight: 700; padding: 6px 10px; border-bottom: 1px solid var(--wu-border); white-space: nowrap;
             }
-            #view-water table.wu-tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: var(--wu-text); white-space: nowrap; }
+            #view-water table.wu-tbl td { padding: 6px 10px; border-bottom: 1px solid #f1f5f9; color: var(--wu-text); white-space: nowrap; }
             #view-water table.wu-tbl th.num, #view-water table.wu-tbl td.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
             #view-water table.wu-tbl tr.tot td { font-weight: 700; background: #f8fafc; color: var(--wu-strong); }
+
+            @media (max-width: 1180px) {
+              #view-water.active { height: auto; max-height: none; overflow: visible; }
+              #view-water .wu-onepage-grid { grid-template-columns: 1fr; }
+              #view-water .wu-schem-stage { min-height: 300px; }
+              #view-water .wu-chart-box { min-height: 220px; }
+              #view-water .wu-meter-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+            }
+            @media (max-width: 720px) { #view-water .wu-meter-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 
             /* Tagihan Air AppSheet Card */
             #view-water .wu-bill-hero { text-align: center; padding: 10px 0 12px; border-bottom: 1px solid var(--wu-border); }
@@ -1153,11 +1179,12 @@
             </div>
             <div class="wu-controls" data-perm="water_view">
               <input class="wu-ctrl" type="month" id="wu-month">
+              <button type="button" class="wu-btn" id="wu-sync-sheet" title="Tarik data terbaru dari Google Sheet AppSheet">Sync AppSheet</button>
               <button type="button" class="wu-btn" id="wu-export" data-perm="water_view,reports">Export CSV</button>
             </div>
           </div>
 
-          <!-- ==================== PANE 1: DASHBOARD (Section Head ke atas) ==================== -->
+          <!-- ==================== PANE 1: DASHBOARD (1-Page 2D Vector SCADA, Zero Scroll) ==================== -->
           <div class="wu-pane" id="wu-pane-dash" data-perm="water_view">
             <div class="wu-kpi-strip">
               <div class="wu-kpi">
@@ -1177,141 +1204,269 @@
               </div>
               <div class="wu-kpi">
                 <div class="lbl">Status Validasi</div>
-                <div class="val" style="font-size:15px;margin-top:8px;"><span class="wu-badge idle" id="wu-flagged">--</span></div>
+                <div class="val" style="font-size:15px;margin-top:6px;"><span class="wu-badge idle" id="wu-flagged">--</span></div>
                 <div class="sub" id="wu-k-days">--</div>
               </div>
             </div>
 
-            <!-- 7-Meter Live SCADA Telemetry Strip -->
-            <div class="wu-meter-strip" id="wu-meter-strip"></div>
+            <div class="wu-onepage-grid">
+              <!-- LEFT COLUMN: Recreated Vector 2D Animated Water Distribution SCADA + 7-Meter Strip -->
+              <div class="wu-col-left">
+                <div class="wu-card flex-fill">
+                  <div class="wu-card-head">
+                    <h3>2D Water Distribution SCADA — Cikarang Plant</h3>
+                    <div style="display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;color:#475569;">
+                      <span><i style="display:inline-block;width:9px;height:3px;background:#0284c7;vertical-align:middle;margin-right:4px;"></i>Aliran Air Aktif</span>
+                      <span><i style="display:inline-block;width:9px;height:3px;background:#ef4444;vertical-align:middle;margin-right:4px;"></i>Inlet OJI</span>
+                      <button type="button" class="wu-btn" data-wu-photo="/img/water-distribution-schematic.jpg" style="padding:3px 8px;font-size:10.5px;">Skema Asli</button>
+                    </div>
+                  </div>
+                  <div class="wu-card-body" style="padding:6px;">
+                    <div class="wu-schem-stage">
+                      <svg class="wu-schem-svg" viewBox="0 0 1120 470" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                        <defs>
+                          <linearGradient id="wuTankGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#1d4ed8"/>
+                            <stop offset="45%" stop-color="#2563eb"/>
+                            <stop offset="100%" stop-color="#1e40af"/>
+                          </linearGradient>
+                          <linearGradient id="wuFrpGrad" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stop-color="#cbd5e1"/>
+                            <stop offset="45%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#94a3b8"/>
+                          </linearGradient>
+                          <linearGradient id="wuWaterFill" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.72"/>
+                            <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92"/>
+                          </linearGradient>
+                        </defs>
 
-            <!-- HERO 3D WATER PLANT DIGITAL TWIN (360° Interactive Three.js) -->
-            <div class="scada3d-card">
-              <div class="scada3d-head">
-                <h3>3D Water Treatment &amp; Distribution Plant <span class="scada3d-badge">3D Live · 360° Orbit</span></h3>
-                <div class="scada3d-ctrls">
-                  <span style="font-size:11px;color:#64748b;margin-right:4px;">Drag untuk putar · Scroll untuk zoom</span>
-                  <button type="button" onclick="window.setWater3DView && window.setWater3DView('iso')">Iso</button>
-                  <button type="button" onclick="window.setWater3DView && window.setWater3DView('top')">Top</button>
-                  <button type="button" onclick="window.setWater3DView && window.setWater3DView('spin')">360°</button>
-                </div>
-              </div>
-              <div class="scada3d-stage" style="height:355px;">
-                <canvas id="canvas-water-3d"></canvas>
-                <div class="scada3d-pins" id="pins-water-3d"></div>
-              </div>
-            </div>
+                        <!-- PIPING BACKGROUND (STATIC TRACKS) -->
+                        <path class="wu-pipe-bg" d="M 18 228 L 210 228 L 210 132 L 320 132 L 320 262 L 368 262" />
+                        <path class="wu-pipe-bg" d="M 122 104 L 122 228" />
+                        <path class="wu-pipe-bg" d="M 88 228 L 88 378 L 166 378" />
+                        <!-- 12T Ground Tank -> Phase 1 Roof Tanks -> Phase 1 Distribution -->
+                        <path class="wu-pipe-bg" d="M 418 260 L 418 118 L 542 118" />
+                        <path class="wu-pipe-bg" d="M 656 118 L 760 118 L 760 40 L 826 40 M 760 88 L 826 88 M 760 136 L 826 136 M 760 184 L 826 184 M 760 118 L 760 184" />
+                        <!-- 12T Ground Tank -> Phase 2 Roof Tanks -> Phase 2 Distribution -->
+                        <path class="wu-pipe-bg" d="M 438 260 L 438 332 L 542 332" />
+                        <path class="wu-pipe-bg" d="M 656 332 L 760 332 L 760 262 L 826 262 M 760 310 L 826 310 M 760 358 L 826 358 M 760 406 L 826 406 M 760 332 L 760 406" />
 
-            <!-- Row 1: Chart | Schematic | Daily Total Summary -->
-            <div class="wu-dash-top">
-              <div class="wu-card">
-                <div class="wu-card-head">
-                  <h3 id="wu-chart-title">Water Usage in December 2026</h3>
-                </div>
-                <div class="wu-card-body">
-                  <div class="wu-chart-box"><canvas id="wu-chart-daily"></canvas><div id="wu-chart-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,.95);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:20;min-width:155px;border:1px solid rgba(56,189,248,.35);"></div></div>
-                </div>
-              </div>
+                        <!-- ANIMATED FLOW STREAMS (Auto-pause when branch flow = 0!) -->
+                        <path id="wpipe-kaw" class="wu-pipe-flow" d="M 18 228 L 210 228 L 210 132 L 320 132 L 320 262 L 368 262" />
+                        <path id="wpipe-oji" class="wu-pipe-flow red" d="M 122 104 L 122 228" />
+                        <path id="wpipe-prj" class="wu-pipe-flow cyan" d="M 88 228 L 88 378 L 166 378" />
+                        <path id="wpipe-p1"  class="wu-pipe-flow cyan" d="M 418 260 L 418 118 L 760 118 L 760 40 L 826 40 M 760 88 L 826 88 M 760 136 L 826 136 M 760 184 L 826 184" />
+                        <path id="wpipe-p2"  class="wu-pipe-flow teal" d="M 438 260 L 438 332 L 760 332 L 760 262 L 826 262 M 760 310 L 826 310 M 760 358 L 826 358 M 760 406 L 826 406" />
 
-              <div class="wu-card">
-                <div class="wu-card-head"><h3>Water Distribution Schematic</h3></div>
-                <div class="wu-card-body" style="padding:10px;">
-                  <div class="wu-schem-stage" title="Klik gambar untuk zoom fullscreen">
-                    <img src="/img/water-distribution-schematic.jpg" data-wu-photo="/img/water-distribution-schematic.jpg" alt="Water Distribution Schematic" style="cursor:zoom-in;">
-                    <svg class="wu-schem-svg" viewBox="0 0 1000 420" preserveAspectRatio="xMidYMid meet">
-                      <!-- Animated Water Flow Pipes (pause automatically when branch flow = 0!) -->
-                      <path id="wpipe-kaw" class="wu-pipe-flow" d="M 10 222 L 175 222 L 175 112 L 285 112 L 285 222 L 325 222" />
-                      <path id="wpipe-oji" class="wu-pipe-flow red" d="M 105 74 L 105 222" />
-                      <path id="wpipe-prj" class="wu-pipe-flow" d="M 88 222 L 88 320 L 145 320" />
-                      <path id="wpipe-p1"  class="wu-pipe-flow" d="M 380 250 L 380 140 L 460 140 L 460 18 L 610 18 L 610 102 L 758 102" />
-                      <path id="wpipe-p2"  class="wu-pipe-flow" d="M 392 250 L 392 208 L 485 208 L 758 208" />
+                        <!-- INLET SOURCE TAGS & METER NODES -->
+                        <g transform="translate(10, 14)">
+                          <rect width="186" height="44" rx="7" fill="#0f172a" stroke="#0284c7" stroke-width="2"/>
+                          <text x="10" y="17" font-size="10" font-weight="800" fill="#7dd3fc">AIR KAWASAN · MTR-04</text>
+                          <text id="wbadge-m4" x="10" y="35" font-size="11.5" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">-- m³</text>
+                        </g>
+                        <line x1="60" y1="58" x2="60" y2="218" stroke="#0284c7" stroke-width="1.5" stroke-dasharray="3 3"/>
+                        <circle cx="60" cy="228" r="10" fill="#ffffff" stroke="#0284c7" stroke-width="2.5"/>
+                        <text x="60" y="231" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0284c7">M4</text>
 
-                      <!-- Live SCADA Meter Value Badges -->
-                      <g transform="translate(115, 6)">
-                        <rect width="128" height="32" rx="5" fill="rgba(15,23,42,0.9)" stroke="#0ea5e9" stroke-width="1.5"/>
-                        <text x="8" y="13" font-size="9.5" font-weight="700" fill="#7dd3fc">KAWASAN · MTR-04</text>
-                        <text id="wbadge-m4" x="8" y="26" font-size="11" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                      <g transform="translate(132, 62)">
-                        <rect width="112" height="32" rx="5" fill="rgba(15,23,42,0.9)" stroke="#f87171" stroke-width="1.5"/>
-                        <text x="8" y="13" font-size="9.5" font-weight="700" fill="#fca5a5">OJI · MTR-07</text>
-                        <text id="wbadge-m7" x="8" y="26" font-size="11" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                      <g transform="translate(115, 255)">
-                        <rect width="112" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.2"/>
-                        <text x="7" y="12" font-size="9" font-weight="700" fill="#bae6fd">PROJECT · MTR-05</text>
-                        <text id="wbadge-m5" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                      <g transform="translate(656, 46)">
-                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#38bdf8" stroke-width="1.2"/>
-                        <text x="7" y="12" font-size="9" font-weight="700" fill="#7dd3fc">WTP · MTR-03</text>
-                        <text id="wbadge-m3" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                      <g transform="translate(656, 122)">
-                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#2dd4bf" stroke-width="1.2"/>
-                        <text x="7" y="12" font-size="9" font-weight="700" fill="#5eead4">WTRO · MTR-01</text>
-                        <text id="wbadge-m1" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                      <g transform="translate(656, 268)">
-                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#fb923c" stroke-width="1.2"/>
-                        <text x="7" y="12" font-size="9" font-weight="700" fill="#fdba74">BOILER · MTR-02</text>
-                        <text id="wbadge-m2" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                      <g transform="translate(656, 306)">
-                        <rect width="108" height="30" rx="5" fill="rgba(15,23,42,0.88)" stroke="#a78bfa" stroke-width="1.2"/>
-                        <text x="7" y="12" font-size="9" font-weight="700" fill="#c4b5fd">MESS · MTR-06</text>
-                        <text id="wbadge-m6" x="7" y="24" font-size="10.5" font-weight="700" fill="#fff" font-family="JetBrains Mono,monospace">-- m³</text>
-                      </g>
-                    </svg>
+                        <g transform="translate(10, 68)">
+                          <rect width="186" height="44" rx="7" fill="#0f172a" stroke="#ef4444" stroke-width="2"/>
+                          <text x="10" y="17" font-size="10" font-weight="800" fill="#fca5a5">AIR OJI · MTR-07</text>
+                          <text id="wbadge-m7" x="10" y="35" font-size="11.5" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">-- m³</text>
+                        </g>
+                        <circle cx="122" cy="228" r="10" fill="#ffffff" stroke="#ef4444" stroke-width="2.5"/>
+                        <text x="122" y="231" text-anchor="middle" font-size="8.5" font-weight="800" fill="#dc2626">M7</text>
+
+                        <!-- PROJECT BRANCH (BOTTOM LEFT) -->
+                        <circle cx="122" cy="378" r="10" fill="#ffffff" stroke="#0ea5e9" stroke-width="2.5"/>
+                        <text x="122" y="381" text-anchor="middle" font-size="8.5" font-weight="800" fill="#0284c7">M5</text>
+                        <g transform="translate(166, 338)">
+                          <rect width="178" height="82" rx="8" fill="#ffffff" stroke="#0ea5e9" stroke-width="1.8"/>
+                          <rect width="178" height="24" rx="8" fill="#0f172a"/>
+                          <text x="10" y="16" font-size="10" font-weight="800" fill="#7dd3fc">PROJECT · MTR-05</text>
+                          <text id="wbadge-m5" x="10" y="42" font-size="12.5" font-weight="800" fill="#0284c7" font-family="JetBrains Mono,monospace">-- m³</text>
+                          <text x="10" y="58" font-size="10" font-weight="600" fill="#475569">1. Project (OJI3)</text>
+                          <text x="10" y="72" font-size="10" font-weight="600" fill="#475569">2. Security Pos 1 &amp; Pos 2</text>
+                        </g>
+
+                        <!-- TRANSFER PUMP + 3x FRP FILTER COLUMNS -->
+                        <g transform="translate(166, 212)">
+                          <circle cx="16" cy="16" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                          <polygon points="12,9 24,16 12,23" fill="#0284c7"/>
+                          <text x="16" y="43" text-anchor="middle" font-size="9.5" font-weight="700" fill="#334155">Transfer</text>
+                        </g>
+                        <g transform="translate(222, 146)">
+                          <rect x="0" y="8" width="24" height="96" rx="11" fill="url(#wuFrpGrad)" stroke="#64748b" stroke-width="1.5"/>
+                          <rect x="32" y="8" width="24" height="96" rx="11" fill="url(#wuFrpGrad)" stroke="#64748b" stroke-width="1.5"/>
+                          <rect x="64" y="8" width="24" height="96" rx="11" fill="url(#wuFrpGrad)" stroke="#64748b" stroke-width="1.5"/>
+                          <rect x="6" y="0" width="12" height="10" rx="2" fill="#334155"/>
+                          <rect x="38" y="0" width="12" height="10" rx="2" fill="#334155"/>
+                          <rect x="70" y="0" width="12" height="10" rx="2" fill="#334155"/>
+                          <text x="44" y="120" text-anchor="middle" font-size="10" font-weight="800" fill="#334155">3× FRP Filter</text>
+                        </g>
+
+                        <!-- 12T GROUND WATER TANK -->
+                        <g transform="translate(366, 224)">
+                          <rect x="0" y="0" width="108" height="92" rx="8" fill="#ffffff" stroke="#0369a1" stroke-width="2.5"/>
+                          <rect x="4" y="28" width="100" height="60" rx="5" fill="url(#wuWaterFill)"/>
+                          <line x1="4" y1="28" x2="104" y2="28" stroke="#7dd3fc" stroke-width="2"/>
+                          <text x="54" y="20" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">GROUND TANK</text>
+                          <text x="54" y="64" text-anchor="middle" font-size="22" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">12T</text>
+                        </g>
+
+                        <!-- PHASE 1 BOOSTER + 2x 2T ROOF TANKS -->
+                        <g transform="translate(462, 102)">
+                          <circle cx="16" cy="16" r="15" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                          <polygon points="12,9 24,16 12,23" fill="#0284c7"/>
+                          <text x="16" y="-5" text-anchor="middle" font-size="10" font-weight="800" fill="#0369a1">Phase 1</text>
+                        </g>
+                        <g transform="translate(534, 62)">
+                          <rect x="0" y="10" width="54" height="84" rx="12" fill="url(#wuTankGrad)" stroke="#1e3a8a" stroke-width="1.8"/>
+                          <rect x="14" y="2" width="26" height="10" rx="3" fill="#1e3a8a"/>
+                          <text x="27" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">2T</text>
+                          <rect x="64" y="10" width="54" height="84" rx="12" fill="url(#wuTankGrad)" stroke="#1e3a8a" stroke-width="1.8"/>
+                          <rect x="78" y="2" width="26" height="10" rx="3" fill="#1e3a8a"/>
+                          <text x="91" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">2T</text>
+                          <text x="59" y="110" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">ROOF TANK P1 (4T)</text>
+                        </g>
+                        <g transform="translate(684, 102)">
+                          <circle cx="16" cy="16" r="14" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/>
+                          <polygon points="12,10 23,16 12,22" fill="#0284c7"/>
+                        </g>
+
+                        <!-- PHASE 2 BOOSTER + 2x 2T ROOF TANKS -->
+                        <g transform="translate(462, 316)">
+                          <circle cx="16" cy="16" r="15" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+                          <polygon points="12,9 24,16 12,23" fill="#0d9488"/>
+                          <text x="16" y="-5" text-anchor="middle" font-size="10" font-weight="800" fill="#0f766e">Phase 2</text>
+                        </g>
+                        <g transform="translate(534, 276)">
+                          <rect x="0" y="10" width="54" height="84" rx="12" fill="url(#wuTankGrad)" stroke="#1e3a8a" stroke-width="1.8"/>
+                          <rect x="14" y="2" width="26" height="10" rx="3" fill="#1e3a8a"/>
+                          <text x="27" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">2T</text>
+                          <rect x="64" y="10" width="54" height="84" rx="12" fill="url(#wuTankGrad)" stroke="#1e3a8a" stroke-width="1.8"/>
+                          <rect x="78" y="2" width="26" height="10" rx="3" fill="#1e3a8a"/>
+                          <text x="91" y="58" text-anchor="middle" font-size="16" font-weight="800" fill="#ffffff" font-family="JetBrains Mono,monospace">2T</text>
+                          <text x="59" y="110" text-anchor="middle" font-size="10" font-weight="800" fill="#1e3a8a">ROOF TANK P2 (4T)</text>
+                        </g>
+                        <g transform="translate(684, 316)">
+                          <circle cx="16" cy="16" r="14" fill="#ccfbf1" stroke="#0d9488" stroke-width="2"/>
+                          <polygon points="12,10 23,16 12,22" fill="#0d9488"/>
+                        </g>
+
+                        <!-- PHASE 1 CONSUMERS (TOP RIGHT) -->
+                        <g transform="translate(826, 16)">
+                          <rect width="280" height="44" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                          <rect width="5" height="44" rx="2.5" fill="#64748b"/>
+                          <text x="14" y="18" font-size="11" font-weight="800" fill="#0f172a">Toilet Lt 1–3 &amp; Chiller #1 HVAC P1</text>
+                          <text x="14" y="34" font-size="10" font-weight="600" fill="#64748b">Domestik &amp; Utility Phase 1 (Unmetered)</text>
+                        </g>
+                        <g transform="translate(826, 66)">
+                          <rect width="280" height="44" rx="7" fill="#ffffff" stroke="#0284c7" stroke-width="1.8"/>
+                          <rect width="5" height="44" rx="2.5" fill="#0284c7"/>
+                          <text x="14" y="17" font-size="11" font-weight="800" fill="#0369a1">WTP · MTR-03</text>
+                          <text id="wbadge-m3" x="14" y="35" font-size="13" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">-- m³</text>
+                        </g>
+                        <g transform="translate(826, 116)">
+                          <rect width="280" height="44" rx="7" fill="#ffffff" stroke="#0d9488" stroke-width="1.8"/>
+                          <rect width="5" height="44" rx="2.5" fill="#0d9488"/>
+                          <text x="14" y="17" font-size="11" font-weight="800" fill="#0f766e">WTRO KCU · MTR-01</text>
+                          <text id="wbadge-m1" x="14" y="35" font-size="13" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">-- m³</text>
+                        </g>
+                        <g transform="translate(826, 166)">
+                          <rect width="280" height="36" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                          <rect width="5" height="36" rx="2.5" fill="#38bdf8"/>
+                          <text x="14" y="22" font-size="11" font-weight="800" fill="#334155">WTRO Dialyzer (Branch Phase 1)</text>
+                        </g>
+
+                        <!-- PHASE 2 CONSUMERS (BOTTOM RIGHT) -->
+                        <g transform="translate(826, 240)">
+                          <rect width="280" height="44" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                          <rect width="5" height="44" rx="2.5" fill="#64748b"/>
+                          <text x="14" y="18" font-size="11" font-weight="800" fill="#0f172a">Toilet Visitor · Chiller #3 &amp; Piovan · Kantin</text>
+                          <text x="14" y="34" font-size="10" font-weight="600" fill="#64748b">Domestik &amp; Utility Phase 2</text>
+                        </g>
+                        <g transform="translate(826, 290)">
+                          <rect width="280" height="44" rx="7" fill="#ffffff" stroke="#ea580c" stroke-width="1.8"/>
+                          <rect width="5" height="44" rx="2.5" fill="#ea580c"/>
+                          <text x="14" y="17" font-size="11" font-weight="800" fill="#c2410c">BOILER · MTR-02</text>
+                          <text id="wbadge-m2" x="14" y="35" font-size="13" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">-- m³</text>
+                        </g>
+                        <g transform="translate(826, 340)">
+                          <rect width="280" height="44" rx="7" fill="#ffffff" stroke="#7c3aed" stroke-width="1.8"/>
+                          <rect width="5" height="44" rx="2.5" fill="#7c3aed"/>
+                          <text x="14" y="17" font-size="11" font-weight="800" fill="#6d28d9">MESS PROJECT · MTR-06</text>
+                          <text id="wbadge-m6" x="14" y="35" font-size="13" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">-- m³</text>
+                        </g>
+                        <g transform="translate(826, 390)">
+                          <rect width="280" height="36" rx="7" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5"/>
+                          <rect width="5" height="36" rx="2.5" fill="#94a3b8"/>
+                          <text x="14" y="22" font-size="11" font-weight="800" fill="#334155">Pantry Lt 1–2 · Biosynk · ETO</text>
+                        </g>
+                      </svg>
+                    </div>
                   </div>
                 </div>
+
+                <!-- Compact 7-Meter Live SCADA Strip -->
+                <div class="wu-meter-strip" id="wu-meter-strip"></div>
               </div>
 
-              <div class="wu-card">
-                <div class="wu-card-head"><h3>Daily Total Summary</h3></div>
-                <div class="wu-tbl-scroll">
-                  <table class="wu-tbl">
-                    <thead><tr><th>Tanggal ↓</th><th class="num">Total Harian</th></tr></thead>
-                    <tbody id="wu-daily-sum-tb"></tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-
-            <!-- Row 2: Rekap Tahunan | Tagihan Air | Neraca Air -->
-            <div class="wu-dash-bot">
-              <div class="wu-card">
-                <div class="wu-card-head"><h3 id="wu-yr-title">Rekap Tahunan 2026</h3></div>
-                <div class="wu-tbl-scroll">
-                  <table class="wu-tbl">
-                    <thead><tr><th>Bulan</th><th class="num">Air Kawasan</th><th class="num">Air OJI</th></tr></thead>
-                    <tbody id="wu-yearly-tb"></tbody>
-                  </table>
-                </div>
-              </div>
-
-              <div class="wu-card">
-                <div class="wu-card-head">
-                  <h3>Tagihan Air</h3>
-                  <div style="display:flex;gap:5px;align-items:center;">
-                    <button type="button" class="wu-nav-btn" id="wu-bill-prev" title="Bulan sebelumnya">‹</button>
-                    <button type="button" class="wu-nav-btn" id="wu-bill-next" title="Bulan berikutnya">›</button>
+              <!-- RIGHT COLUMN: Stacked Bar Chart + Compact Tabbed Detail Card -->
+              <div class="wu-col-right">
+                <div class="wu-card flex-fill" style="flex:1.15 1 0;">
+                  <div class="wu-card-head">
+                    <h3 id="wu-chart-title">Water Usage in December 2026</h3>
+                  </div>
+                  <div class="wu-card-body">
+                    <div class="wu-chart-box"><canvas id="wu-chart-daily"></canvas><div id="wu-chart-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,.95);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:20;min-width:155px;border:1px solid rgba(56,189,248,.35);"></div></div>
                   </div>
                 </div>
-                <div class="wu-card-body" style="padding-top:6px;">
-                  <div class="wu-bill-hero">
-                    <div class="wu-bill-month" id="wu-bill-lbl">--</div>
-                    <div class="wu-bill-total" id="wu-bill-tot">--</div>
-                    <div class="wu-bill-period" id="wu-bill-per">--</div>
-                  </div>
-                  <table class="wu-tbl" id="wu-bill-tbl" style="margin-top:6px;"></table>
-                </div>
-              </div>
 
-              <div class="wu-card">
-                <div class="wu-card-head"><h3>Neraca Air Bulan Ini</h3></div>
-                <div class="wu-tbl-scroll">
-                  <table class="wu-tbl" id="wu-balance-tbl"></table>
+                <div class="wu-card flex-fill" style="flex:1 1 0;">
+                  <div class="wu-card-head" style="flex-wrap:wrap;gap:6px;">
+                    <div class="wu-subtabs" id="wu-subtabs">
+                      <button type="button" class="wu-subtab active" data-wusub="bill">Tagihan Air</button>
+                      <button type="button" class="wu-subtab" data-wusub="daily">Daily</button>
+                      <button type="button" class="wu-subtab" data-wusub="yearly" id="wu-yr-title">Tahunan</button>
+                      <button type="button" class="wu-subtab" data-wusub="balance">Neraca</button>
+                    </div>
+                    <div id="wu-bill-nav" style="display:flex;gap:4px;align-items:center;">
+                      <button type="button" class="wu-nav-btn" id="wu-bill-prev" title="Bulan sebelumnya">‹</button>
+                      <button type="button" class="wu-nav-btn" id="wu-bill-next" title="Bulan berikutnya">›</button>
+                    </div>
+                  </div>
+                  <div class="wu-card-body" style="padding:6px 10px;">
+                    <div class="wu-subpane active" id="wu-sub-bill">
+                      <div class="wu-bill-hero" style="padding:4px 0 6px;">
+                        <div class="wu-bill-month" id="wu-bill-lbl" style="font-size:20px;">--</div>
+                        <div class="wu-bill-total" id="wu-bill-tot" style="font-size:18px;margin-top:2px;">--</div>
+                        <div class="wu-bill-period" id="wu-bill-per">--</div>
+                      </div>
+                      <div class="wu-tbl-scroll"><table class="wu-tbl" id="wu-bill-tbl" style="margin-top:4px;"></table></div>
+                    </div>
+                    <div class="wu-subpane" id="wu-sub-daily">
+                      <div class="wu-tbl-scroll">
+                        <table class="wu-tbl">
+                          <thead><tr><th>Tanggal ↓</th><th class="num">Total Harian</th></tr></thead>
+                          <tbody id="wu-daily-sum-tb"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="wu-subpane" id="wu-sub-yearly">
+                      <div class="wu-tbl-scroll">
+                        <table class="wu-tbl">
+                          <thead><tr><th>Bulan</th><th class="num">Air Kawasan</th><th class="num">Air OJI</th></tr></thead>
+                          <tbody id="wu-yearly-tb"></tbody>
+                        </table>
+                      </div>
+                    </div>
+                    <div class="wu-subpane" id="wu-sub-balance">
+                      <div class="wu-tbl-scroll">
+                        <table class="wu-tbl" id="wu-balance-tbl"></table>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
@@ -1888,39 +2043,49 @@
              =========================================================== -->
         <section class="view-section" id="view-energy">
           <style>
-            #view-energy { background: #dfe7f0; color: #1e293b; border-radius: 8px; padding: 12px; min-height: calc(100vh - 76px); }
-            #view-energy .en-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #bdccdc; border-radius: 8px; padding: 10px 14px; margin-bottom: 12px; box-shadow: 0 2px 6px rgba(15,23,42,.05); }
-            #view-energy .en-bar h2 { margin: 0; font-size: 16px; font-weight: 700; color: #0f172a; display: flex; align-items: center; gap: 8px; }
-            #view-energy .en-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px; }
-            #view-energy .en-kpi { background: #fff; border: 1px solid #bdccdc; border-radius: 8px; padding: 12px 14px; box-shadow: 0 2px 6px rgba(15,23,42,.05); position: relative; overflow: hidden; }
+            .dashboard-canvas:has(#view-energy.active) { padding: 0 !important; }
+            #view-energy { background: #dfe7f0; color: #1e293b; border-radius: 0; padding: 10px 12px; min-height: calc(100vh - 48px); }
+            #view-energy.active {
+              height: calc(100vh - 48px); max-height: calc(100vh - 48px);
+              display: flex; flex-direction: column; overflow: hidden;
+            }
+            #view-energy .en-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; background: #fff; border: 1px solid #bdccdc; border-radius: 8px; padding: 7px 12px; margin-bottom: 8px; box-shadow: 0 2px 6px rgba(15,23,42,.05); flex-shrink: 0; }
+            #view-energy .en-bar h2 { margin: 0; font-size: 15.5px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 8px; }
+            #view-energy .en-tabs { display: inline-flex; gap: 4px; background: #f1f5f9; padding: 3px; border-radius: 7px; }
+            #view-energy .en-tab { border: 0; background: transparent; color: #475569; font-size: 12px; font-weight: 700; padding: 5px 12px; border-radius: 5px; cursor: pointer; white-space: nowrap; }
+            #view-energy .en-tab.active { background: #0284c7; color: #fff; box-shadow: 0 1px 3px rgba(2,132,199,.3); }
+            #view-energy .en-pane { display: none; }
+            #view-energy .en-pane.active { display: flex; flex-direction: column; flex: 1 1 0; min-height: 0; gap: 8px; }
+            #view-energy .en-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 0; flex-shrink: 0; }
+            #view-energy .en-kpi { background: #fff; border: 1px solid #bdccdc; border-radius: 8px; padding: 8px 12px; box-shadow: 0 2px 6px rgba(15,23,42,.05); position: relative; overflow: hidden; }
             #view-energy .en-kpi::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: #0284c7; }
             #view-energy .en-kpi.solar::before { background: #10b981; }
             #view-energy .en-kpi.peak::before { background: #f59e0b; }
             #view-energy .en-kpi.cost::before { background: #6366f1; }
-            #view-energy .en-kpi .lbl { font-size: 11px; font-weight: 700; color: #475569; text-transform: uppercase; letter-spacing: .4px; }
-            #view-energy .en-kpi .val { font-family: 'JetBrains Mono', monospace; font-size: 21px; font-weight: 700; color: #0b1324; margin-top: 5px; }
-            #view-energy .en-kpi .val small { font-size: 12px; color: #64748b; font-weight: 500; margin-left: 3px; }
-            #view-energy .en-kpi .sub { font-size: 11px; color: #64748b; margin-top: 3px; }
-            #view-energy .en-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 12px; margin-bottom: 12px; }
-            #view-energy .en-card { background: #fff; border: 1px solid #bdccdc; border-radius: 8px; box-shadow: 0 2px 6px rgba(15,23,42,.05); overflow: hidden; }
-            #view-energy .en-card-head { display: flex; justify-content: space-between; align-items: center; padding: 11px 14px; border-bottom: 1px solid #e2e8f0; }
-            #view-energy .en-card-head h3 { margin: 0; font-size: 14px; font-weight: 700; color: #0f172a; }
-            #view-energy .en-card-body { padding: 14px; }
-            #view-energy .en-chart-box { height: 260px; position: relative; }
-            #view-energy .en-chart-box canvas { width: 100%; height: 100%; }
-            #view-energy .en-rank-row { display: grid; grid-template-columns: 145px 1fr 82px; align-items: center; gap: 10px; margin-bottom: 9px; font-size: 12px; }
-            #view-energy .en-rank-track { height: 10px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
+            #view-energy .en-kpi .lbl { font-size: 10.5px; font-weight: 800; color: #475569; text-transform: uppercase; letter-spacing: .4px; }
+            #view-energy .en-kpi .val { font-family: 'JetBrains Mono', monospace; font-size: clamp(17px, 1.5vw, 22px); font-weight: 800; color: #0b1324; margin-top: 3px; }
+            #view-energy .en-kpi .val small { font-size: 11.5px; color: #64748b; font-weight: 600; margin-left: 3px; }
+            #view-energy .en-kpi .sub { font-size: 10.5px; color: #475569; font-weight: 600; margin-top: 2px; }
+            #view-energy .en-grid { display: grid; grid-template-columns: 1.45fr 1fr; gap: 10px; flex: 0.92 1 0; min-height: 0; margin-bottom: 0; }
+            #view-energy .en-card { background: #fff; border: 1px solid #bdccdc; border-radius: 8px; box-shadow: 0 2px 6px rgba(15,23,42,.05); overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+            #view-energy .en-card-head { display: flex; justify-content: space-between; align-items: center; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; flex-shrink: 0; }
+            #view-energy .en-card-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; color: #0f172a; }
+            #view-energy .en-card-body { padding: 8px 12px; flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; }
+            #view-energy .en-chart-box { flex: 1 1 0; min-height: 0; height: auto; position: relative; }
+            #view-energy .en-chart-box canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+            #view-energy .en-rank-row { display: grid; grid-template-columns: 145px 1fr 82px; align-items: center; gap: 10px; margin-bottom: 7px; font-size: 12px; font-weight: 600; }
+            #view-energy .en-rank-track { height: 9px; background: #e2e8f0; border-radius: 99px; overflow: hidden; }
             #view-energy .en-rank-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #0284c7, #38bdf8); transition: width .4s ease; }
-            #view-energy table.en-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-            #view-energy table.en-tbl th { text-align: left; font-size: 11px; color: #475569; font-weight: 700; padding: 9px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-transform: uppercase; letter-spacing: .3px; }
-            #view-energy table.en-tbl td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; white-space: nowrap; }
+            #view-energy table.en-tbl { width: 100%; border-collapse: collapse; font-size: 12px; }
+            #view-energy table.en-tbl th { position: sticky; top: 0; text-align: left; font-size: 10.5px; color: #475569; font-weight: 800; padding: 8px 10px; background: #f8fafc; border-bottom: 1px solid #e2e8f0; text-transform: uppercase; letter-spacing: .3px; z-index: 2; }
+            #view-energy table.en-tbl td { padding: 7px 10px; border-bottom: 1px solid #f1f5f9; color: #1e293b; white-space: nowrap; }
             #view-energy table.en-tbl th.num, #view-energy table.en-tbl td.num { text-align: right; font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
             #view-energy .en-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 99px; }
             #view-energy .en-pill.on { background: #dcfce7; color: #15803d; }
             #view-energy .en-pill.off { background: #f1f5f9; color: #64748b; }
             #view-energy .en-pill.maint { background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }
-            #view-energy .en-gpills { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; }
-            #view-energy .en-gpill { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 11.5px; font-weight: 600; padding: 5px 10px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
+            #view-energy .en-gpills { display: flex; gap: 6px; flex-wrap: wrap; padding: 8px 12px; border-bottom: 1px solid #e2e8f0; background: #f8fafc; flex-shrink: 0; }
+            #view-energy .en-gpill { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 11.5px; font-weight: 600; padding: 4px 10px; border-radius: 99px; cursor: pointer; display: inline-flex; align-items: center; gap: 5px; }
             #view-energy .en-gpill:hover { border-color: #0284c7; color: #0284c7; }
             #view-energy .en-gpill.active { background: #0284c7; border-color: #0284c7; color: #fff; }
             #view-energy .en-gpill .m-tag { font-size: 9.5px; background: #fef3c7; color: #b45309; padding: 0 5px; border-radius: 99px; font-weight: 700; }
@@ -1931,157 +2096,320 @@
             #view-energy .en-cat.production { background: #fef3c7; color: #b45309; }
             #view-energy .en-cat.utility { background: #f3e8ff; color: #7e22ce; }
             #view-energy .en-cat.office { background: #f1f5f9; color: #475569; }
-                        /* Animated Single-Line Power Flow Diagram (SLD — Hero SCADA Visual) */
+            /* Animated 2D Single-Line Power Flow Diagram (SLD — Hero SCADA Visual) */
             @keyframes enFlow { from { stroke-dashoffset: 40; } to { stroke-dashoffset: 0; } }
             @keyframes enSolarFlow { from { stroke-dashoffset: 32; } to { stroke-dashoffset: 0; } }
             #view-energy .en-sld-card {
               background: linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);
-              border: 1px solid #bdccdc; border-radius: 10px; margin-bottom: 12px;
+              border: 1px solid #bdccdc; border-radius: 8px; margin-bottom: 0;
               box-shadow: 0 3px 12px rgba(15, 23, 42, .06); overflow: hidden;
+              display: flex; flex-direction: column; flex: 1.25 1 0; min-height: 0;
             }
             #view-energy .en-sld-stage {
-              position: relative; width: 100%; overflow-x: auto;
+              position: relative; width: 100%; flex: 1 1 0; min-height: 0;
+              background-color: #f8fafc;
               background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
-              background-size: 18px 18px; padding: 10px 12px;
+              background-size: 16px 16px; padding: 6px 10px;
+              display: flex; align-items: center; justify-content: center;
             }
-            #view-energy .en-sld-svg { width: 100%; min-width: 860px; height: 295px; display: block; }
-            #view-energy .en-wire { fill: none; stroke: #cbd5e1; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-            #view-energy .en-wire-flow { fill: none; stroke: #0284c7; stroke-width: 3.5; stroke-dasharray: 10 10; stroke-linecap: round; stroke-linejoin: round; animation: enFlow 1.1s linear infinite; }
-            #view-energy .en-wire-flow.solar { stroke: #10b981; stroke-dasharray: 8 8; animation: enSolarFlow .85s linear infinite; }
+            #view-energy .en-sld-svg { width: 100%; height: 100%; display: block; }
+            #view-energy .en-wire { fill: none; stroke: #cbd5e1; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+            #view-energy .en-wire-flow { fill: none; stroke: #0284c7; stroke-width: 3.5; stroke-dasharray: 10 10; stroke-linecap: round; stroke-linejoin: round; animation: enFlow 1.05s linear infinite; }
+            #view-energy .en-wire-flow.solar { stroke: #10b981; stroke-dasharray: 8 8; animation: enSolarFlow .82s linear infinite; }
             #view-energy .en-wire-flow.paused { stroke: #94a3b8; animation: none !important; opacity: .35; stroke-dasharray: 4 6; }
             #view-energy .en-node { cursor: pointer; transition: transform .15s ease, filter .15s ease; }
             #view-energy .en-node:hover { filter: drop-shadow(0 4px 10px rgba(2, 132, 199, .24)); }
             #view-energy .en-node.selected rect.en-nbox { stroke: #0284c7 !important; stroke-width: 2.5 !important; fill: #eff6ff !important; }
-            /* 3-Phase RST mini balance bars */
             #view-energy .rst-bars { display: inline-flex; align-items: center; gap: 4px; font-family: 'JetBrains Mono', monospace; font-size: 10.5px; }
             #view-energy .rst-chip { padding: 1px 5px; border-radius: 3px; font-weight: 700; }
             #view-energy .rst-r { background: #fee2e2; color: #b91c1c; }
             #view-energy .rst-s { background: #fef3c7; color: #b45309; }
             #view-energy .rst-t { background: #e0f2fe; color: #0369a1; }
-            @media (max-width: 1100px) { #view-energy .en-kpis { grid-template-columns: repeat(2, 1fr); } #view-energy .en-grid { grid-template-columns: 1fr; } }
+            @media (max-width: 1180px) {
+              #view-energy.active { height: auto; max-height: none; overflow: visible; }
+              #view-energy .en-kpis { grid-template-columns: repeat(2, 1fr); }
+              #view-energy .en-grid { grid-template-columns: 1fr; }
+              #view-energy .en-sld-stage { min-height: 290px; }
+              #view-energy .en-chart-box { min-height: 220px; }
+            }
           </style>
 
           <div class="en-bar">
             <h2>
-              <span style="width:30px;height:30px;border-radius:7px;background:#e0f2fe;color:#0284c7;display:inline-flex;align-items:center;justify-content:center;">⚡</span>
+              <span style="width:28px;height:28px;border-radius:7px;background:#e0f2fe;color:#0284c7;display:inline-flex;align-items:center;justify-content:center;">⚡</span>
               Energy &amp; PLTS Monitoring (kWh)
-              <span style="font-size:11px;font-weight:600;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;" id="en-src-badge">BMS_ENERGY · Menunggu data</span>
+              <span style="font-size:11px;font-weight:700;background:#e0f2fe;color:#0369a1;padding:2px 8px;border-radius:99px;" id="en-src-badge">BMS_ENERGY · Menunggu data</span>
             </h2>
+            <div class="en-tabs" id="en-tabs">
+              <button type="button" class="en-tab active" data-entab="overview">2D Network &amp; Overview</button>
+              <button type="button" class="en-tab" data-entab="meters">Daftar 62 Meter (EM 1–8)</button>
+            </div>
             <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-              <input type="month" id="en-month" style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:12.5px;color:#0f172a;">
+              <input type="month" id="en-month" style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;font-size:12px;color:#0f172a;">
               <button type="button" id="en-export" class="btn btn-xs">Export CSV</button>
             </div>
           </div>
 
-          <div class="en-kpis">
-            <div class="en-kpi">
-              <div class="lbl">Total Grid PLN (LVMDP 1+2)</div>
-              <div class="val"><span id="en-k-grid">--</span><small>kWh</small></div>
-              <div class="sub" id="en-k-grid-sub">Bulan berjalan</div>
-            </div>
-            <div class="en-kpi solar">
-              <div class="lbl">PLTS Solar Rooftop</div>
-              <div class="val" style="color:#059669;"><span id="en-k-plts">--</span><small>kWh</small></div>
-              <div class="sub" id="en-k-solar-pct">--% bauran energi hijau</div>
-            </div>
-            <div class="en-kpi peak">
-              <div class="lbl">Peak Demand PLN (Datalog 10m)</div>
-              <div class="val"><span id="en-k-peak">--</span><small>kW</small></div>
-              <div class="sub" id="en-k-days">-- hari tercatat</div>
-            </div>
-            <div class="en-kpi cost">
-              <div class="lbl">Estimasi Biaya PLN</div>
-              <div class="val" style="font-size:18px;"><span id="en-k-cost">--</span></div>
-              <div class="sub" id="en-k-save" style="color:#059669;font-weight:600;">Hemat PLTS: --</div>
-            </div>
-          </div>
-
-          <!-- HERO 3D ELECTRICAL SUBSTATION & PLTS SOLAR DIGITAL TWIN (360° Interactive Three.js) -->
-          <div class="scada3d-card">
-            <div class="scada3d-head">
-              <h3>3D Plant Power Substation &amp; PLTS Solar — EM 1–8 <span class="scada3d-badge">3D Datalog · 62 Meter · Klik Pin EM 2–8</span></h3>
-              <div class="scada3d-ctrls">
-                <span style="font-size:11px;color:#64748b;margin-right:4px;">Drag untuk putar · Scroll untuk zoom</span>
-                <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('iso')">Iso</button>
-                <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('top')">Top</button>
-                <button type="button" onclick="window.setEnergy3DView && window.setEnergy3DView('spin')">360°</button>
+          <!-- PANE 1: 1-PAGE OVERVIEW + 2D ANIMATED ELECTRICAL NETWORK (SLD) -->
+          <div class="en-pane active" id="en-pane-overview">
+            <div class="en-kpis">
+              <div class="en-kpi">
+                <div class="lbl">Total Grid PLN (LVMDP 1+2)</div>
+                <div class="val"><span id="en-k-grid">--</span><small>kWh</small></div>
+                <div class="sub" id="en-k-grid-sub">Bulan berjalan</div>
+              </div>
+              <div class="en-kpi solar">
+                <div class="lbl">PLTS Solar Rooftop</div>
+                <div class="val" style="color:#059669;"><span id="en-k-plts">--</span><small>kWh</small></div>
+                <div class="sub" id="en-k-solar-pct">--% bauran energi hijau</div>
+              </div>
+              <div class="en-kpi peak">
+                <div class="lbl">Peak Demand PLN (Datalog 10m)</div>
+                <div class="val"><span id="en-k-peak">--</span><small>kW</small></div>
+                <div class="sub" id="en-k-days">-- hari tercatat</div>
+              </div>
+              <div class="en-kpi cost">
+                <div class="lbl">Estimasi Biaya PLN</div>
+                <div class="val"><span id="en-k-cost">--</span></div>
+                <div class="sub" id="en-k-save" style="color:#059669;font-weight:700;">Hemat PLTS: --</div>
               </div>
             </div>
-            <div class="scada3d-stage" style="height:390px;">
-              <canvas id="canvas-energy-3d"></canvas>
-              <div class="scada3d-pins" id="pins-energy-3d"></div>
-            </div>
-          </div>
 
-          <div class="en-grid">
-            <div class="en-card">
+            <!-- HERO 2D ANIMATED ELECTRICAL NETWORK FLOW (SINGLE-LINE DIAGRAM) -->
+            <div class="en-sld-card">
               <div class="en-card-head">
-                <h3 id="en-chart-title">Pemakaian Listrik Harian — PLN Grid vs PLTS Solar (kWh)</h3>
-                <span style="font-size:11px;color:#64748b;" id="en-latest-dt">--</span>
-              </div>
-              <div class="en-card-body">
-                <div class="en-chart-box">
-                  <canvas id="en-chart-daily"></canvas>
-                  <div id="en-chart-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,.95);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:20;min-width:150px;border:1px solid rgba(16,185,129,.4);"></div>
+                <h3>2D Plant Electrical Network Flow — Single-Line Diagram (CUBICAL · LVMDP · PLTS → EM 2–8)</h3>
+                <div style="display:flex;align-items:center;gap:12px;font-size:11px;font-weight:700;color:#475569;">
+                  <span><i style="display:inline-block;width:10px;height:3px;background:#0284c7;vertical-align:middle;margin-right:4px;"></i>Aliran PLN Grid</span>
+                  <span><i style="display:inline-block;width:10px;height:3px;background:#10b981;vertical-align:middle;margin-right:4px;"></i>Aliran PLTS Solar</span>
+                  <span style="color:#0284c7;">Klik blok EM 2–8 untuk detail meter</span>
                 </div>
               </div>
+              <div class="en-sld-stage">
+                <svg id="en-sld-svg" class="en-sld-svg" viewBox="0 0 1110 294" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
+                  <!-- STATIC BUS & FEEDER WIRES -->
+                  <path class="en-wire" d="M 192 80 L 254 80 L 254 62 L 302 62 M 254 80 L 254 146 L 302 146" />
+                  <path class="en-wire" d="M 192 224 L 560 224 L 560 150" />
+                  <path class="en-wire" d="M 484 62 L 560 62 L 560 266 M 484 146 L 560 146" />
+                  <path class="en-wire" d="M 560 26 L 650 26 M 560 66 L 650 66 M 560 106 L 650 106 M 560 146 L 650 146 M 560 186 L 650 186 M 560 226 L 650 226 M 560 266 L 650 266" />
+
+                  <!-- ANIMATED LIVE POWER FLOW LINES -->
+                  <path id="ew-cub1" class="en-wire-flow" d="M 192 80 L 254 80 L 254 62 L 302 62" />
+                  <path id="ew-cub2" class="en-wire-flow" d="M 192 80 L 254 80 L 254 146 L 302 146" />
+                  <path id="ew-plts" class="en-wire-flow solar" d="M 192 224 L 560 224 L 560 150" />
+                  <path id="ew-bus1" class="en-wire-flow" d="M 484 62 L 560 62 L 560 146" />
+                  <path id="ew-bus2" class="en-wire-flow" d="M 484 146 L 560 146 L 560 266" />
+                  <path id="ew-g2" class="en-wire-flow" d="M 560 62 L 560 26 L 650 26" />
+                  <path id="ew-g3" class="en-wire-flow" d="M 560 66 L 650 66" />
+                  <path id="ew-g4" class="en-wire-flow" d="M 560 106 L 650 106" />
+                  <path id="ew-g5" class="en-wire-flow" d="M 560 146 L 650 146" />
+                  <path id="ew-g6" class="en-wire-flow" d="M 560 186 L 650 186" />
+                  <path id="ew-g7" class="en-wire-flow" d="M 560 226 L 650 226" />
+                  <path id="ew-g8" class="en-wire-flow" d="M 560 266 L 650 266" />
+
+                  <!-- MAIN 380V BUSBAR HIGHLIGHT -->
+                  <rect x="556" y="18" width="8" height="258" rx="4" fill="#0f172a" />
+                  <text x="548" y="147" text-anchor="middle" font-size="9" font-weight="800" fill="#475569" transform="rotate(-90 548 147)">MAIN BUSBAR 380V</text>
+
+                  <!-- NODE 1: PLN GRID 20kV CUBICAL -->
+                  <g transform="translate(14, 34)">
+                    <rect width="178" height="92" rx="8" fill="#0f172a" stroke="#0284c7" stroke-width="2.2"/>
+                    <rect width="178" height="24" rx="8" fill="#0284c7"/>
+                    <text x="12" y="16" font-size="10.5" font-weight="800" fill="#ffffff">PLN 20kV · CUBICAL</text>
+                    <text id="sld-cub-kw" x="12" y="54" font-size="22" font-weight="800" fill="#38bdf8" font-family="JetBrains Mono,monospace">-- kW</text>
+                    <text id="sld-cub-kwh" x="12" y="76" font-size="10.5" font-weight="700" fill="#cbd5e1" font-family="JetBrains Mono,monospace">RAW: --</text>
+                  </g>
+
+                  <!-- NODE 2: PLTS SOLAR ROOFTOP -->
+                  <g transform="translate(14, 178)">
+                    <rect width="178" height="92" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2.2"/>
+                    <rect width="178" height="24" rx="8" fill="#10b981"/>
+                    <text x="12" y="16" font-size="10.5" font-weight="800" fill="#ffffff">PLTS SOLAR ROOFTOP</text>
+                    <text id="sld-plts-kw" x="12" y="54" font-size="22" font-weight="800" fill="#6ee7b7" font-family="JetBrains Mono,monospace">-- kW</text>
+                    <text id="sld-plts-sub" x="12" y="76" font-size="10" font-weight="700" fill="#d1fae5" font-family="JetBrains Mono,monospace">Bln: -- kWh</text>
+                  </g>
+
+                  <!-- NODE 3: LVMDP 1 -->
+                  <g transform="translate(302, 24)">
+                    <rect width="182" height="74" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+                    <rect width="6" height="74" rx="3" fill="#0284c7"/>
+                    <text x="16" y="21" font-size="11" font-weight="800" fill="#0369a1">TRAFO 1 · LVMDP 1</text>
+                    <text id="sld-lv1-kw" x="16" y="45" font-size="18" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">-- kW</text>
+                    <text id="sld-lv1-kwh" x="16" y="63" font-size="10" font-weight="700" fill="#64748b" font-family="JetBrains Mono,monospace">Bln: -- kWh</text>
+                  </g>
+
+                  <!-- NODE 4: LVMDP 2 -->
+                  <g transform="translate(302, 110)">
+                    <rect width="182" height="74" rx="8" fill="#ffffff" stroke="#0ea5e9" stroke-width="2"/>
+                    <rect width="6" height="74" rx="3" fill="#0ea5e9"/>
+                    <text x="16" y="21" font-size="11" font-weight="800" fill="#0369a1">TRAFO 2 · LVMDP 2</text>
+                    <text id="sld-lv2-kw" x="16" y="45" font-size="18" font-weight="800" fill="#0f172a" font-family="JetBrains Mono,monospace">-- kW</text>
+                    <text id="sld-lv2-kwh" x="16" y="63" font-size="10" font-weight="700" fill="#64748b" font-family="JetBrains Mono,monospace">Bln: -- kWh</text>
+                  </g>
+
+                  <!-- DYNAMIC 7 FEEDER GROUPS (EM 2..EM 8) RENDERED BY renderEnergySld() -->
+                  <g id="en-sld-groups"></g>
+                </svg>
+              </div>
             </div>
 
-            <div class="en-card">
-              <div class="en-card-head">
-                <h3>Top Konsumsi Panel (kWh Bulan Ini)</h3>
+            <div class="en-grid">
+              <div class="en-card">
+                <div class="en-card-head">
+                  <h3 id="en-chart-title">Pemakaian Listrik Harian — PLN Grid vs PLTS Solar (kWh)</h3>
+                  <span style="font-size:11px;font-weight:700;color:#475569;" id="en-latest-dt">--</span>
+                </div>
+                <div class="en-card-body">
+                  <div class="en-chart-box">
+                    <canvas id="en-chart-daily"></canvas>
+                    <div id="en-chart-tip" style="display:none;position:absolute;pointer-events:none;background:rgba(15,23,42,.95);color:#f8fafc;padding:8px 11px;border-radius:7px;font-size:11.5px;line-height:1.5;box-shadow:0 6px 18px rgba(0,0,0,.22);z-index:20;min-width:150px;border:1px solid rgba(16,185,129,.4);"></div>
+                  </div>
+                </div>
               </div>
-              <div class="en-card-body" id="en-top-list" style="max-height:288px;overflow-y:auto;"></div>
+
+              <div class="en-card">
+                <div class="en-card-head">
+                  <h3>Top Konsumsi Panel (kWh Bulan Ini)</h3>
+                </div>
+                <div class="en-card-body" id="en-top-list" style="overflow-y:auto;"></div>
+              </div>
             </div>
           </div>
 
-          <div class="en-card">
-            <div class="en-card-head" style="flex-wrap:wrap;gap:8px;">
-              <h3>Daftar 62 kWh Meter — EM 1–8 (PG62 + MA62)</h3>
-              <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
-                <input type="search" id="en-search" placeholder="Cari EM002 / Panel / Unit ID..." style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;font-size:12px;color:#0f172a;min-width:200px;">
-                <span style="font-size:11.5px;color:#64748b;">DB Target: BMS_ENERGY / em62</span>
+          <!-- PANE 2: DAFTAR 62 kWh METER (EM 1-8) -->
+          <div class="en-pane" id="en-pane-meters">
+            <div class="en-card" style="flex:1 1 0;min-height:0;">
+              <div class="en-card-head" style="flex-wrap:wrap;gap:8px;">
+                <h3>Daftar 62 kWh Meter — EM 1–8 (PG62 + MA62)</h3>
+                <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                  <input type="search" id="en-search" placeholder="Cari EM002 / Panel / Unit ID..." style="background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:5px 10px;font-size:12px;color:#0f172a;min-width:200px;">
+                  <span style="font-size:11.5px;color:#64748b;">DB Target: BMS_ENERGY / em62</span>
+                </div>
               </div>
-            </div>
-            <div style="padding:9px 13px;border-top:1px solid #dbe4ee;color:#475569;font-size:11px;line-height:1.55;">
-              <strong style="color:#0369a1;">EM019 CUBICAL</strong> · <span id="en-cubical-quality">Menunggu datalog</span>
-              <div style="color:#92400e;">* EM019: 1 RAW = 1 kWh (cocok dengan tagihan November 0,145%; skala belum terverifikasi). Estimasi berjalan: kVArh Rp0 asumsi, PBJT 2%, meterai Rp10.000; biaya lainnya belum dihitung. Tidak dijumlahkan ke total PLN.</div>
-            </div>
-            <div class="en-gpills" id="en-group-pills"></div>
-            <div style="overflow-x:auto;max-height:460px;overflow-y:auto;">
-              <table class="en-tbl">
-                <thead>
-                  <tr>
-                    <th>Kode</th><th>Grup</th><th>Panel</th><th class="num">Unit ID</th>
-                    <th class="num">Stand Akhir (kWh / RAW)</th><th class="num">Beban 10m (kW)</th>
-                    <th class="num">Current R / S / T (A)</th><th class="num">Bulan (kWh)</th>
-                    <th>Status</th><th>Update WIB</th>
-                  </tr>
-                </thead>
-                <tbody id="en-meters-tb"></tbody>
-              </table>
+              <div style="padding:7px 12px;border-bottom:1px solid #dbe4ee;color:#475569;font-size:11px;line-height:1.45;flex-shrink:0;">
+                <strong style="color:#0369a1;">EM019 CUBICAL</strong> · <span id="en-cubical-quality">Menunggu datalog</span>
+                <span style="color:#92400e;"> · * EM019: 1 RAW = 1 kWh (estimasi berjalan: PBJT 2%, meterai Rp10.000). Tidak dijumlahkan ke total PLN.</span>
+              </div>
+              <div class="en-gpills" id="en-group-pills"></div>
+              <div style="overflow:auto;flex:1 1 0;min-height:0;">
+                <table class="en-tbl">
+                  <thead>
+                    <tr>
+                      <th>Kode</th><th>Grup</th><th>Panel</th><th class="num">Unit ID</th>
+                      <th class="num">Stand Akhir (kWh / RAW)</th><th class="num">Beban 10m (kW)</th>
+                      <th class="num">Current R / S / T (A)</th><th class="num">Bulan (kWh)</th>
+                      <th>Status</th><th>Update WIB</th>
+                    </tr>
+                  </thead>
+                  <tbody id="en-meters-tb"></tbody>
+                </table>
+              </div>
             </div>
           </div>
         </section>
 
-        <!-- VIEW: AI PLANT BRIEFING (GEMINI) -->
+        <!-- VIEW: AI PLANT BRIEFING (GEMINI EXECUTIVE COPILOT) -->
         <section class="view-section" id="view-ai">
-          <div class="gf-panel">
-            <div class="gf-panel-head">
-              <h2 class="gf-panel-title">AI Plant Briefing &amp; Executive Summary (Gemini)</h2>
-              <span class="state-tag state-neutral" id="ai-engine-badge">Ready</span>
+          <style>
+            #view-ai .ai-shell { display: flex; flex-direction: column; gap: 12px; max-width: 1240px; margin: 0 auto; width: 100%; }
+            #view-ai .ai-hero {
+              background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 55%, #0369a1 100%);
+              color: #f8fafc; border-radius: 10px; padding: 16px 20px;
+              display: flex; justify-content: space-between; align-items: center; gap: 14px; flex-wrap: wrap;
+              box-shadow: 0 6px 20px rgba(15, 23, 42, .16);
+            }
+            #view-ai .ai-hero h2 { margin: 0; font-size: 18px; font-weight: 800; color: #ffffff; display: flex; align-items: center; gap: 9px; }
+            #view-ai .ai-hero p { margin: 4px 0 0; font-size: 12.5px; color: #bae6fd; }
+            #view-ai .ai-ctx-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+            #view-ai .ai-ctx-card {
+              background: var(--gf-panel); border: 1px solid var(--gf-border); border-radius: 8px;
+              padding: 10px 13px; display: flex; flex-direction: column; gap: 2px;
+            }
+            #view-ai .ai-ctx-card .lbl { font-size: 10.5px; font-weight: 700; color: var(--gf-text-muted); text-transform: uppercase; letter-spacing: .4px; }
+            #view-ai .ai-ctx-card .val { font-size: 15px; font-weight: 800; color: var(--gf-text-strong); font-family: 'JetBrains Mono', monospace; }
+            #view-ai .ai-quick-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+            #view-ai .ai-quick-btn {
+              text-align: left; padding: 10px 12px; border-radius: 8px; height: auto;
+              border: 1px solid var(--gf-border); background: var(--gf-panel); color: var(--gf-text-strong);
+              font-size: 12px; font-weight: 700; cursor: pointer; transition: all .15s ease;
+              display: flex; flex-direction: column; gap: 3px;
+            }
+            #view-ai .ai-quick-btn small { font-size: 10.5px; font-weight: 500; color: var(--gf-text-muted); }
+            #view-ai .ai-quick-btn:hover { border-color: #0284c7; background: #eff6ff; color: #0369a1; transform: translateY(-1px); }
+            body:not(.theme-light) #view-ai .ai-quick-btn:hover { background: #1e293b; color: #38bdf8; }
+            #view-ai .ai-prompt-row {
+              display: flex; gap: 8px; background: var(--gf-panel); border: 1.5px solid var(--gf-border);
+              border-radius: 9px; padding: 6px; box-shadow: 0 2px 8px rgba(15, 23, 42, .05);
+            }
+            #view-ai .ai-prompt-row:focus-within { border-color: #0284c7; box-shadow: 0 0 0 3px rgba(2, 132, 199, .15); }
+            #view-ai #ai-prompt-input { border: 0 !important; background: transparent !important; flex: 1; font-size: 13.5px; padding: 8px 10px; color: var(--gf-text-strong); outline: none; }
+            #view-ai .ai-report-card {
+              background: var(--gf-panel); border: 1px solid var(--gf-border); border-radius: 10px;
+              overflow: hidden; box-shadow: 0 4px 14px rgba(15, 23, 42, .06);
+            }
+            #view-ai .ai-report-head {
+              display: flex; justify-content: space-between; align-items: center; padding: 10px 16px;
+              background: var(--gf-panel-header); border-bottom: 1px solid var(--gf-border);
+            }
+            #view-ai #ai-output-box {
+              padding: 18px 22px; min-height: 220px; line-height: 1.7; font-size: 13.5px;
+              color: var(--gf-text-strong);
+            }
+            #view-ai #ai-output-box h3,
+            #view-ai #ai-output-box .ai-h { font-size: 15.5px; font-weight: 800; color: #0284c7; margin: 14px 0 6px; border-bottom: 1px solid var(--gf-border); padding-bottom: 4px; }
+            #view-ai #ai-output-box strong { color: var(--gf-text-strong); font-weight: 800; }
+            #view-ai #ai-output-box ul { margin: 6px 0 10px 0; padding-left: 20px; }
+            #view-ai #ai-output-box li { margin-bottom: 5px; }
+            #view-ai .ai-pill-ok { display: inline-block; background: #dcfce7; color: #15803d; font-weight: 800; padding: 0 7px; border-radius: 4px; font-size: 12px; }
+            #view-ai .ai-pill-warn { display: inline-block; background: #fef3c7; color: #b45309; font-weight: 800; padding: 0 7px; border-radius: 4px; font-size: 12px; }
+            #view-ai .ai-pill-alarm { display: inline-block; background: #fee2e2; color: #b91c1c; font-weight: 800; padding: 0 7px; border-radius: 4px; font-size: 12px; }
+            @media (max-width: 960px) { #view-ai .ai-ctx-strip, #view-ai .ai-quick-grid { grid-template-columns: repeat(2, 1fr); } }
+          </style>
+
+          <div class="ai-shell">
+            <div class="ai-hero">
+              <div>
+                <h2>✦ AI Plant Briefing &amp; Executive Copilot</h2>
+                <p>Analisa otomatis kondisi suhu cleanroom, alarm aktif, konsumsi air, dan energi PLN/PLTS secara real-time.</p>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="state-tag" id="ai-engine-badge" style="background:rgba(56,189,248,.22);color:#e0f2fe;border:1px solid rgba(125,211,252,.4);font-weight:800;">Gemini 2.5 Flash · Ready</span>
+              </div>
             </div>
-            <div class="gf-panel-body" style="display:flex;flex-direction:column;gap:10px;">
-              <div style="display:flex;gap:6px;flex-wrap:wrap;">
-                <button class="btn btn-xs ai-quick-btn" data-q="Ringkas kondisi suhu & RH seluruh lantai hari ini untuk laporan manager.">Ringkasan Hari Ini</button>
-                <button class="btn btn-xs ai-quick-btn" data-q="Ruangan mana yang paling mendekati batas suhu atau perlu perhatian engineering?">Zona Perlu Perhatian</button>
-                <button class="btn btn-xs ai-quick-btn" data-q="Berikan rekomendasi tindakan cepat untuk engineering berdasarkan data sensor saat ini.">Rekomendasi Engineering</button>
+
+            <div class="ai-ctx-strip">
+              <div class="ai-ctx-card"><span class="lbl">Cleanroom Live</span><span class="val" id="ai-ctx-rooms">-- / 11 Area</span></div>
+              <div class="ai-ctx-card"><span class="lbl">Alarm Aktif</span><span class="val" id="ai-ctx-alarms">--</span></div>
+              <div class="ai-ctx-card"><span class="lbl">Air Bulan Ini</span><span class="val" id="ai-ctx-water">-- m³</span></div>
+              <div class="ai-ctx-card"><span class="lbl">Energi PLN / PLTS</span><span class="val" id="ai-ctx-energy">--</span></div>
+            </div>
+
+            <div class="ai-quick-grid">
+              <button class="ai-quick-btn" data-q="Ringkas kondisi suhu & RH seluruh lantai hari ini untuk laporan manajemen.">
+                <span>Ringkasan Eksekutif</span><small>Laporan cepat kondisi plant hari ini</small>
+              </button>
+              <button class="ai-quick-btn" data-q="Ruangan mana yang sedang alarm atau paling mendekati batas suhu dan perlu perhatian engineering?">
+                <span>Zona Alarm &amp; Kritis</span><small>Deteksi deviasi suhu &amp; kelembapan</small>
+              </button>
+              <button class="ai-quick-btn" data-q="Analisa efisiensi pemakaian listrik PLN vs PLTS Solar dan pemakaian air bulan ini.">
+                <span>Efisiensi Energi &amp; Air</span><small>Evaluasi kWh PLN, PLTS &amp; m³ air</small>
+              </button>
+              <button class="ai-quick-btn" data-q="Berikan rekomendasi tindakan cepat (CAPA) untuk tim engineering berdasarkan data sensor saat ini.">
+                <span>Rekomendasi CAPA</span><small>Langkah teknis prioritas engineering</small>
+              </button>
+            </div>
+
+            <div class="ai-prompt-row">
+              <input type="text" id="ai-prompt-input" placeholder="Tanyakan kondisi plant hari ini (mis. kenapa BB2 naik di atas 28°C?)..." />
+              <button class="btn btn-primary" id="btn-ask-ai" style="padding:8px 18px;font-weight:700;">Generate AI Summary</button>
+            </div>
+
+            <div class="ai-report-card">
+              <div class="ai-report-head">
+                <span style="font-size:13px;font-weight:800;color:var(--gf-text-strong);" id="ai-report-meta">Executive Intelligence Report</span>
+                <button type="button" class="btn btn-xs" id="btn-ai-copy">Copy Laporan</button>
               </div>
-              <div style="display:flex;gap:8px;">
-                <input type="text" class="input" id="ai-prompt-input" style="flex:1;" placeholder="Tanya kondisi plant hari ini..." />
-                <button class="btn btn-primary" id="btn-ask-ai">Generate Summary</button>
-              </div>
-              <div id="ai-output-box" style="background:var(--gf-surface);border:1px solid var(--gf-border);border-radius:6px;padding:14px;min-height:140px;white-space:pre-wrap;line-height:1.6;font-size:13px;">Klik "Generate Summary" atau pilih pertanyaan cepat di atas.</div>
+              <div id="ai-output-box">Pilih salah satu kartu cepat di atas atau ketik pertanyaan untuk menghasilkan analisa live berbasis data PostgreSQL &amp; Gemini 2.5 Flash.</div>
             </div>
           </div>
         </section>
@@ -2255,7 +2583,6 @@
 
   <div class="toast-stack" id="toast-container"></div>
   <script type="module" src="/twin3d.js?v={{ \App\Support\BuildFingerprint::assetVersion('twin3d.js') }}"></script>
-  <script type="module" src="/scada3d.js?v={{ \App\Support\BuildFingerprint::assetVersion('scada3d.js') }}"></script>
   <script src="/app.js?v={{ (json_decode(file_get_contents(public_path('bms-version.json')), true)['version'] ?? '5.6') . '-' . \App\Support\BuildFingerprint::assetVersion('app.js') }}"></script>
   <script src="/platforms.js?v={{ \App\Support\BuildFingerprint::assetVersion('platforms.js') }}"></script>
 </body>

@@ -1530,11 +1530,12 @@ function wuRenderExec(d) {
     const el = $(elId);
     if (el) el.classList.toggle('paused', !active);
   };
-  setPipe('wpipe-kaw', dayVal('MTR-04') > 0);
-  setPipe('wpipe-oji', dayVal('MTR-07') > 0);
-  setPipe('wpipe-prj', dayVal('MTR-05') > 0);
-  setPipe('wpipe-p1', (dayVal('MTR-03') + dayVal('MTR-01')) > 0);
-  setPipe('wpipe-p2', (dayVal('MTR-02') + dayVal('MTR-06')) > 0);
+  const hasFlow = (id) => (Number(pm[id] || 0) > 0) || (dayVal(id) > 0);
+  setPipe('wpipe-kaw', hasFlow('MTR-04'));
+  setPipe('wpipe-oji', hasFlow('MTR-07'));
+  setPipe('wpipe-prj', hasFlow('MTR-05'));
+  setPipe('wpipe-p1', hasFlow('MTR-03') || hasFlow('MTR-01') || hasFlow('MTR-04'));
+  setPipe('wpipe-p2', hasFlow('MTR-02') || hasFlow('MTR-06') || hasFlow('MTR-04'));
 
   // Daily Total Summary (descending like AppSheet)
   const descDaily = [...(d.daily || [])].reverse();
@@ -2625,28 +2626,81 @@ if ($('btn-fullscreen')) {
   });
 }
 
-// ---------------------------------------------------------------- Gemini AI Plant Briefing
+// ---------------------------------------------------------------- Gemini AI Plant Briefing (Executive Copilot)
+let AI_LAST_RAW = '';
+
+function updateAiContextCards() {
+  const ov = STATE.overview;
+  if (ov && $('ai-ctx-rooms')) {
+    const rooms = ov.rooms || [];
+    const ok = rooms.filter((r) => r.status === 'NORMAL').length;
+    $('ai-ctx-rooms').textContent = `${ok}/${rooms.length} Normal`;
+    const al = (ov.active || []).length;
+    $('ai-ctx-alarms').textContent = al > 0 ? `${al} Aktif` : '0 (Clear)';
+    $('ai-ctx-alarms').style.color = al > 0 ? '#dc2626' : '#059669';
+  }
+  if (typeof WU !== 'undefined' && WU.data?.summary && $('ai-ctx-water')) {
+    $('ai-ctx-water').textContent = `${wuNum(WU.data.summary.total_inlet_m3, 1)} m³`;
+  }
+  if (typeof EN !== 'undefined' && EN.data?.summary && $('ai-ctx-energy')) {
+    $('ai-ctx-energy').textContent = `${wuNum(EN.data.summary.grid_kwh, 0)} / ${wuNum(EN.data.summary.plts_kwh, 0)} kWh`;
+  }
+}
+
+function formatAiMarkdown(text) {
+  const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const lines = esc(text).split(/\r?\n/);
+  let out = '';
+  let inList = false;
+  const inlineFmt = (s) => s
+    .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*(.+?)\*/g, '<em>$1</em>')
+    .replace(/\b(Normal\s*\([^)]*\))/gi, '<span class="ai-pill-ok">$1</span>')
+    .replace(/\b(Warning\s*\([^)]*\))/gi, '<span class="ai-pill-warn">$1</span>')
+    .replace(/\b(Alarm\s*\([^)]*\))/gi, '<span class="ai-pill-alarm">$1</span>');
+
+  for (const raw of lines) {
+    const line = raw.trim();
+    if (!line) {
+      if (inList) { out += '</ul>'; inList = false; }
+      continue;
+    }
+    if (/^#{1,4}\s+/.test(line)) {
+      if (inList) { out += '</ul>'; inList = false; }
+      out += `<div class="ai-h">${inlineFmt(line.replace(/^#{1,4}\s+/, ''))}</div>`;
+    } else if (/^[-*•]\s+/.test(line) || /^\d+\.\s+/.test(line)) {
+      if (!inList) { out += '<ul>'; inList = true; }
+      out += `<li>${inlineFmt(line.replace(/^([-*•]|\d+\.)\s+/, ''))}</li>`;
+    } else {
+      if (inList) { out += '</ul>'; inList = false; }
+      out += `<p style="margin:6px 0;">${inlineFmt(line)}</p>`;
+    }
+  }
+  if (inList) out += '</ul>';
+  return out;
+}
+
 async function runAiBriefing(promptText) {
   const box = $('ai-output-box');
   const badge = $('ai-engine-badge');
+  const meta = $('ai-report-meta');
   const btn = $('btn-ask-ai');
   if (!box) return;
+  updateAiContextCards();
   if (btn) { btn.disabled = true; btn.textContent = 'Analyzing...'; }
-  if (badge) badge.textContent = 'Generating...';
-  box.textContent = 'Mengambil data live 14 ruangan dari PostgreSQL dan menyusun ringkasan...';
+  if (badge) badge.textContent = 'Gemini Analyzing...';
+  box.innerHTML = '<div style="display:flex;align-items:center;gap:10px;color:var(--gf-text-muted);font-weight:600;"><span class="live-pulse-dot" style="background:#0284c7;width:9px;height:9px;"></span>Mengambil data live 11 ruangan, Water Usage &amp; Energy dari PostgreSQL dan menyusun laporan eksekutif...</div>';
   try {
     const res = await api('/api/ai/summary', {
       method: 'POST',
       body: JSON.stringify({ prompt: promptText || '' }),
     });
+    AI_LAST_RAW = res.summary || '';
     if (badge) badge.textContent = res.source === 'gemini' ? `Gemini (${res.model})` : 'Live BMS Engine';
-    const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    const html = esc(res.summary || '')
-      .replace(/^### (.+)$/gm, '<div style="font-size:15px;font-weight:700;color:#38BDF8;margin:4px 0 8px;">$1</div>')
-      .replace(/\*\*(.+?)\*\*/g, '<strong style="color:#F8FAFC;">$1</strong>');
-    box.innerHTML = `<div style="font-size:11px;color:#64748B;margin-bottom:8px;" class="mono">Generated: ${res.generated_at} · Engine: ${res.model}</div>${html}`;
+    if (meta) meta.textContent = `Generated: ${res.generated_at} · Engine: ${res.model}`;
+    box.innerHTML = formatAiMarkdown(AI_LAST_RAW);
   } catch (e) {
-    box.textContent = `Gagal menghasilkan ringkasan AI: ${e.message}`;
+    box.innerHTML = `<div style="color:#dc2626;font-weight:700;">Gagal menghasilkan ringkasan AI: ${e.message}</div>`;
     if (badge) badge.textContent = 'Error';
     toast(e.message, 'bad');
   } finally {
@@ -2657,6 +2711,13 @@ async function runAiBriefing(promptText) {
 if ($('btn-ask-ai')) {
   $('btn-ask-ai')?.addEventListener('click', () => runAiBriefing($('ai-prompt-input')?.value?.trim()));
 }
+$('ai-prompt-input')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') runAiBriefing($('ai-prompt-input')?.value?.trim());
+});
+$('btn-ai-copy')?.addEventListener('click', () => {
+  if (!AI_LAST_RAW) return toast('Belum ada laporan untuk disalin.', 'warn');
+  navigator.clipboard?.writeText(AI_LAST_RAW).then(() => toast('Laporan AI disalin ke clipboard!', 'ok'));
+});
 document.querySelectorAll('.ai-quick-btn').forEach((b) => {
   b.addEventListener('click', () => {
     if ($('ai-prompt-input')) $('ai-prompt-input').value = b.dataset.q || '';
@@ -2787,10 +2848,12 @@ window.addEventListener('resize', () => {
 
 (async function init() {
   applyTheme(STATE.theme);
+  const urlParams = new URLSearchParams(window.location.search);
+  const wantTv = urlParams.get('tv') === '1' || localStorage.getItem('bms_tv_mode') === '1';
   try {
     const me = await api('/api/me');
     if (!me || !me.authenticated) {
-      window.location.href = '/login';
+      window.location.href = wantTv ? '/tv' : '/login';
       return;
     }
     STATE.me = me;
@@ -2801,15 +2864,26 @@ window.addEventListener('resize', () => {
       if ($('btn-tv-mode')) $('btn-tv-mode').style.display = 'none';
     }
 
-    // Auto-launch TV Mode when opened via /tv or tv_mode account (sidebar stays permanently hidden!)
-    const urlParams = new URLSearchParams(window.location.search);
-    if (urlParams.get('tv') === '1' || me.role === 'tv_mode') {
+    // Auto-launch & LOCK TV Mode when opened via /tv, ?tv=1, localStorage, or tv_mode account
+    if (wantTv || me.role === 'tv_mode') {
       document.body.classList.add('tv-mode');
+      try { localStorage.setItem('bms_tv_mode', '1'); } catch {}
       if ($('btn-tv-mode')) {
-        // In dedicated TV Mode account, hide Exit TV toggle so sidebar never pops out — use Fullscreen & Sign Out instead
         if (me.role === 'tv_mode') $('btn-tv-mode').style.display = 'none';
         else $('btn-tv-mode').textContent = 'Exit TV';
       }
+      const savedView = urlParams.get('view') || sessionStorage.getItem('bms_tv_view');
+      if (savedView && ['overview', 'water', 'energy'].includes(savedView) && savedView !== STATE.currentView) {
+        switchView(savedView);
+      }
+      setTimeout(() => { if (typeof syncTvSlideHud === 'function') syncTvSlideHud(); }, 80);
+    }
+
+    // Clean noisy cache-bust query param after reload while keeping ?tv=1 intact
+    if (urlParams.has('_bms_update')) {
+      urlParams.delete('_bms_update');
+      const qs = urlParams.toString();
+      history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
     }
 
     // If user (e.g. Teknisi) doesn't have 'overview' permission, land on their first allowed view!
@@ -2821,6 +2895,11 @@ window.addEventListener('resize', () => {
       }
     }
   } catch {
+    if (wantTv) {
+      // Never kick a Director TV out of TV Mode during a brief server restart/network hiccup — retry!
+      setTimeout(() => location.reload(), 3000);
+      return;
+    }
     window.location.href = '/login';
     return;
   }
@@ -2837,6 +2916,14 @@ window.addEventListener('resize', () => {
     }
     void pollEnergyOverview();
     setInterval(pollEnergyOverview, 5000);
+    // Silent background pre-warm for Water & Energy so switching tabs is 0ms instant!
+    setTimeout(() => {
+      if (STATE.currentView === 'overview') {
+        if (typeof loadWaterView === 'function' && (!WU?.data)) void loadWaterView();
+        if (typeof loadEnergyView === 'function' && !EN.cache[EN.month]) void loadEnergyView(true);
+      }
+      if (typeof updateAiContextCards === 'function') updateAiContextCards();
+    }, 1800);
     POLL_TIMER_2 = setInterval(() => {
       if (STATE.currentView === 'overview') {
         loadOverviewCharts();
@@ -2851,25 +2938,38 @@ window.addEventListener('resize', () => {
 const wibMonth=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Jakarta',year:'numeric',month:'2-digit'}).formatToParts(new Date()).map(x=>[x.type,x.value]));return p.year+'-'+p.month;};
 const EN = { data: null, month: wibMonth(), cache: {}, group: 0, search: '', inFlight: false, cubical: null, cubicalFlight: null, cubicalSeq: 0 };
 if ($('en-month')) $('en-month').value = EN.month;
-async function loadEnergyView() {
+async function loadEnergyView(silent = false) {
   if ($('en-month')?.value) EN.month = $('en-month').value;
   if (EN.inFlight) return;
-  const month=EN.month;
-  EN.inFlight=true;
-  if (EN.cache[month]) renderEnergyView(EN.cache[month]);
-  else renderEnergyView({summary:{},meters:[],daily:[],em_groups:[],status:'LOADING',month_label:month});
-  const abort=new AbortController(); const timer=setTimeout(()=>abort.abort(),150000);
+  const month = EN.month;
+  EN.inFlight = true;
+  // Instant 0ms Stale-While-Revalidate from RAM or localStorage!
+  if (!EN.cache[month]) {
+    try {
+      const saved = localStorage.getItem('bms_en_swr_' + month);
+      if (saved) EN.cache[month] = JSON.parse(saved);
+    } catch {}
+  }
+  if (EN.cache[month]) {
+    renderEnergyView(EN.cache[month]);
+  } else if (!silent) {
+    renderEnergyView({ summary: {}, meters: [], daily: [], em_groups: [], status: 'LOADING', month_label: month });
+  }
+  const abort = new AbortController(); const timer = setTimeout(() => abort.abort(), 150000);
   try {
-    const d=await api(`/api/energy/dashboard?month=${encodeURIComponent(month)}`,{signal:abort.signal,cache:'no-store'});
-    if (EN.month!==month) return;
-    EN.cache[month]=d;renderEnergyView(d);
+    const d = await api(`/api/energy/dashboard?month=${encodeURIComponent(month)}`, { signal: abort.signal, cache: 'no-store' });
+    if (EN.month !== month) return;
+    EN.cache[month] = d;
+    try { localStorage.setItem('bms_en_swr_' + month, JSON.stringify(d)); } catch {}
+    renderEnergyView(d);
+    if (typeof updateAiContextCards === 'function') updateAiContextCards();
     void loadCubicalView(month);
-  } catch(err) {
-    if (EN.month===month) {
-      delete EN.cache[month];renderEnergyView({summary:{},meters:[],daily:[],em_groups:[],status:'OFFLINE'});
-      toast('Energy BMS_ENERGY: data tidak tersedia. '+err.message,'bad');
+  } catch (err) {
+    if (EN.month === month && !EN.cache[month] && !silent) {
+      renderEnergyView({ summary: {}, meters: [], daily: [], em_groups: [], status: 'OFFLINE' });
+      toast('Energy BMS_ENERGY: data tidak tersedia. ' + err.message, 'bad');
     }
-  } finally {clearTimeout(timer);EN.inFlight=false;if (EN.month!==month && STATE.currentView==='energy') void loadEnergyView();}
+  } finally { clearTimeout(timer); EN.inFlight = false; if (EN.month !== month && STATE.currentView === 'energy') void loadEnergyView(); }
 }
 setInterval(()=>{if(STATE.currentView==='energy')void loadEnergyView();},60000);
 const enRp=v=>v==null?'Rp --':'Rp '+Math.round(v).toLocaleString('id-ID');
@@ -3204,6 +3304,46 @@ function renderEnergySld(d) {
   }).join('');
 }
 
+function setEnergySubTab(tab) {
+  document.querySelectorAll('#en-tabs .en-tab').forEach((b) => b.classList.toggle('active', b.dataset.entab === tab));
+  document.querySelectorAll('#view-energy .en-pane').forEach((p) => p.classList.toggle('active', p.id === 'en-pane-' + tab));
+  if (tab === 'overview' && EN.data?.daily && typeof enDrawDaily === 'function') {
+    setTimeout(() => enDrawDaily(EN.data.daily), 40);
+  }
+}
+
+$('en-tabs')?.addEventListener('click', (e) => {
+  const b = e.target.closest('.en-tab[data-entab]');
+  if (b) setEnergySubTab(b.dataset.entab);
+});
+
+$('wu-subtabs')?.addEventListener('click', (e) => {
+  const b = e.target.closest('.wu-subtab[data-wusub]');
+  if (!b) return;
+  const sub = b.dataset.wusub;
+  document.querySelectorAll('#wu-subtabs .wu-subtab').forEach((x) => x.classList.toggle('active', x.dataset.wusub === sub));
+  document.querySelectorAll('#view-water .wu-subpane').forEach((p) => p.classList.toggle('active', p.id === 'wu-sub-' + sub));
+  const nav = $('wu-bill-nav');
+  if (nav) nav.style.display = (sub === 'bill') ? 'flex' : 'none';
+});
+
+$('wu-sync-sheet')?.addEventListener('click', async () => {
+  const btn = $('wu-sync-sheet');
+  if (!btn || btn.disabled) return;
+  btn.disabled = true;
+  btn.textContent = 'Syncing...';
+  try {
+    const r = await api('/api/water-usage/sync-sheets', { method: 'POST' });
+    toast(`Sync AppSheet berhasil: ${r.upserted || 0} data baru/diperbarui (${r.synced_at || 'now'})`, 'ok');
+    if (typeof loadWaterView === 'function') await loadWaterView();
+  } catch (err) {
+    toast('Sync AppSheet gagal: ' + err.message, 'bad');
+  } finally {
+    btn.disabled = false;
+    btn.textContent = 'Sync AppSheet';
+  }
+});
+
 $('en-sld-svg')?.addEventListener('click', (e) => {
   const n = e.target.closest('[data-sldgroup]');
   if (!n) return;
@@ -3212,6 +3352,7 @@ $('en-sld-svg')?.addEventListener('click', (e) => {
   document.querySelectorAll('#en-group-pills .en-gpill').forEach((x) => x.classList.toggle('active', Number(x.dataset.engroup) === EN.group));
   if (EN.data) renderEnergySld(EN.data);
   renderEnergyTable();
+  if (EN.group > 0) setEnergySubTab('meters');
 });
 
 // ---- TV MODE 3-PILLAR AUTO-SLIDE (3D Temp -> Water SCADA -> Energy & PLTS) ----
@@ -3251,16 +3392,6 @@ $('tv-sl-pause')?.addEventListener('click', () => {
 });
 $('btn-tv-mode')?.addEventListener('click', () => setTimeout(syncTvSlideHud, 80));
 
-
-$('pins-energy-3d')?.addEventListener('click', (e) => {
-  const p = e.target.closest('[data-en-g]');
-  if (!p) return;
-  const g = Number(p.dataset.enG || 0);
-  EN.group = (EN.group === g) ? 0 : g;
-  document.querySelectorAll('#en-group-pills .en-gpill').forEach((x) => x.classList.toggle('active', Number(x.dataset.engroup) === EN.group));
-  renderEnergyTable();
-});
-
 // Auto-refresh: deteksi perubahan codingan (PHP, Blade, JS, CSS, routes, config) + auto-refresh data & TV 24/7
 (() => {
   const initialFp = document.querySelector('meta[name="bms-fingerprint"]')?.getAttribute('content') || '';
@@ -3292,11 +3423,17 @@ $('pins-energy-3d')?.addEventListener('click', (e) => {
     reloading = true;
     if (reasonFp) sessionStorage.setItem('bms_reloaded_fp', reasonFp);
     const url = new URL(location.href);
-    if (document.body.classList.contains('tv-mode')) {
+    const isTv = document.body.classList.contains('tv-mode') || localStorage.getItem('bms_tv_mode') === '1';
+    if (isTv) {
+      try {
+        localStorage.setItem('bms_tv_mode', '1');
+        sessionStorage.setItem('bms_tv_view', STATE.currentView || 'overview');
+      } catch {}
       url.searchParams.set('tv', '1');
+      if (STATE.currentView) url.searchParams.set('view', STATE.currentView);
     }
     url.searchParams.set('_bms_update', String(Date.now()));
-    if (!document.body.classList.contains('tv-mode') && typeof toast === 'function') {
+    if (!isTv && typeof toast === 'function') {
       toast('Update sistem terdeteksi — memuat ulang halaman...', 'info');
       setTimeout(() => location.replace(url.href), 800);
     } else {

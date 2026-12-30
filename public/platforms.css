@@ -1847,3 +1847,120 @@ body.theme-light .state-neutral {
 .twin-pin-ahu.ahu-on .twin-fan-ico { animation: bmsFanSpin 1.1s linear infinite; }
 .twin-pin-ahu.ahu-off { color: #b45309; opacity: 0.9; }
 .twin-pin-ahu.ahu-off .twin-fan-ico { animation: none !important; }
+
+/* =====================================================================
+   INDUSTRIAL DARK MODE FOR WATER USAGE & ENERGY & PLTS DASHBOARDS
+   ===================================================================== */
+body:not(.theme-light) #view-water,
+body:not(.theme-light) #view-energy {
+  background: #0b0f17 !important;
+  color: #e2e8f0 !important;
+  --wu-bg: #0b0f17;
+  --wu-card: #121822;
+  --wu-border: #1e293b;
+  --wu-border-strong: #334155;
+  --wu-text: #cbd5e1;
+  --wu-strong: #f8fafc;
+  --wu-muted: #94a3b8;
+  --wu-blue-soft: rgba(14, 165, 233, 0.16);
+}
+
+body:not(.theme-light) #view-water .wu-topbar,
+body:not(.theme-light) #view-water .wu-card,
+body:not(.theme-light) #view-water .wu-card-head,
+body:not(.theme-light) #view-water .wu-kpi,
+body:not(.theme-light) #view-water .wu-mcard,
+body:not(.theme-light) #view-water .wu-form-card,
+body:not(.theme-light) #view-water .wu-form-head,
+body:not(.theme-light) #view-water .wu-form-foot,
+body:not(.theme-light) #view-water .wu-log-list,
+body:not(.theme-light) #view-energy .en-bar,
+body:not(.theme-light) #view-energy .en-kpi,
+body:not(.theme-light) #view-energy .en-card,
+body:not(.theme-light) #view-energy .en-sld-card {
+  background: #121822 !important;
+  border-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body:not(.theme-light) #view-water .wu-card-head h3,
+body:not(.theme-light) #view-water .wu-brand h2,
+body:not(.theme-light) #view-water .wu-mcard-name,
+body:not(.theme-light) #view-water .wu-mcard-stand,
+body:not(.theme-light) #view-energy .en-bar h2,
+body:not(.theme-light) #view-energy .en-card-head h3,
+body:not(.theme-light) #view-energy .en-kpi .val {
+  color: #f8fafc !important;
+}
+
+body:not(.theme-light) #view-water .wu-tabs,
+body:not(.theme-light) #view-water .wu-subtabs,
+body:not(.theme-light) #view-energy .en-tabs,
+body:not(.theme-light) #view-energy .en-gpills {
+  background: #0f172a !important;
+  border-color: #1e293b !important;
+}
+
+body:not(.theme-light) #view-water .wu-tab,
+body:not(.theme-light) #view-water .wu-subtab,
+body:not(.theme-light) #view-energy .en-tab {
+  color: #94a3b8 !important;
+}
+body:not(.theme-light) #view-water .wu-tab.active,
+body:not(.theme-light) #view-water .wu-subtab.active,
+body:not(.theme-light) #view-energy .en-tab.active {
+  background: #0284c7 !important;
+  color: #ffffff !important;
+}
+
+body:not(.theme-light) #view-water .wu-ctrl,
+body:not(.theme-light) #view-water .wu-btn:not(.primary),
+body:not(.theme-light) #view-water .wu-nav-btn,
+body:not(.theme-light) #view-water .wu-finput,
+body:not(.theme-light) #view-water .wu-picker-btn,
+body:not(.theme-light) #view-water .wu-num-box,
+body:not(.theme-light) #view-water .wu-shift-btn:not(.active),
+body:not(.theme-light) #view-water .wu-cam-box,
+body:not(.theme-light) #view-energy #en-month,
+body:not(.theme-light) #view-energy #en-search,
+body:not(.theme-light) #view-energy .en-gpill:not(.active) {
+  background: #0f172a !important;
+  border-color: #334155 !important;
+  color: #e2e8f0 !important;
+}
+
+body:not(.theme-light) #view-water table.wu-tbl th,
+body:not(.theme-light) #view-water table.wu-tbl tr.tot td,
+body:not(.theme-light) #view-energy table.en-tbl th {
+  background: #0f172a !important;
+  color: #94a3b8 !important;
+  border-color: #1e293b !important;
+}
+
+body:not(.theme-light) #view-water table.wu-tbl td,
+body:not(.theme-light) #view-energy table.en-tbl td,
+body:not(.theme-light) #view-energy .en-card-head {
+  border-color: #1e293b !important;
+  color: #e2e8f0 !important;
+}
+
+body:not(.theme-light) #view-water .wu-schem-stage,
+body:not(.theme-light) #view-energy .en-sld-stage {
+  background-color: #0b1120 !important;
+  background-image: radial-gradient(#1e293b 1px, transparent 1px) !important;
+}
+
+body:not(.theme-light) #view-water .wu-pipe-bg,
+body:not(.theme-light) #view-energy .en-wire {
+  stroke: #1e293b !important;
+}
+
+body:not(.theme-light) #view-energy .en-rank-track {
+  background: #1e293b !important;
+}
+
+body:not(.theme-light) #view-energy .en-kpi .lbl,
+body:not(.theme-light) #view-energy .en-kpi .sub,
+body:not(.theme-light) #view-water .wu-mcard-sub {
+  color: #94a3b8 !important;
+}
