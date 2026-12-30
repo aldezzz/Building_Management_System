@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Services\AlarmNotifier;
 use App\Services\MonitoringBb1;
 use App\Support\BmsPermissions;
+use App\Support\BuildFingerprint;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -216,6 +217,14 @@ class BmsController extends Controller
             return redirect('/login');
         }
         return view('dashboard');
+    }
+
+    public function version()
+    {
+        return response()->json([
+            'ok' => true,
+            'fingerprint' => BuildFingerprint::fingerprint(),
+        ])->header('Cache-Control', 'no-store, no-cache, must-revalidate, private');
     }
 
     public function me(Request $req)

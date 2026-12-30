@@ -11,6 +11,7 @@ Route::get('/tv', [BmsController::class, 'tvMode'])->name('tv');
 Route::get('/', [BmsController::class, 'dashboard']);
 
 Route::prefix('api')->group(function () {
+    Route::get('/version', [BmsController::class, 'version']);
     Route::get('/me', [BmsController::class, 'me']);
     Route::post('/switch-role', [BmsController::class, 'switchRole']);
     Route::post('/login', [BmsController::class, 'login']);

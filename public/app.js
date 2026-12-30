@@ -3261,43 +3261,120 @@ $('pins-energy-3d')?.addEventListener('click', (e) => {
   renderEnergyTable();
 });
 
-// V5.6: detect published releases and app.js changes (HTTP LAN compatible).
+// Auto-refresh: deteksi perubahan codingan (PHP, Blade, JS, CSS, routes, config) + auto-refresh data & TV 24/7
 (() => {
-  let busy = false, pending = false;
-  const version = new URL(document.currentScript.src).searchParams.get('v');
-  async function check() {
-    if (busy || !STATE.me?.authenticated) return;
+  const initialFp = document.querySelector('meta[name="bms-fingerprint"]')?.getAttribute('content') || '';
+  let busy = false;
+  let pendingFp = null;
+  let reloading = false;
+  let tvCleanTimer = null;
+
+  function isModalOrInputBusy() {
+    if (document.querySelector('dialog[open], .modal:not(.hidden), .modal-backdrop:not(.hidden)')) return true;
+    const wuPhoto = $('wu-photo-modal');
+    const wuLoc = $('wu-loc-modal');
+    if (wuPhoto && getComputedStyle(wuPhoto).display !== 'none') return true;
+    if (wuLoc && getComputedStyle(wuLoc).display !== 'none') return true;
+    if (document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return true;
+    return false;
+  }
+
+  function isFormInProgress() {
+    if (typeof WU !== 'undefined' && WU.editId) return true;
+    if ($('wu-reading')?.value || $('wu-notes')?.value || $('wu-photo')?.files?.length) return true;
+    if (STATE.currentView === 'water' && $('wu-pane-input')?.classList.contains('active') && !document.body.classList.contains('tv-mode')) return true;
+    if (['users', 'settings'].includes(STATE.currentView)) return true;
+    return false;
+  }
+
+  function performReload(reasonFp) {
+    if (reloading) return;
+    reloading = true;
+    if (reasonFp) sessionStorage.setItem('bms_reloaded_fp', reasonFp);
+    const url = new URL(location.href);
+    if (document.body.classList.contains('tv-mode')) {
+      url.searchParams.set('tv', '1');
+    }
+    url.searchParams.set('_bms_update', String(Date.now()));
+    if (!document.body.classList.contains('tv-mode') && typeof toast === 'function') {
+      toast('Update sistem terdeteksi — memuat ulang halaman...', 'info');
+      setTimeout(() => location.replace(url.href), 800);
+    } else {
+      location.replace(url.href);
+    }
+  }
+
+  function tryApplyPendingReload() {
+    if (!pendingFp || reloading) return;
+    if (sessionStorage.getItem('bms_reloaded_fp') === pendingFp) {
+      pendingFp = null;
+      return;
+    }
+    if (isModalOrInputBusy()) return;
+    const isTv = document.body.classList.contains('tv-mode');
+    if (!isTv && isFormInProgress()) return;
+    performReload(pendingFp);
+  }
+
+  async function checkCodeUpdate() {
+    if (busy || reloading || !STATE.me?.authenticated) return;
     busy = true;
     try {
-      const get = async path => {
-        const r = await fetch(path + '?bms_check=' + Date.now(), {cache:'no-store', credentials:'same-origin'});
-        if (!r.ok) throw new Error('Update check failed');
-        return r.text();
-      };
-      const marker = JSON.parse(await get('/bms-version.json'));
-      const r = await fetch('/app.js?bms_check=' + Date.now(), {cache:'no-store'});
+      const r = await fetch('/api/version?_t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
       if (!r.ok) return;
-      const bytes = new Uint8Array(await r.arrayBuffer());
-      let h = 2166136261;
-      for (const b of bytes) h = Math.imul(h ^ b, 16777619);
-      const hash = (h >>> 0).toString(16).padStart(8,'0');
-      if (typeof marker.version !== 'string' || !version) return;
-      if (marker.version + '-' + hash !== version) pending = true;
-      // Never interrupt water input, editing, or administrative forms.
-      if (!pending || !['overview','energy','ahu','cleanroom','trend','diagnostics'].includes(STATE.currentView)) return;
-      if (document.querySelector('dialog[open], .modal:not(.hidden)') || document.activeElement?.matches('input,textarea,select,[contenteditable=true]')) return;
-      const key = 'bms-update-attempt';
-      const last = Number(sessionStorage.getItem(key) || 0);
-      if (Date.now()-last < 120000) return;
-      sessionStorage.setItem(key, String(Date.now()));
-      const url = new URL(location.href);
-      url.searchParams.set('_bms_update', String(Date.now()));
-      location.replace(url.href);
-    } catch (e) { console.warn('BMS update check:', e.message); }
-    finally { busy = false; }
+      const d = await r.json().catch(() => null);
+      if (d?.fingerprint && initialFp && d.fingerprint !== initialFp) {
+        pendingFp = d.fingerprint;
+      }
+      tryApplyPendingReload();
+    } catch (e) {
+      console.warn('BMS update check:', e.message);
+    } finally {
+      busy = false;
+    }
   }
-  setInterval(check, 60000);
-  window.addEventListener('focus', check);
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-  setTimeout(check, 5000);
+
+  // Polling auto-refresh data untuk halaman Water Usage (30s) & Alarms (15s) di Dashboard / TV
+  setInterval(() => {
+    if (document.hidden || !STATE.me?.authenticated) return;
+    if (STATE.currentView === 'water' && !isModalOrInputBusy() && !isFormInProgress() && typeof loadWaterView === 'function') {
+      void loadWaterView();
+    }
+  }, 30000);
+
+  setInterval(() => {
+    if (document.hidden || !STATE.me?.authenticated) return;
+    if (STATE.currentView === 'alarms' && !STATE.ackTargetId && !isModalOrInputBusy() && typeof loadAlarmsView === 'function') {
+      void loadAlarmsView();
+    }
+  }, 15000);
+
+  // TV Display 24/7: refresh bersih berkala tiap 30 menit agar WebGL & memori browser tetap segar
+  function syncTvPeriodicReload() {
+    const isTv = document.body.classList.contains('tv-mode');
+    if (isTv && !tvCleanTimer) {
+      tvCleanTimer = setInterval(() => {
+        if (!document.body.classList.contains('tv-mode') || isModalOrInputBusy()) return;
+        performReload('');
+      }, 30 * 60 * 1000);
+    } else if (!isTv && tvCleanTimer) {
+      clearInterval(tvCleanTimer);
+      tvCleanTimer = null;
+    }
+  }
+
+  setInterval(() => {
+    syncTvPeriodicReload();
+    void checkCodeUpdate();
+  }, 10000);
+
+  window.addEventListener('focus', () => { void checkCodeUpdate(); });
+  window.addEventListener('focusout', () => { setTimeout(tryApplyPendingReload, 250); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void checkCodeUpdate(); });
+  $('btn-tv-mode')?.addEventListener('click', () => setTimeout(syncTvPeriodicReload, 100));
+
+  setTimeout(() => {
+    syncTvPeriodicReload();
+    void checkCodeUpdate();
+  }, 4000);
 })();

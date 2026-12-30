@@ -5,6 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="bms-fingerprint" content="{{ \App\Support\BuildFingerprint::fingerprint() }}" />
   <meta name="theme-color" content="#ffffff" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" type="image/png" href="/img/favicon.png?v=2" />
@@ -13,8 +14,8 @@
   <link
     href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=20261230f" />
-  <link rel="stylesheet" href="/platforms.css?v=20261230f" />
+  <link rel="stylesheet" href="/styles.css?v={{ \App\Support\BuildFingerprint::assetVersion('styles.css') }}" />
+  <link rel="stylesheet" href="/platforms.css?v={{ \App\Support\BuildFingerprint::assetVersion('platforms.css') }}" />
   <style>
     #twin-hw-bar { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     #twin-hw-energy .twin-hw-info { min-width: 0; }
@@ -2253,10 +2254,10 @@
   </div>
 
   <div class="toast-stack" id="toast-container"></div>
-  <script type="module" src="/twin3d.js?v=20261230f"></script>
-  <script type="module" src="/scada3d.js?v=energy-detail-v53"></script>
-  <script src="/app.js?v={{ (json_decode(file_get_contents(public_path('bms-version.json')), true)['version'] ?? '5.6') . '-' . hash_file('fnv1a32', public_path('app.js')) }}"></script>
-  <script src="/platforms.js?v=20261230e"></script>
+  <script type="module" src="/twin3d.js?v={{ \App\Support\BuildFingerprint::assetVersion('twin3d.js') }}"></script>
+  <script type="module" src="/scada3d.js?v={{ \App\Support\BuildFingerprint::assetVersion('scada3d.js') }}"></script>
+  <script src="/app.js?v={{ (json_decode(file_get_contents(public_path('bms-version.json')), true)['version'] ?? '5.6') . '-' . \App\Support\BuildFingerprint::assetVersion('app.js') }}"></script>
+  <script src="/platforms.js?v={{ \App\Support\BuildFingerprint::assetVersion('platforms.js') }}"></script>
 </body>
 
 </html>

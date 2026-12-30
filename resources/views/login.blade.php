@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="csrf-token" content="{{ csrf_token() }}" />
+  <meta name="bms-fingerprint" content="{{ \App\Support\BuildFingerprint::fingerprint() }}" />
   <meta name="theme-color" content="#F1F5F9" />
   <link rel="manifest" href="/manifest.json" />
   <link rel="icon" href="/img/oneject-logo-color.png" />
@@ -293,6 +294,33 @@
         btn.textContent = 'Sign In';
       }
     });
+
+    // Auto-refresh halaman login jika ada update codingan di server
+    (() => {
+      const initialFp = document.querySelector('meta[name="bms-fingerprint"]')?.getAttribute('content');
+      if (!initialFp) return;
+      const userInp = document.getElementById('inp-user');
+      let busy = false;
+      async function checkUpdate() {
+        if (busy || document.hidden) return;
+        busy = true;
+        try {
+          const r = await fetch('/api/version?_t=' + Date.now(), { cache: 'no-store', credentials: 'same-origin' });
+          if (!r.ok) return;
+          const d = await r.json().catch(() => null);
+          if (!d?.fingerprint || d.fingerprint === initialFp) return;
+          if (sessionStorage.getItem('bms_reloaded_fp') === d.fingerprint) return;
+          if (userInp?.value || pwInp?.value || btn.disabled) return;
+          sessionStorage.setItem('bms_reloaded_fp', d.fingerprint);
+          const url = new URL(location.href);
+          url.searchParams.set('_bms_update', String(Date.now()));
+          location.replace(url.href);
+        } catch {}
+        finally { busy = false; }
+      }
+      setInterval(checkUpdate, 15000);
+      window.addEventListener('focus', checkUpdate);
+    })();
   </script>
 </body>
 </html>
