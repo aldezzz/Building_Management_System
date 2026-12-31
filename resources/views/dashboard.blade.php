@@ -447,9 +447,9 @@
 
                 <div class="twin-glass-card" style="flex:1;min-height:0;display:flex;flex-direction:column;">
                   <div class="twin-glass-head">
-                    <h3 class="gf-panel-title" style="font-size:11.5px;">Events &amp; Calibration Watch</h3>
-                    <button class="btn btn-xs" onclick="switchView('alarms')"
-                      style="font-size:9.5px;padding:1px 6px;">View All</button>
+                    <h3 class="gf-panel-title" style="font-size:11.5px;">Calibration Schedule</h3>
+                    <button class="btn btn-xs" onclick="switchView('cleanroom')"
+                      style="font-size:9.5px;padding:1px 6px;">Sensors</button>
                   </div>
                   <div class="twin-events-list" id="twin-events-list"></div>
                 </div>
@@ -1677,9 +1677,10 @@
                       <th>Zone</th>
                       <th>Event Type</th>
                       <th>Severity</th>
-                      <th>Measured / Limit</th>
+                      <th>Peak / Limit</th>
                       <th>Started</th>
                       <th>Cleared</th>
+                      <th>Duration</th>
                       <th>Acknowledgement &amp; Corrective Action</th>
                       <th class="it-only-cell">Action</th>
                     </tr>

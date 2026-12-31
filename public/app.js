@@ -2292,17 +2292,18 @@ async function loadAlarmsView() {
       <td class="mono">${a.value} <span style="color:#6c727a;">(${a.lim})</span></td>
       <td class="mono" style="font-size:11.5px;">${fmtTime(a.start_ts)}</td>
       <td class="mono" style="font-size:11.5px;">${a.end_ts ? fmtTime(a.end_ts) : '--'}</td>
+      <td class="mono" style="font-size:11.5px;font-weight:700;color:${isAct ? '#ef4444' : '#0284c7'};">${a.duration_text || '--'}</td>
       <td>
         ${a.ack_ts
           ? `<div style="color:#73bf69;font-size:11.5px;font-weight:600;">ACK by ${a.ack_by} (${fmtTime(a.ack_ts)})</div>
-             <div style="color:#d8d9da;font-size:12px;">${a.ack_note}</div>`
-          : `<span style="color:#ff9830;font-size:11.5px;">Current observation / no persisted ACK</span>`}
+             <div style="color:var(--gf-text);font-size:12px;">${a.ack_note}</div>`
+          : `<span style="color:#f59e0b;font-size:11.5px;font-weight:600;">Pending ACK</span>`}
       </td>
       <td class="it-only-cell">
         ${!a.observed && !a.ack_ts ? `<button class="btn btn-xs btn-primary" onclick="openAckModal(${a.id},'${a.name}','${ALARM_LABELS[a.type] || a.type}','${a.value}')">ACK</button>` : '--'}
       </td>
     </tr>`;
-  }).join('') || '<tr><td colspan="10" style="text-align:center;color:#8e9299;padding:18px;">No alarm records found.</td></tr>';
+  }).join('') || '<tr><td colspan="11" style="text-align:center;color:#8e9299;padding:18px;">No alarm episodes recorded (fleeting spikes &lt;3m are auto-filtered).</td></tr>';
 
   $('notif-tbody').innerHTML = notifs.map((n) => `<tr>
     <td class="mono" style="font-size:11px;white-space:nowrap;">${fmtTime(n.ts)}</td>

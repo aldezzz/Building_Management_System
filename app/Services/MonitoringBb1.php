@@ -198,11 +198,24 @@ final class MonitoringBb1
         return $since;
     }
 
-    /** Persist real observed excursions into local bms_alarms so history never disappears on recovery. */
-    private function persistObservedAlarms(array $active, int $now): array
+    /**
+     * ISA-18.2 / GMP Pharma Alarm Engine (Anti-Chatter):
+     * - On-delay debounce: 180s (3 min) in file cache before writing to PostgreSQL (zero DB spam on fleeting spikes).
+     * - Deadband / Hysteresis: 0.5 C (Temp), 2.0 %RH (Humidity) before marking CLEARED.
+     * - Episode coalescing: re-triggers within 15 min reopen the same episode row.
+     * - Peak value tracking: keeps worst excursion value during the episode + exact duration.
+     */
+    private function persistObservedAlarms(array $active, array $roomsById, int $now): array
     {
         $since = $this->alarmLogSince($now);
         $validIds = array_keys(self::MAP);
+        $onDelayMs = 180 * 1000;     // 3 minutes continuous excursion before DB insert
+        $coalesceMs = 15 * 60 * 1000; // 15 minutes episode merge window
+
+        $cache = Cache::store('file');
+        $pending = $cache->get('bms_alarm_pending_v1', []);
+        if (!is_array($pending)) $pending = [];
+
         $openRows = DB::table('bms_alarms')
             ->where('status', 'ACTIVE')
             ->where('start_ts', '>=', $since)
@@ -214,14 +227,64 @@ final class MonitoringBb1
             $openByKey[$row->room_id . '|' . $row->type] = $row;
         }
 
-        $seenKeys = [];
+        $activeByKey = [];
         foreach ($active as $a) {
-            $key = $a['room_id'] . '|' . $a['type'];
-            $seenKeys[$key] = true;
+            $activeByKey[$a['room_id'] . '|' . $a['type']] = $a;
+        }
+
+        $extractNum = static function (?string $s): ?float {
+            if ($s === null) return null;
+            return preg_match('/-?\d+(?:\.\d+)?/', $s, $m) ? (float) $m[0] : null;
+        };
+
+        $isMoreExtreme = static function (string $type, ?float $newV, ?float $oldV): bool {
+            if ($newV === null) return false;
+            if ($oldV === null) return true;
+            return str_ends_with($type, '_LOW') ? ($newV < $oldV) : ($newV > $oldV);
+        };
+
+        // 1. Handle currently breaching rooms (On-Delay + Peak update + Coalesce)
+        foreach ($activeByKey as $key => $a) {
             if (isset($openByKey[$key])) {
-                DB::table('bms_alarms')->where('id', $openByKey[$key]->id)->update([
-                    'value' => $a['value'],
-                    'lim' => $a['lim'],
+                $row = $openByKey[$key];
+                $newNum = $extractNum($a['value']);
+                $oldNum = $extractNum($row->value);
+                if ($isMoreExtreme($a['type'], $newNum, $oldNum)) {
+                    DB::table('bms_alarms')->where('id', $row->id)->update([
+                        'value' => $a['value'],
+                        'lim' => $a['lim'],
+                        'severity' => $a['severity'],
+                    ]);
+                }
+                unset($pending[$key]);
+                continue;
+            }
+
+            // Track continuous breach duration in file cache before committing to DB
+            if (!isset($pending[$key])) {
+                $pending[$key] = $a['start_ts'] ?: $now;
+            }
+            $firstSeen = (int) $pending[$key];
+            if (($now - $firstSeen) < $onDelayMs) {
+                continue; // Fleeting spike (< 3 min) — do NOT pollute PostgreSQL!
+            }
+
+            // Reopen recent cleared episode if within 15-minute coalesce window
+            $recentCleared = DB::table('bms_alarms')
+                ->where('room_id', $a['room_id'])
+                ->where('type', $a['type'])
+                ->where('status', 'CLEARED')
+                ->where('end_ts', '>=', $now - $coalesceMs)
+                ->orderByDesc('end_ts')
+                ->first();
+
+            if ($recentCleared) {
+                $newNum = $extractNum($a['value']);
+                $oldNum = $extractNum($recentCleared->value);
+                DB::table('bms_alarms')->where('id', $recentCleared->id)->update([
+                    'status' => 'ACTIVE',
+                    'end_ts' => null,
+                    'value' => $isMoreExtreme($a['type'], $newNum, $oldNum) ? $a['value'] : $recentCleared->value,
                     'severity' => $a['severity'],
                 ]);
             } else {
@@ -232,23 +295,53 @@ final class MonitoringBb1
                     'value' => $a['value'],
                     'lim' => $a['lim'],
                     'status' => 'ACTIVE',
-                    'start_ts' => $a['start_ts'] ?: $now,
+                    'start_ts' => $firstSeen,
                     'end_ts' => null,
                     'ack_ts' => null,
                     'ack_by' => null,
                     'ack_note' => null,
                 ]);
             }
+            unset($pending[$key]);
         }
 
+        // Clear fleeting pending entries that recovered before 3 min
+        foreach (array_keys($pending) as $pKey) {
+            if (!isset($activeByKey[$pKey])) {
+                unset($pending[$pKey]);
+            }
+        }
+        $cache->put('bms_alarm_pending_v1', $pending, 3600);
+
+        // 2. Clear open alarms ONLY when recovered past Hysteresis Deadband
         foreach ($openByKey as $key => $row) {
-            if (!isset($seenKeys[$key])) {
+            if (isset($activeByKey[$key])) continue;
+            $rm = $roomsById[$row->room_id] ?? null;
+            $canClear = true;
+            if ($rm && !empty($rm['fresh'])) {
+                $t = $rm['temp'];
+                $rh = $rm['rh'];
+                if ($row->type === 'TEMP_HIGH' && $t !== null && $t > ($rm['temp_high'] + 2.0 - 0.5)) $canClear = false;
+                if ($row->type === 'TEMP_LOW' && $t !== null && $t < ($rm['temp_low'] - 2.0 + 0.5)) $canClear = false;
+                if ($row->type === 'RH_HIGH' && $rh !== null && $rh > ($rm['rh_max'] - 2.0)) $canClear = false;
+                if ($row->type === 'RH_LOW' && $rh !== null && $rh < ($rm['rh_min'] + 2.0)) $canClear = false;
+            }
+            if ($canClear) {
                 DB::table('bms_alarms')->where('id', $row->id)->update([
                     'status' => 'CLEARED',
                     'end_ts' => $now,
                 ]);
             }
         }
+
+        $fmtDur = static function (int $sec, bool $isAct): string {
+            $sec = max(0, $sec);
+            $h = intdiv($sec, 3600);
+            $m = intdiv($sec % 3600, 60);
+            $s = $sec % 60;
+            $txt = $h > 0 ? "{$h}h {$m}m" : ($m > 0 ? "{$m}m {$s}s" : "{$s}s");
+            return $isAct ? "Ongoing ({$txt})" : $txt;
+        };
 
         $meta = self::MAP;
         return DB::table('bms_alarms')
@@ -257,8 +350,11 @@ final class MonitoringBb1
             ->orderByDesc('start_ts')
             ->limit(250)
             ->get()
-            ->map(function ($row) use ($meta) {
+            ->map(function ($row) use ($meta, $now, $fmtDur) {
                 $name = $meta[$row->room_id][0] ?? $row->room_id;
+                $isAct = $row->status === 'ACTIVE';
+                $endTs = $row->end_ts ? (int) $row->end_ts : null;
+                $durSec = (int) floor((($endTs ?? $now) - (int) $row->start_ts) / 1000);
                 return [
                     'id' => (int) $row->id,
                     'name' => $name,
@@ -271,7 +367,9 @@ final class MonitoringBb1
                     'lim' => $row->lim,
                     'status' => $row->status,
                     'start_ts' => (int) $row->start_ts,
-                    'end_ts' => $row->end_ts ? (int) $row->end_ts : null,
+                    'end_ts' => $endTs,
+                    'duration_s' => max(0, $durSec),
+                    'duration_text' => $fmtDur($durSec, $isAct),
                     'ack_ts' => $row->ack_ts ? (int) $row->ack_ts : null,
                     'ack_by' => $row->ack_by,
                     'ack_note' => $row->ack_note,
@@ -348,11 +446,13 @@ final class MonitoringBb1
             ];
         }
         usort($cal,fn($a,$b)=>$a['daysLeft']<=>$b['daysLeft']);
-        $persisted = $liveConnected ? $this->persistObservedAlarms($active, $now) : [];
+        $roomsById = [];
+        foreach ($rooms as $rm) $roomsById[$rm['id']] = $rm;
+        $persisted = $liveConnected ? $this->persistObservedAlarms($active, $roomsById, $now) : [];
         $activePersisted = array_values(array_filter($persisted, fn($x) => $x['status'] === 'ACTIVE'));
         $recentCleared = array_slice(array_values(array_filter($persisted, fn($x) => $x['status'] === 'CLEARED')), 0, 10);
         $good=array_sum(array_column($stats,'good'));$valid=array_sum(array_column($stats,'valid'));
-        return ['source'=>'MONITORING_BB1','now'=>$now,'sourceConnected'=>$liveConnected,'historyConnected'=>$historyConnected,'onlineCount'=>$online,'inverterPositiveCount'=>$running,'offlineThresholdSeconds'=>$offlineMs/1000,'rooms'=>$rooms,'active'=>$activePersisted ?: $active,'recentAlarms'=>$recentCleared,'allAlarms'=>$persisted,'calAlerts'=>$cal,'tightestRoom'=>$tight,'lowestBattRoom'=>null,'minDpGap'=>$minDp,'compliance24h'=>$valid?round(100*$good/$valid,1):null,'sampleCount24'=>$valid,'cleanroomSummary'=>['total'=>count($rooms),'normal'=>$normal],'officeSummary'=>['total'=>0,'normal'=>0],'mqtt'=>null,'alarmMode'=>'persisted_local'];
+        return ['source'=>'MONITORING_BB1','now'=>$now,'sourceConnected'=>$liveConnected,'historyConnected'=>$historyConnected,'onlineCount'=>$online,'inverterPositiveCount'=>$running,'offlineThresholdSeconds'=>$offlineMs/1000,'rooms'=>$rooms,'active'=>$activePersisted,'recentAlarms'=>$recentCleared,'allAlarms'=>$persisted,'calAlerts'=>$cal,'tightestRoom'=>$tight,'lowestBattRoom'=>null,'minDpGap'=>$minDp,'compliance24h'=>$valid?round(100*$good/$valid,1):null,'sampleCount24'=>$valid,'cleanroomSummary'=>['total'=>count($rooms),'normal'=>$normal],'officeSummary'=>['total'=>0,'normal'=>0],'mqtt'=>null,'alarmMode'=>'isa18_persisted'];
     }
 
     public function trend(int $hours,int $from,int $to,string $filter): array

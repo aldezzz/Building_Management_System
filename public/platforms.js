@@ -1381,35 +1381,31 @@
       ctx.restore();
     }
 
-    // 3. LIVE EVENTS & CALIBRATION WATCH FEED
+    // 3. DEDICATED CALIBRATION SCHEDULE WATCH (Strictly separated from Alarm History!)
     const nAlarm = d.rooms.filter((x) => x.status === 'ALARM' || x.status === 'OFFLINE').length;
     const nWarn = d.rooms.filter((x) => x.status !== 'ALARM' && x.status !== 'OFFLINE' && (x.status === 'WARNING' || x.needsWatch)).length;
     const nOk = d.rooms.length - nAlarm - nWarn;
     const evBox = document.getElementById('twin-events-list');
     if (evBox) {
-      const evs = [...(d.active || []), ...(d.recentAlarms || [])].slice(0, 4);
-      const calItems = (d.calAlerts || []).slice(0, 2);
-      let html = '';
-      if (evs.length) {
-        html += evs.map((ev) => {
-          const isAct = ev.status === 'ACTIVE';
-          const col = isAct ? '#ef4444' : '#22c55e';
-          const ts = new Date(ev.start_ts).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+      const calItems = (d.calAlerts || []).slice(0, 4);
+      if (calItems.length) {
+        evBox.innerHTML = calItems.map((c) => {
+          const isOverdue = Number(c.daysLeft) <= 0;
+          const col = isOverdue ? '#ef4444' : '#f59e0b';
+          const statusTxt = isOverdue
+            ? `Overdue ${Math.abs(c.daysLeft)}d · Exp ${c.until || '--'}`
+            : `Due in ${c.daysLeft}d · Exp ${c.until || '--'}`;
           return `<div class="twin-ev-item">
             <span class="twin-ev-dot" style="background:${col};"></span>
             <div style="min-width:0;">
-              <div style="font-weight:600;color:var(--gf-text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ev.room_name || ev.room.replaceAll('_', ' ')} — ${ev.type}</div>
-              <div class="mono" style="font-size:9.5px;color:var(--gf-text-muted);">${ts} · ${ev.value} (${ev.observed ? 'OBSERVED' : isAct ? 'ACTIVE' : 'Cleared'})</div>
+              <div style="font-weight:700;color:var(--gf-text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${c.name} — Calibration</div>
+              <div class="mono" style="font-size:10px;color:${isOverdue ? '#dc2626' : 'var(--gf-text-muted)'};">${statusTxt}</div>
             </div>
           </div>`;
         }).join('');
       } else {
-        html += `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#22c55e;"></span><div><strong style="color:var(--gf-text-strong);">No current critical conditions</strong><div style="color:var(--gf-text-muted);font-size:9.5px;">Based on received samples; not alarm history</div></div></div>`;
+        evBox.innerHTML = `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#10b981;"></span><div><strong style="color:var(--gf-text-strong);">All ${d.rooms.length} Sensors Calibrated</strong><div style="color:var(--gf-text-muted);font-size:10px;">No sensor due within 30 days</div></div></div>`;
       }
-      if (calItems.length) {
-        html += calItems.map((c) => `<div class="twin-ev-item"><span class="twin-ev-dot" style="background:#f59e0b;"></span><div><strong style="color:var(--gf-text-strong);">Calibration Due: ${c.name}</strong><div class="mono" style="color:var(--gf-text-muted);font-size:9.5px;">${c.daysLeft} days left · Calibration schedule</div></div></div>`).join('');
-      }
-      evBox.innerHTML = html;
     }
 
     // 4. Bottom 5-Card Hardware Status Strip (Dynamic counts for all 14 zones!)
